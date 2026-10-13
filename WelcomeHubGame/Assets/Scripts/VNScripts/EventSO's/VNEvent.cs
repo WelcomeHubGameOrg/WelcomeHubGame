@@ -14,4 +14,6 @@ public class VNEvent : ScriptableObject
     public Sprite eventSprite;
 
     public VNEvent[] branches;
+
+    public bool endEvent;
 }

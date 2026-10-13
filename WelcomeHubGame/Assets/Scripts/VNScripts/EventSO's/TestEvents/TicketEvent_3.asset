@@ -16,7 +16,7 @@ MonoBehaviour:
   paragraphs:
   - Fine! :)
   - "You lose 100\u20AC "
+  answers: []
   eventSprite: {fileID: -1890204988, guid: 22f4e81ea261ada4283760a45cf95a3d, type: 3}
   branches: []
-  energyGain: 0
-  moneyGain: -100
+  endEvent: 1

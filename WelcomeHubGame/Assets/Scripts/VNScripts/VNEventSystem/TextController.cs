@@ -33,7 +33,7 @@ public class TextController : MonoBehaviour
             else if (eventEnded && !isTyping)
             {
                 Debug.Log("Event Over! Something else should happen.");
-                //EndEvent();
+                EndEvent();
 
                 // change this later!
                 return;
@@ -58,10 +58,12 @@ public class TextController : MonoBehaviour
         // update text
         //fullEventText.text = p;
 
-        if (paragraphs.Count == 0)
+        Debug.Log(paragraphs.Count);
+
+        /*if (paragraphs.Count == 0)
         {
             eventEnded = true;
-        }
+        }*/
     }
 
 
@@ -75,6 +77,8 @@ public class TextController : MonoBehaviour
         //}
 
         // add written text to queue
+
+        Debug.Log("Starting next event");
         for (int i = 0; i < vNEvent.paragraphs.Length; i++)
         {
             paragraphs.Enqueue(vNEvent.paragraphs[i]);
@@ -83,7 +87,6 @@ public class TextController : MonoBehaviour
 
     private void EndEvent()
     {
-        //clear the queue
 
         // return bool to false
         eventEnded = false;

@@ -12,9 +12,18 @@ public class TextEvent : MonoBehaviour
 
     public void Interact()
     {
-        if (!textController.eventEnded)
+        if (!textController.eventEnded && !vNEvent.endEvent)
         {
             Display(vNEvent);
+        }
+
+
+        //
+        // Update check for when event is ended and next one needs to be loaded
+        //
+        else if (textController.eventEnded && !textController.isTyping)
+        {
+
         }
 
         // Generate buttons for answer
@@ -33,9 +42,16 @@ public class TextEvent : MonoBehaviour
 
             // ^ get back to this later
 
+
             vNEvent = vNEvent.branches[0];
             Display(vNEvent);
         }
+    }
+
+    public void NextEvent(int branch)
+    {
+        vNEvent = vNEvent.branches[branch];
+        Display(vNEvent);
     }
 
     public void Display(VNEvent vNEvent)
