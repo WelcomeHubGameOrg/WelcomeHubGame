@@ -298,9 +298,7 @@ namespace WelcomeHub.Minigames.Recycling
                 _wallet.Total, _wallet.LunchesFor(config.StudentLunchPrice), _learned.ToArray(),
                 !inspectionFailed && stars >= config.MinStarsToWin, inspectionFailed);
 
-            _audio.StopMusic();
-            _audio.SetMusicRush(false);
-            _audio.PlayJingle(_lastResult.Won);
+            _audio.PlayRoundEnd(_lastResult.Won);
 
             OnScoreChanged?.Invoke(_score.Score);
             OnRoundEnded?.Invoke(_lastResult);

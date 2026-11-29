@@ -1,0 +1,4 @@
+﻿"Party and Gameover loop" (happy_theme / sad_theme) by gilzoide
+Source: https://opengameart.org/content/party-and-gameover-loop
+License: CC0 1.0 Universal (public domain dedication) - https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded 2026-11-29. Files renamed: happy_theme_0.ogg -> party_theme.ogg, sad_theme_0.ogg -> party_theme_sad.ogg

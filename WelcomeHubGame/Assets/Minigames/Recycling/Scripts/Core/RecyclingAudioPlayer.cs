@@ -32,14 +32,7 @@ namespace WelcomeHub.Minigames.Recycling
         }
 
         /// <summary>Starts the music loop (normal pitch) if it is not playing. Call from a click handler.</summary>
-        public void StartMusic()
-        {
-            if (_set == null || _set.MusicLoop == null) return;
-            _music.pitch = 1f;
-            if (_music.isPlaying) return;
-            _music.clip = _set.MusicLoop;
-            _music.Play();
-        }
+        public void StartMusic() => PlayLoop(_set != null ? _set.MusicLoop : null);
 
         /// <summary>Pauses or resumes the music.</summary>
         public void SetMusicPaused(bool paused)
@@ -80,12 +73,12 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Plays the wrong-sort / miss cue.</summary>
         public void PlayWrong() => Play(_set != null ? _set.Wrong : null, _set != null ? _set.CueVolume : 1f);
 
-        /// <summary>Plays the pantti machine: coins plus "ka-ching".</summary>
+        /// <summary>Plays the pantti machine: real coins plus the correct cue.</summary>
         public void PlayPantti()
         {
             if (_set == null) return;
             Play(_set.PanttiCoins);
-            Play(_set.Pantti, _set.CueVolume);
+            Play(_set.Correct, _set.CueVolume);
         }
 
         /// <summary>Plays the UI click sound.</summary>
@@ -98,8 +91,24 @@ namespace WelcomeHub.Minigames.Recycling
             StartCoroutine(KnockTwice());
         }
 
-        /// <summary>Plays the end jingle.</summary>
-        public void PlayJingle(bool won) => Play(_set == null ? null : won ? _set.JingleWin : _set.JingleLose);
+        /// <summary>End of round: stops the game music, plays the jingle and, when lost, starts the lose music.</summary>
+        public void PlayRoundEnd(bool won)
+        {
+            _music.Stop();
+            _music.pitch = 1f;
+            if (_set == null) return;
+            Play(won ? _set.JingleWin : _set.JingleLose);
+            if (!won) PlayLoop(_set.LoseMusic);
+        }
+
+        private void PlayLoop(AudioClip clip)
+        {
+            if (clip == null) return;
+            _music.pitch = 1f;
+            if (_music.isPlaying && _music.clip == clip) return;
+            _music.clip = clip;
+            _music.Play();
+        }
 
         private IEnumerator KnockTwice()
         {

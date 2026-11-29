@@ -27,8 +27,8 @@ namespace WelcomeHub.Minigames.Recycling
         [Header("Item actions")]
         [SerializeField] private MaterialSound[] materialSounds = new MaterialSound[0];
         [SerializeField] private AudioClip pickup = null;
+        [Tooltip("Played with the correct cue when the pantti machine accepts an item.")]
         [SerializeField] private AudioClip panttiCoins = null;
-        [SerializeField] private AudioClip pantti = null;
 
         [Header("UI and events")]
         [SerializeField] private AudioClip click = null;
@@ -40,6 +40,8 @@ namespace WelcomeHub.Minigames.Recycling
 
         [Header("Music")]
         [SerializeField] private AudioClip musicLoop = null;
+        [Tooltip("Loops on the end screen when the round was not won (optional).")]
+        [SerializeField] private AudioClip loseMusic = null;
         [Tooltip("Music pitch during the final rush (faster and higher).")]
         [SerializeField, Range(1f, 2f)] private float rushMusicPitch = 1.15f;
 
@@ -66,8 +68,6 @@ namespace WelcomeHub.Minigames.Recycling
         public AudioClip Pickup => pickup;
         /// <summary>Coins when the pantti machine accepts an item.</summary>
         public AudioClip PanttiCoins => panttiCoins;
-        /// <summary>Pantti machine "ka-ching".</summary>
-        public AudioClip Pantti => pantti;
         /// <summary>UI button click.</summary>
         public AudioClip Click => click;
         /// <summary>Rush start knock (played twice).</summary>
@@ -80,6 +80,8 @@ namespace WelcomeHub.Minigames.Recycling
         public AudioClip JingleLose => jingleLose;
         /// <summary>Background music loop.</summary>
         public AudioClip MusicLoop => musicLoop;
+        /// <summary>End screen music when not won.</summary>
+        public AudioClip LoseMusic => loseMusic;
         /// <summary>Music pitch during the rush.</summary>
         public float RushMusicPitch => rushMusicPitch;
         /// <summary>Combo from which the combo sound plays.</summary>

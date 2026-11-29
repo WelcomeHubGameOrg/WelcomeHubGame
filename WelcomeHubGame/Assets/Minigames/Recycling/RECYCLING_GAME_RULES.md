@@ -144,7 +144,7 @@ Purpose: stop the "only grab the pantti, ignore the rest" strategy; the room mus
 | Missed item | +1 |
 | Wrong sort | +1 |
 | Correct sort | −0.25 (never below 0) |
-- Meter max = 10. When it is full, the round ends immediately with **"Inspection failed!"**: `Won = false` regardless of stars; the end title changes; `jingle_lose` plays.
+- Meter max = 10. When it is full, the round ends immediately with **"Inspection failed!"**: `Won = false` regardless of stars; the end title changes; the sad theme plays (§10).
 - Expected effect: ignoring all non-pantti items (about 3 of 4 items) fills the meter in about 20–25 s, at roughly 1 € collected, which is below one lunch.
 - HUD: a "Mess" bar under the top bar, from green to red as it fills.
 - Numbers live in `RoundConfig` (`messMax`, `messPerMiss`, `messPerWrong`, `messCleanPerCorrect`). This is a game mechanic, not a real HOAS rule; no fines or fees are shown.
@@ -272,9 +272,9 @@ Recycling/
     RoundConfig_Default.asset
     RecyclingAudioSet_Default.asset   (clips empty until the audio pass)
   Art/         CREDITS.md; Items/, Bins/, Background/, UI/ (created in the art pass)
-  Audio/       sfx_pantti, jingle_win, jingle_lose, music_loop (.wav, self-made, see §10)
-    Kenney/    CC0 recordings (.ogg) + their License_*.txt files
-  Tools~/      generate_audio.py (ignored by Unity; regenerates Audio/)
+  Audio/       (all CC0 .ogg, see §10)
+    Music/     party_theme, party_theme_sad + licence file
+    Kenney/    material/action sounds, Jingles/ + License_*.txt files
 ```
 **UI is built in code** (`RecyclingUiBuilder` + `UiFactory`, the same approach as the Blueberry minigame's `UiKit`) instead of prefabs. That keeps the scene minimal and avoids hand-editing prefabs. Placeholder looks: generated rounded-rectangle/circle sprites (`PH_Rounded`, `PH_Circle`), with item names as text. Real art goes into `WasteItemData.sprite` / `TargetData.icon` and is picked up automatically. Layout constants (sizes and colours of the UI chrome) live in the builder; gameplay data never does.
 Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live in `RoundConfig`.
@@ -327,22 +327,17 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - Bin colours (suggested, adjust to real HOAS/HSY signs if available): Bio = green, Kartonki = brown, Paperi = blue, Lasi = light blue/teal, Metalli = grey, Muovi = yellow, Seka = dark grey/black, Pantti = Palpa-style blue-green.
 - Only use assets that are self-made or have a licence allowing use (CC0 / team-provided). Record source + licence of every external asset in `Art/CREDITS.md`.
 - Audio: short SFX (< 1 s), one looping music track, master volume control in pause menu.
-- **Audio set (self-made):** all clips are synthesized by a script (`Recycling/Tools~/generate_audio`; the `~` folder is ignored by Unity) into mono 22.05 kHz 16-bit WAV files under `Recycling/Audio/` (WAV goes through Git LFS). Retro/chiptune style. Recorded in `Art/CREDITS.md` as "self-made, procedural". Clips can be swapped in `RecyclingAudioSet_Default` without code changes.
+- **Audio policy (user decision 2026-11-29): no self-generated audio.** Every clip is a third-party **CC0** recording or track, stored as `.ogg` (Git LFS) and listed in `Art/CREDITS.md` with its licence file next to it. All clips can be swapped in `RecyclingAudioSet_Default` without code changes.
 
-  | Clip | When | Sound |
+  **Music**
+  | Clip | When | Source |
   |---|---|---|
-  | `sfx_correct` | correct sort (non-pantti, combo < 3) | rising two-note chime |
-  | `sfx_combo` | correct sort with combo ≥ 3 | bright chime; pitch +5 % per combo step above 3, capped at +50 % |
-| (reused) `jingle_lose` | inspection failed (mess meter full) | same sad tune |
-  | `sfx_wrong` | wrong sort or missed item | short low buzz |
-  | `sfx_pantti` | pantti item into the machine | coin "ka-ching" |
-  | `sfx_drop` | item released on a target | soft thud |
-  | `sfx_click` | any UI button | tiny click |
-  | `sfx_knock` | final rush starts | "knock-knock" (the inspector is at the door) |
-  | `jingle_win` / `jingle_lose` | end screen (won = ≥ `minStarsToWin` stars) | short happy / sad tune |
-  | `music_loop` | from Start until the end screen | upbeat loop, about 16 s; during the rush its pitch is ×1.15 (faster and higher) |
+  | `Music/party_theme.ogg` (48 s loop) | from Start until the end screen; pitch ×1.15 during the final rush | gilzoide, "Party and Gameover loop" (OpenGameArt, CC0) |
+  | `Music/party_theme_sad.ogg` (loop) | end screen when the round was not won (incl. "Inspection failed!") | same pack, its sister "sad game over" theme |
+  | `Kenney/Jingles/jingles_PIZZI07.ogg` | end screen when won | Kenney "Music Jingles" (CC0); all 17 Pizzicato jingles are included so another one can be picked by ear |
+  | (none) | lose jingle | the sad theme is used instead |
 
-- **Material sounds (real recordings, CC0, approved and implemented 2026-11-29; the self-made correct/combo/wrong/drop/click/knock clips above were replaced and removed):** when an item lands in any target, the item's **material** sound plays (a random variant from the list, so repeats do not sound robotic). The correct/wrong cue plays on top, quieter. Source: Kenney "Impact Sounds", "RPG Audio" and "Interface Sounds" (kenney.nl, **CC0 1.0**), stored as `.ogg` under `Recycling/Audio/Kenney/`.
+- **Material sounds (real recordings, CC0, approved and implemented 2026-11-29):** when an item lands in any target, the item's **material** sound plays (a random variant from the list, so repeats do not sound robotic). The correct/wrong cue plays on top, quieter. Source: Kenney "Impact Sounds", "RPG Audio" and "Interface Sounds" (kenney.nl, **CC0 1.0**), stored as `.ogg` under `Recycling/Audio/Kenney/`.
 
   | Material | Items | Clips |
   |---|---|---|
@@ -357,12 +352,11 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
   | Action | Clip (replaces the synthesized one) |
   |---|---|
   | Pick up an item (drag starts) | `handleSmallLeather` |
-  | Pantti accepted by the machine | `handleCoins` (real coins), then the "ka-ching" |
+  | Pantti accepted by the machine | `handleCoins` (real coins) + the correct cue |
   | Correct sort | `confirmation_002` (combo pitch rule unchanged) |
   | Wrong sort / miss | `error_004` |
   | UI button | `click_002` |
   | Rush starts ("knock-knock") | `impactWood_medium_000` twice, 0.25 s apart |
-  | Jingles, music loop | stay self-made (§10 above) |
 - `*.ogg filter=lfs diff=lfs merge=lfs -text` added to `WelcomeHubGame/.gitattributes` (shared file; approved by the user on 2026-11-29, mention it in the PR).
 
 ---
@@ -441,3 +435,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-29 | **(Approved by user, implemented)** Round runs the full 90 s with refill batches; no time bonus; stars out of handled items (§4, §4.1, §4.2, §4.3). Full self-made audio set incl. rush knock + faster music, combo, end jingles, button click (§10). | Claude |
 | 2026-11-29 | **(Approved by user, implemented)** Mess meter (§4.4); a tutorial line explains it; layout: a 60 px mess strip between the top bar and the belt: misses and wrong sorts fill it, correct sorts clean it; when full → "Inspection failed!" (round ends, not won). Stops the "pantti only" exploit. | Claude |
 | 2026-11-29 | **(Approved by user, implemented)** Material sounds from real CC0 recordings (Kenney): `WasteMaterial` on every item, random variants, pick-up sound, real coins for pantti, UI correct/wrong/click, wooden knock for the rush (§9.2, §10). Needs `*.ogg` in Git LFS (shared `.gitattributes`). | Claude |
+| 2026-11-29 | All audio now third-party CC0 (user decision): music = gilzoide "Party and Gameover loop" (sad theme on the lose screen), win jingle = Kenney Pizzicato; self-made WAVs and `Tools~/generate_audio.py` removed (§10). | Claude |
