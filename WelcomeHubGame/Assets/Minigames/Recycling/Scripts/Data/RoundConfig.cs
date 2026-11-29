@@ -50,6 +50,13 @@ namespace WelcomeHub.Minigames.Recycling
         [Tooltip("Stars needed for MinigameController.Finish(won: true).")]
         [SerializeField, Range(0, 3)] private int minStarsToWin = 1;
 
+        [Header("Mess meter (§4.4)")]
+        [Tooltip("Meter capacity; when full the inspection fails and the round ends. 0 disables the meter.")]
+        [SerializeField, Min(0f)] private float messMax = 10f;
+        [SerializeField, Min(0f)] private float messPerMiss = 1f;
+        [SerializeField, Min(0f)] private float messPerWrong = 1f;
+        [SerializeField, Min(0f)] private float messCleanPerCorrect = 0.25f;
+
         [Header("Pantti (§4.3)")]
         [Tooltip("TODO verify current Kela-subsidised student lunch price.")]
         [SerializeField, Min(0.01f)] private float studentLunchPrice = 2.95f;
@@ -68,6 +75,7 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField, TextArea(3, 8)] private string tutorialText = "";
         [SerializeField] private string gameHint = "";
         [SerializeField] private string endTitle = "Inspection time!";
+        [SerializeField] private string inspectionFailedTitle = "Inspection failed!";
 
         [Header("Randomness (§9.5)")]
         [SerializeField] private bool useFixedSeed = false;
@@ -147,6 +155,17 @@ namespace WelcomeHub.Minigames.Recycling
         public string GameHint => gameHint;
         /// <summary>End screen title.</summary>
         public string EndTitle => endTitle;
+        /// <summary>End screen title when the mess meter filled up.</summary>
+        public string InspectionFailedTitle => inspectionFailedTitle;
+
+        /// <summary>Mess meter capacity (0 = disabled).</summary>
+        public float MessMax => messMax;
+        /// <summary>Mess added per missed item.</summary>
+        public float MessPerMiss => messPerMiss;
+        /// <summary>Mess added per wrong sort.</summary>
+        public float MessPerWrong => messPerWrong;
+        /// <summary>Mess removed per correct sort.</summary>
+        public float MessCleanPerCorrect => messCleanPerCorrect;
 
         /// <summary>Use <see cref="Seed"/> for reproducible rounds.</summary>
         public bool UseFixedSeed => useFixedSeed;

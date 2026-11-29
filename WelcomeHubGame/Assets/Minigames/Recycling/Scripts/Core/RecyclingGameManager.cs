@@ -22,6 +22,7 @@ namespace WelcomeHub.Minigames.Recycling
         private RoundController _round;
         private ScoreSystem _score;
         private PanttiWallet _wallet;
+        private MessMeter _mess;
         private RecyclingAudioPlayer _audio;
         private System.Random _rng;
         private RoundResult _lastResult;
@@ -45,6 +46,8 @@ namespace WelcomeHub.Minigames.Recycling
         public event Action<float> OnMoneyChanged;
         /// <summary>Raised every frame while playing with the remaining seconds.</summary>
         public event Action<float> OnTimeChanged;
+        /// <summary>Raised with the mess meter fill level (0–1).</summary>
+        public event Action<float> OnMessChanged;
         /// <summary>Raised with the explanation to show on the feedback card.</summary>
         public event Action<string> OnFeedback;
         /// <summary>Raised once when the round is over.</summary>
@@ -72,6 +75,7 @@ namespace WelcomeHub.Minigames.Recycling
             _round = new RoundController(config);
             _score = new ScoreSystem(config);
             _wallet = new PanttiWallet();
+            _mess = new MessMeter(config);
             _rng = config.UseFixedSeed ? new System.Random(config.Seed) : new System.Random();
 
             Wire();
@@ -148,6 +152,7 @@ namespace WelcomeHub.Minigames.Recycling
             _learned.Clear();
             _score.Reset();
             _wallet.Reset();
+            _mess.Reset();
             _lastResult = null;
             _round.Begin(_rng);
 
@@ -157,6 +162,7 @@ namespace WelcomeHub.Minigames.Recycling
             OnScoreChanged?.Invoke(_score.Score);
             OnComboChanged?.Invoke(_score.Combo);
             OnMoneyChanged?.Invoke(_wallet.Total);
+            OnMessChanged?.Invoke(_mess.Normalized);
             OnTimeChanged?.Invoke(_round.TimeRemaining);
         }
 
@@ -226,6 +232,7 @@ namespace WelcomeHub.Minigames.Recycling
             if (isCorrect)
             {
                 _score.RegisterCorrect();
+                _mess.Clean();
                 if (target.Category == WasteCategory.Pantti && data.HasDeposit)
                 {
                     _wallet.Add(data.DepositValue);
@@ -240,6 +247,7 @@ namespace WelcomeHub.Minigames.Recycling
             else
             {
                 _score.RegisterWrong();
+                _mess.AddWrong();
                 string message = data.HasDeposit && config.IsPanttiWrongBin(target.Category)
                     ? config.PanttiInBinFeedback
                     : data.FeedbackText;
@@ -252,6 +260,7 @@ namespace WelcomeHub.Minigames.Recycling
             OnItemSorted?.Invoke(data, isCorrect);
             OnScoreChanged?.Invoke(_score.Score);
             OnComboChanged?.Invoke(_score.Combo);
+            AfterMessChange();
         }
 
         private void HandleItemMissed(WasteItem item)
@@ -260,6 +269,7 @@ namespace WelcomeHub.Minigames.Recycling
 
             var data = item.Data;
             _score.RegisterMiss();
+            _mess.AddMiss();
             RecordLearned(data.FeedbackText);
             OnFeedback?.Invoke(config.MissedPrefix + data.FeedbackText);
             _audio.PlayWrong();
@@ -268,9 +278,16 @@ namespace WelcomeHub.Minigames.Recycling
             OnItemMissed?.Invoke(data);
             OnScoreChanged?.Invoke(_score.Score);
             OnComboChanged?.Invoke(_score.Combo);
+            AfterMessChange();
         }
 
-        private void EndRound()
+        private void AfterMessChange()
+        {
+            OnMessChanged?.Invoke(_mess.Normalized);
+            if (_mess.IsFull && State == GameState.Playing) EndRound(inspectionFailed: true);
+        }
+
+        private void EndRound(bool inspectionFailed = false)
         {
             _view.Spawner.SetInteractable(false);
             _view.Spawner.Clear();
@@ -278,7 +295,7 @@ namespace WelcomeHub.Minigames.Recycling
             int stars = _score.CalculateStars();
             _lastResult = new RoundResult(_score.Score, _score.Correct, _score.Wrong, _score.Missed, stars,
                 _wallet.Total, _wallet.LunchesFor(config.StudentLunchPrice), _learned.ToArray(),
-                stars >= config.MinStarsToWin);
+                !inspectionFailed && stars >= config.MinStarsToWin, inspectionFailed);
 
             _audio.StopMusic();
             _audio.SetMusicRush(false);

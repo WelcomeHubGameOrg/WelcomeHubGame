@@ -16,16 +16,23 @@ namespace WelcomeHub.Minigames.Recycling
         private TextMeshProUGUI _score;
         private TextMeshProUGUI _combo;
         private TextMeshProUGUI _money;
+        private static readonly Color MessLow = new Color(0.35f, 0.75f, 0.40f);
+        private static readonly Color MessMid = new Color(0.95f, 0.75f, 0.20f);
+        private static readonly Color MessHigh = new Color(0.90f, 0.25f, 0.22f);
+
         private RecyclingGameManager _manager;
         private float _rushDuration;
+        private Image _messFill;
 
         /// <summary>Raised when the pause button is clicked.</summary>
         public event Action PauseClicked;
 
         /// <summary>Assigns the HUD widgets.</summary>
         public void Setup(TextMeshProUGUI timer, TextMeshProUGUI score, TextMeshProUGUI combo,
-            TextMeshProUGUI money, Button pauseButton)
+            TextMeshProUGUI money, Button pauseButton, Image messFill)
         {
+            _messFill = messFill;
+            HandleMess(0f);
             _timer = timer;
             _score = score;
             _combo = combo;
@@ -42,6 +49,7 @@ namespace WelcomeHub.Minigames.Recycling
             manager.OnScoreChanged += HandleScore;
             manager.OnComboChanged += HandleCombo;
             manager.OnMoneyChanged += HandleMoney;
+            manager.OnMessChanged += HandleMess;
         }
 
         private void OnDestroy()
@@ -51,6 +59,16 @@ namespace WelcomeHub.Minigames.Recycling
             _manager.OnScoreChanged -= HandleScore;
             _manager.OnComboChanged -= HandleCombo;
             _manager.OnMoneyChanged -= HandleMoney;
+            _manager.OnMessChanged -= HandleMess;
+        }
+
+        private void HandleMess(float fill)
+        {
+            var rt = _messFill.rectTransform;
+            rt.anchorMax = new Vector2(Mathf.Clamp01(fill), 1f);
+            _messFill.color = fill < 0.5f
+                ? Color.Lerp(MessLow, MessMid, fill * 2f)
+                : Color.Lerp(MessMid, MessHigh, (fill - 0.5f) * 2f);
         }
 
         private void HandleTime(float seconds)

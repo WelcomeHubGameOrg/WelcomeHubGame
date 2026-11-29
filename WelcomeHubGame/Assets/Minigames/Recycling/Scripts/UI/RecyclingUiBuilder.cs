@@ -34,7 +34,8 @@ namespace WelcomeHub.Minigames.Recycling
     public sealed class RecyclingUiBuilder
     {
         private const float TopBarHeight = 110f;
-        private const float ConveyorTop = 140f;
+        private const float MessStripHeight = 60f;
+        private const float ConveyorTop = TopBarHeight + MessStripHeight;
         private const float ConveyorHeight = 320f;
         private const float TargetRowHeight = 300f;
         private const float TargetRowBottom = 24f;
@@ -149,9 +150,35 @@ namespace WelcomeHub.Minigames.Recycling
             UiFactory.Place((RectTransform)pause.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
                 new Vector2(-30f, 0f), new Vector2(130f, 84f));
 
+            var messFill = BuildMessBar((RectTransform)bar.parent);
+
             var hud = bar.gameObject.AddComponent<HUDController>();
-            hud.Setup(timer, score, combo, money, pause);
+            hud.Setup(timer, score, combo, money, pause, messFill);
             return hud;
+        }
+
+        private Image BuildMessBar(RectTransform parent)
+        {
+            var strip = _ui.CreateRect("MessStrip", parent);
+            TopStrip(strip, TopBarHeight, MessStripHeight);
+
+            var label = _ui.CreateText("MessLabel", strip, "Mess", 28f, TextDark, TextAlignmentOptions.MidlineRight,
+                FontStyles.Bold);
+            UiFactory.Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(-370f, 0f), new Vector2(160f, 44f));
+
+            var track = _ui.CreateImage("MessTrack", strip, new Color(0f, 0f, 0f, 0.18f));
+            UiFactory.Place(track.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 0f), new Vector2(700f, 30f));
+
+            var fill = _ui.CreateImage("MessFill", track.rectTransform, Color.green);
+            var rt = fill.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 0.5f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            return fill;
         }
 
         private RectTransform BuildConveyor(RectTransform parent)
@@ -324,7 +351,7 @@ namespace WelcomeHub.Minigames.Recycling
         {
             var overlay = _ui.CreateOverlay("EndScreen", parent, Dim);
             var panel = _ui.CreatePanel("EndPanel", overlay, new Vector2(1480f, 1000f), PanelColor, 40, 16f);
-            Title(panel, _config.EndTitle, 58f);
+            var title = Title(panel, _config.EndTitle, 58f);
 
             var starRow = _ui.CreateRow("Stars", panel, 100f, 24f);
             var stars = new Image[3];
@@ -346,11 +373,12 @@ namespace WelcomeHub.Minigames.Recycling
             var back = MakeButton(buttons, "Back to map", Secondary, 420f, 110f, 42f);
 
             var screen = overlay.gameObject.AddComponent<EndScreen>();
-            screen.Setup(stars, score, stats, money, learned, again, back, _config.StudentLunchPrice);
+            screen.Setup(title, _config.EndTitle, _config.InspectionFailedTitle, stars, score, stats, money, learned,
+                again, back, _config.StudentLunchPrice);
             return screen;
         }
 
-        private void Title(Transform parent, string text, float size) =>
+        private TextMeshProUGUI Title(Transform parent, string text, float size) =>
             _ui.CreateText("Title", parent, text, size, TextDark, TextAlignmentOptions.Center, FontStyles.Bold);
 
         private TextMeshProUGUI Body(Transform parent, string text, float size, TextAlignmentOptions alignment) =>

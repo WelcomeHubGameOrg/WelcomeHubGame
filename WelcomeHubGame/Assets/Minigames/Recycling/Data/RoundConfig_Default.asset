@@ -74,6 +74,10 @@ MonoBehaviour:
   twoStarRatio: 0.7
   oneStarRatio: 0.4
   minStarsToWin: 1
+  messMax: 10
+  messPerMiss: 1
+  messPerWrong: 1
+  messCleanPerCorrect: 0.25
   studentLunchPrice: 2.95
   panttiWrongBins:
   - 4
@@ -85,8 +89,9 @@ MonoBehaviour:
   missedPrefix: "Missed! "
   introTitle: "The Morning After — Recycling at HOAS"
   introStory: "Last night's party was legendary. This morning the housing inspection is coming! Sort the mess into the right bins before time runs out, and return the pantti bottles and cans for some lunch money."
-  tutorialText: "• Drag each item from the conveyor onto the correct bin.\n• Bottles and cans with the pantti mark go to the Pantti machine. You get money back!\n• Wrong bin? A short tip explains the rule.\n• Sort every item before it reaches the end of the conveyor."
+  tutorialText: "• Drag each item from the conveyor onto the correct bin.\n• Bottles and cans with the pantti mark go to the Pantti machine. You get money back!\n• Wrong bin? A short tip explains the rule.\n• Sort every item before it reaches the end of the conveyor.\n• Misses and wrong bins fill the Mess bar. If it fills up, the inspection fails!"
   gameHint: "Drag each item into the right bin. Pantti bottles and cans go to the machine!"
   endTitle: "Inspection time!"
+  inspectionFailedTitle: "Inspection failed!"
   useFixedSeed: 0
   seed: 12345

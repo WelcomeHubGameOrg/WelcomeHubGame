@@ -13,6 +13,9 @@ namespace WelcomeHub.Minigames.Recycling
         private static readonly Color StarOn = new Color(1f, 0.78f, 0.15f);
         private static readonly Color StarOff = new Color(0.80f, 0.80f, 0.80f);
 
+        private TextMeshProUGUI _title;
+        private string _normalTitle = "";
+        private string _failedTitle = "";
         private Image[] _stars;
         private TextMeshProUGUI _score;
         private TextMeshProUGUI _stats;
@@ -27,9 +30,13 @@ namespace WelcomeHub.Minigames.Recycling
         public event Action BackToMapClicked;
 
         /// <summary>Assigns the widgets.</summary>
-        public void Setup(Image[] stars, TextMeshProUGUI score, TextMeshProUGUI stats, TextMeshProUGUI money,
-            TextMeshProUGUI learned, Button playAgain, Button backToMap, float lunchPrice)
+        public void Setup(TextMeshProUGUI title, string normalTitle, string failedTitle, Image[] stars,
+            TextMeshProUGUI score, TextMeshProUGUI stats, TextMeshProUGUI money, TextMeshProUGUI learned,
+            Button playAgain, Button backToMap, float lunchPrice)
         {
+            _title = title;
+            _normalTitle = normalTitle;
+            _failedTitle = failedTitle;
             _stars = stars;
             _score = score;
             _stats = stats;
@@ -51,6 +58,8 @@ namespace WelcomeHub.Minigames.Recycling
 
         private void Populate(RoundResult result)
         {
+            _title.text = result.InspectionFailed ? _failedTitle : _normalTitle;
+
             for (int i = 0; i < _stars.Length; i++)
                 _stars[i].color = i < result.Stars ? StarOn : StarOff;
 

@@ -95,7 +95,7 @@
    - **Correct** → green flash, positive sound, `+points`, combo +1. If it was a pantti item into the machine → add deposit money.
    - **Wrong** → red flash, negative sound, combo reset, a **feedback card** shows 1 short sentence: *"Drinking glasses are mixed waste — only glass packaging goes to Lasi."* The game does not pause; the card fades after ~2.5 s.
    - **Item not sorted before it reaches the end of the conveyor** → counts as a miss (same as wrong, explanation shown).
-5. Round ends **only when the timer reaches 0**. Items keep coming until then (see "Refill" in §4.1), so the final rush is always busy.
+5. Round ends when the timer reaches 0, **or immediately when the mess meter is full** ("Inspection failed!", see §4.4). Items keep coming until then (see "Refill" in §4.1), so the final rush is always busy.
 6. End screen (see §7.3).
 
 ### 4.1 Round structure (MVP = 1 round; levels are post-MVP)
@@ -134,7 +134,20 @@ All numbers live in `RoundConfig` — never in code.
   - Glass bottle (pantti): 0.10 €
 - Pantti item thrown into Metalli/Muovi/Lasi bin = **wrong** (feedback: "This has a deposit — return it to the store machine and get money back!").
 - **Money balance target:** a near-perfect round must reach one student lunch (2.95 €). With the defaults there are 11 pantti items in a 45-item round: the can bag (1.50 €) plus 10 regular items averaging about 0.175 €, about **3.25 € in total**. Missing the can bag, or about 2 regular pantti items, drops the player below one lunch. Refill batches add roughly 3–4 more pantti items (about +0.60 €), so a near-perfect round gives about 3.8 €. Deposit values stay real; balance is tuned only through item counts, never by inventing deposit values.
+- Pantti money is kept even if the inspection fails (the bottles were really returned), but a failed round stops early, so less money is collected.
 - End screen converts money into "student lunches": `lunches = floor(totalMoney / studentLunchPrice)`. `studentLunchPrice` is a config value (verify current Metropolia/Kela student lunch price; mark TODO until verified).
+
+### 4.4 Mess meter (inspection)
+Purpose: stop the "only grab the pantti, ignore the rest" strategy; the room must be cleaned, not just looted.
+| Event | Mess |
+|---|---|
+| Missed item | +1 |
+| Wrong sort | +1 |
+| Correct sort | −0.25 (never below 0) |
+- Meter max = 10. When it is full, the round ends immediately with **"Inspection failed!"**: `Won = false` regardless of stars; the end title changes; `jingle_lose` plays.
+- Expected effect: ignoring all non-pantti items (about 3 of 4 items) fills the meter in about 20–25 s, at roughly 1 € collected, which is below one lunch.
+- HUD: a "Mess" bar under the top bar, from green to red as it fills.
+- Numbers live in `RoundConfig` (`messMax`, `messPerMiss`, `messPerWrong`, `messCleanPerCorrect`). This is a game mechanic, not a real HOAS rule; no fines or fees are shown.
 
 ---
 
@@ -319,6 +332,7 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
   |---|---|---|
   | `sfx_correct` | correct sort (non-pantti, combo < 3) | rising two-note chime |
   | `sfx_combo` | correct sort with combo ≥ 3 | bright chime; pitch +5 % per combo step above 3, capped at +50 % |
+| (reused) `jingle_lose` | inspection failed (mess meter full) | same sad tune |
   | `sfx_wrong` | wrong sort or missed item | short low buzz |
   | `sfx_pantti` | pantti item into the machine | coin "ka-ching" |
   | `sfx_drop` | item released on a target | soft thud |
@@ -401,3 +415,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-29 | **(Approved by user, implemented)** More pantti so a near-perfect round buys one student lunch: 5 new pantti items incl. a guaranteed can bag (§6); 24 items per round with ≥ 11 pantti, pantti may repeat (§4.1); money balance target (§4.3); `guaranteedItems` in `RoundConfig` (§9.2). | Claude |
 | 2026-11-29 | **(Approved by user, implemented)** Continuous nose-to-tail belt with a slower, ramping belt speed (120 → 170 px/s) instead of spawn interval/travel time/max on screen; pantti items never adjacent, with random extra gaps; final 20 s rush at ×1.5 belt speed; 45 items per round so the belt is still busy during the rush (§4.1, §9.2). | Claude |
 | 2026-11-29 | **(Approved by user, implemented)** Round runs the full 90 s with refill batches; no time bonus; stars out of handled items (§4, §4.1, §4.2, §4.3). Full self-made audio set incl. rush knock + faster music, combo, end jingles, button click (§10). | Claude |
+| 2026-11-29 | **(Approved by user, implemented)** Mess meter (§4.4); a tutorial line explains it; layout: a 60 px mess strip between the top bar and the belt: misses and wrong sorts fill it, correct sorts clean it; when full → "Inspection failed!" (round ends, not won). Stops the "pantti only" exploit. | Claude |

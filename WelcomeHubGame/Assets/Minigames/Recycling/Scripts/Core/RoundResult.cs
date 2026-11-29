@@ -7,8 +7,9 @@ namespace WelcomeHub.Minigames.Recycling
     {
         /// <summary>Creates a result.</summary>
         public RoundResult(int score, int correct, int wrong, int missed, int stars, float money, int lunches,
-            IReadOnlyList<string> learned, bool won)
+            IReadOnlyList<string> learned, bool won, bool inspectionFailed)
         {
+            InspectionFailed = inspectionFailed;
             Score = score;
             Correct = correct;
             Wrong = wrong;
@@ -38,6 +39,8 @@ namespace WelcomeHub.Minigames.Recycling
         public int Lunches { get; }
         /// <summary>Feedback sentences of mistakes (no duplicates, capped).</summary>
         public IReadOnlyList<string> Learned { get; }
+        /// <summary>True when the round ended early because the mess meter was full.</summary>
+        public bool InspectionFailed { get; }
         /// <summary>Whether the round counts as won for the map.</summary>
         public bool Won { get; }
     }
