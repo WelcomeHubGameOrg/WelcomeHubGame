@@ -20,7 +20,7 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>The item this mover belongs to.</summary>
         public WasteItem Item { get; private set; }
 
-        /// <summary>While true (item is being dragged) the item does not advance.</summary>
+        /// <summary>True while the item is dragged: its belt position keeps advancing, but a miss is not reported until release.</summary>
         public bool IsHeld { get; set; }
 
         /// <summary>Configures the mover and places the item at the start of the lane.</summary>
@@ -36,7 +36,7 @@ namespace WelcomeHub.Minigames.Recycling
             ApplyPosition();
         }
 
-        /// <summary>Puts the card back at its current conveyor position (after a drag).</summary>
+        /// <summary>Places the card at its current belt position. Does nothing while the card is not on the lane (being dragged).</summary>
         public void ApplyPosition()
         {
             if (_lane == null || _rect.parent != _lane) return;
@@ -48,12 +48,16 @@ namespace WelcomeHub.Minigames.Recycling
 
         private void Update()
         {
-            if (IsHeld || _reachedEnd || _lane == null) return;
+            if (_reachedEnd || _lane == null) return;
 
-            _progress += Time.deltaTime / _travelTime;
+            // The belt keeps moving while the item is held, so every item keeps the same spacing and a
+            // released item never lands on top of the next one. A held card is not on the lane, so
+            // ApplyPosition leaves it under the pointer.
+            _progress = Mathf.Min(1f, _progress + Time.deltaTime / _travelTime);
             ApplyPosition();
 
-            if (_progress < 1f) return;
+            // An item that ran off the belt while held only counts as missed once it is released.
+            if (_progress < 1f || IsHeld) return;
             _reachedEnd = true;
             ReachedEnd?.Invoke(this);
         }

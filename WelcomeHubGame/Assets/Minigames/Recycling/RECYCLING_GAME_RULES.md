@@ -217,7 +217,7 @@ Pause button and `Esc` key: freezes timer and spawning (`Time.timeScale = 0` onl
 
 ## 8. Controls & accessibility
 - Mouse drag-and-drop and touch drag (use Unity UI `IBeginDragHandler/IDragHandler/IEndDragHandler` or the Input System pointer — follow whatever input system the project already uses).
-- Dropped outside any target → item snaps back to its conveyor position (no penalty).
+- Dropped outside any target → item snaps back to its **current** conveyor position (no penalty). The belt keeps moving while an item is held, so items keep their spacing and never overlap. If the item reached the end of the belt while held, it counts as missed when released outside a target.
 - Targets highlight while an item hovers over them.
 - Colour is never the only signal: every bin has an icon + text.
 - Minimum touch target 80 px at reference resolution.
@@ -372,3 +372,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-29 | Initial spec created. | Nhân + Claude |
 | 2026-11-29 | **Bootstrap §0 done.** Findings in §9.6. Folder `Assets/Minigames/Recycling/`; this file moved here; `CLAUDE.local.md` created at the repo root and excluded via `.git/info/exclude`; Unity 6000.3.22f1 confirmed. | Claude |
 | 2026-11-29 | MVP playable loop (milestones 1–7 in code, placeholder art): data classes, 25 item assets, 8 target assets, `RoundConfig_Default`, drag-and-drop, conveyor + miss, score/combo/timer/pantti, feedback card, intro/tutorial/pause/end screens. UI built in code. The scene at `Scenes/Recycling.unity` is kept per user decision. Added §4.2 clarifications, §7.1/§7.3/§8/§9.1/§9.4 notes. | Claude |
+| 2026-11-29 | Bugfix: a held item was frozen while the belt kept moving, so on snap-back it could overlap the next item. The belt position now keeps advancing while held (§8). | Claude |
