@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d5315595c9440f4838be81a1fe21401, type: 3}
+  m_Name: RoundConfig_Default
+  m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.RoundConfig
+  itemPool:
+  - {fileID: 11400000, guid: cec8b4a7118346a2baa10b69e9d8bc94, type: 2}
+  - {fileID: 11400000, guid: 1048b6629d694721bdbec42dcfd6be1a, type: 2}
+  - {fileID: 11400000, guid: 2645a19db3bf4ab5ae9bfea074c1dc25, type: 2}
+  - {fileID: 11400000, guid: 91183661cc7c406aa8700538a3e1402b, type: 2}
+  - {fileID: 11400000, guid: 0987992b680048bbb3035cf3d3f5baf1, type: 2}
+  - {fileID: 11400000, guid: a0dc867c1e5b4aceaa13e1bdb42d4ce4, type: 2}
+  - {fileID: 11400000, guid: 0251372a13d44a95b6e93f51b50965a1, type: 2}
+  - {fileID: 11400000, guid: 3dee6b800e8d46408332330dd791c269, type: 2}
+  - {fileID: 11400000, guid: 23508f8a7dc344998fad23eb9a0ab84a, type: 2}
+  - {fileID: 11400000, guid: 6dea259e804f49ab8a8074ac38644dc3, type: 2}
+  - {fileID: 11400000, guid: 2ee572ce488b4dea8fc0ec0f2f651f1d, type: 2}
+  - {fileID: 11400000, guid: 14337b31a73d4e09bada115a88bdc660, type: 2}
+  - {fileID: 11400000, guid: 6471edddac894f0a897e91a8ef8f0734, type: 2}
+  - {fileID: 11400000, guid: 9520b58824df4daa86c779fed94c5773, type: 2}
+  - {fileID: 11400000, guid: 181bc09cd6984a4a87326021e5ef32ce, type: 2}
+  - {fileID: 11400000, guid: 4dec438f62fd4c0abb26f7d8630a17e8, type: 2}
+  - {fileID: 11400000, guid: 068d2292808d4322a6eed801cb8bd020, type: 2}
+  - {fileID: 11400000, guid: ec36a032e1a2489cb54cb03602692b5f, type: 2}
+  - {fileID: 11400000, guid: 1df63c82618545f785ff802e23f5689f, type: 2}
+  - {fileID: 11400000, guid: 68880a2642b04044bc743909b9dd2e26, type: 2}
+  - {fileID: 11400000, guid: 222c30664c08498ea815b10eab5b4910, type: 2}
+  - {fileID: 11400000, guid: 9eb34e87bdc343218c37ffe5418d4e94, type: 2}
+  - {fileID: 11400000, guid: d504bc93cb7b4b02bb63354704947d15, type: 2}
+  - {fileID: 11400000, guid: 34e49e2778ee49a8ad6739bd8f0183b4, type: 2}
+  - {fileID: 11400000, guid: c99b8553b008410d8b0c8d75cd50a93a, type: 2}
+  targets:
+  - {fileID: 11400000, guid: fee20399c7614af29f1bb5dacb9fa072, type: 2}
+  - {fileID: 11400000, guid: 39508b9cbe0041bcac0a477b09a6f289, type: 2}
+  - {fileID: 11400000, guid: 4f9ac5f3b6504fc3897c37a20a245a75, type: 2}
+  - {fileID: 11400000, guid: bda2f3cc611c43348cd61afcb164cb96, type: 2}
+  - {fileID: 11400000, guid: 3cd175915f724344b3b9381d888aef93, type: 2}
+  - {fileID: 11400000, guid: a91872e2212a45bb858e5ab1488289d9, type: 2}
+  - {fileID: 11400000, guid: 2b40ad3bb983474884f65313f16eb4d9, type: 2}
+  - {fileID: 11400000, guid: 349e96c44e984de39bfe5e8bd8b56024, type: 2}
+  roundDuration: 90
+  itemsPerRound: 20
+  minPanttiItems: 4
+  minTrapItems: 3
+  spawnIntervalStart: 4
+  spawnIntervalEnd: 2
+  conveyorTravelTime: 6
+  maxItemsOnScreen: 3
+  pointsCorrect: 100
+  comboBonusStep: 20
+  comboBonusCap: 100
+  wrongPenalty: 50
+  missPenalty: 50
+  timeBonusPerSecond: 10
+  threeStarRatio: 0.9
+  twoStarRatio: 0.7
+  oneStarRatio: 0.4
+  minStarsToWin: 1
+  studentLunchPrice: 2.95
+  panttiWrongBins:
+  - 4
+  - 5
+  - 3
+  panttiInBinFeedback: "This has a deposit — return it to the store machine and get money back!"
+  feedbackDuration: 2.5
+  maxLearnedEntries: 5
+  missedPrefix: "Missed! "
+  introTitle: "The Morning After — Recycling at HOAS"
+  introStory: "Last night's party was legendary. This morning the housing inspection is coming! Sort the mess into the right bins before time runs out, and return the pantti bottles and cans for some lunch money."
+  tutorialText: "• Drag each item from the conveyor onto the correct bin.\n• Bottles and cans with the pantti mark go to the Pantti machine. You get money back!\n• Wrong bin? A short tip explains the rule.\n• Sort every item before it reaches the end of the conveyor."
+  gameHint: "Drag each item into the right bin. Pantti bottles and cans go to the machine!"
+  endTitle: "Inspection time!"
+  useFixedSeed: 0
+  seed: 12345
