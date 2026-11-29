@@ -48,6 +48,50 @@ namespace WelcomeHub.Minigames.Recycling
             return result;
         }
 
+        /// <summary>
+        /// Reorders <paramref name="items"/> so two pantti items are never closer than <paramref name="minGap"/>
+        /// non-pantti items. The leftover non-pantti items are spread randomly before, between and after the
+        /// pantti items, so the rhythm stays unpredictable. The gap shrinks if there are too few non-pantti items.
+        /// </summary>
+        public static List<WasteItemData> SpreadPantti(List<WasteItemData> items, int minGap, Random rng)
+        {
+            var pantti = items.FindAll(i => i.HasDeposit);
+            var others = items.FindAll(i => !i.HasDeposit);
+            Shuffle(pantti, rng);
+            Shuffle(others, rng);
+
+            int p = pantti.Count;
+            int n = others.Count;
+            if (p <= 1)
+            {
+                var all = new List<WasteItemData>(items);
+                Shuffle(all, rng);
+                return all;
+            }
+
+            int gap = Math.Max(0, Math.Min(minGap, n / (p - 1)));
+            var extra = new int[p + 1];
+            for (int i = 0; i < n - gap * (p - 1); i++)
+                extra[rng.Next(p + 1)]++;
+            return Interleave(pantti, others, extra, gap);
+        }
+
+        private static List<WasteItemData> Interleave(List<WasteItemData> pantti, List<WasteItemData> others,
+            int[] extra, int gap)
+        {
+            var result = new List<WasteItemData>(pantti.Count + others.Count);
+            int o = 0;
+            for (int k = 0; k < extra[0] && o < others.Count; k++) result.Add(others[o++]);
+            for (int i = 0; i < pantti.Count; i++)
+            {
+                result.Add(pantti[i]);
+                int fill = extra[i + 1] + (i < pantti.Count - 1 ? gap : 0);
+                for (int k = 0; k < fill && o < others.Count; k++) result.Add(others[o++]);
+            }
+            while (o < others.Count) result.Add(others[o++]);
+            return result;
+        }
+
         private static int CountWhere(List<WasteItemData> list, Predicate<WasteItemData> match)
         {
             int n = 0;

@@ -54,13 +54,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2b40ad3bb983474884f65313f16eb4d9, type: 2}
   - {fileID: 11400000, guid: 349e96c44e984de39bfe5e8bd8b56024, type: 2}
   roundDuration: 90
-  itemsPerRound: 24
+  itemsPerRound: 45
   minPanttiItems: 11
   minTrapItems: 3
-  spawnIntervalStart: 4
-  spawnIntervalEnd: 2
-  conveyorTravelTime: 6
-  maxItemsOnScreen: 3
+  minGapBetweenPantti: 1
+  beltSpeedStart: 120
+  beltSpeedEnd: 170
+  itemGap: 20
+  rushDuration: 20
+  rushSpeedMultiplier: 1.5
   pointsCorrect: 100
   comboBonusStep: 20
   comboBonusCap: 100

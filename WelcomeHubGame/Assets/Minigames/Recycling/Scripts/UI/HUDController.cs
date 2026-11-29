@@ -9,7 +9,6 @@ namespace WelcomeHub.Minigames.Recycling
     /// <summary>Top bar: timer, score, combo, pantti money and pause button. Only listens to manager events.</summary>
     public sealed class HUDController : MonoBehaviour
     {
-        private const float LowTimeWarning = 10f;
         private static readonly Color NormalTimeColor = Color.white;
         private static readonly Color LowTimeColor = new Color(1f, 0.45f, 0.40f);
 
@@ -18,6 +17,7 @@ namespace WelcomeHub.Minigames.Recycling
         private TextMeshProUGUI _combo;
         private TextMeshProUGUI _money;
         private RecyclingGameManager _manager;
+        private float _rushDuration;
 
         /// <summary>Raised when the pause button is clicked.</summary>
         public event Action PauseClicked;
@@ -37,6 +37,7 @@ namespace WelcomeHub.Minigames.Recycling
         public void Bind(RecyclingGameManager manager)
         {
             _manager = manager;
+            _rushDuration = manager.Config.RushDuration;
             manager.OnTimeChanged += HandleTime;
             manager.OnScoreChanged += HandleScore;
             manager.OnComboChanged += HandleCombo;
@@ -56,7 +57,9 @@ namespace WelcomeHub.Minigames.Recycling
         {
             int total = Mathf.CeilToInt(seconds);
             _timer.text = $"Time {total / 60}:{total % 60:00}";
-            _timer.color = seconds <= LowTimeWarning ? LowTimeColor : NormalTimeColor;
+            // Red during the final rush; not at round start (seconds equals the full duration there).
+            bool rush = seconds > 0f && seconds <= _rushDuration;
+            _timer.color = rush ? LowTimeColor : NormalTimeColor;
         }
 
         private void HandleScore(int score) => _score.text = $"Score {score}";

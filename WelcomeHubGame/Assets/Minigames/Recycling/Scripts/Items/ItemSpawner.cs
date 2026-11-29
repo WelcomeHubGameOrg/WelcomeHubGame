@@ -4,10 +4,11 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Spawns item cards on the conveyor, tracks them and forwards drops and misses.</summary>
+    /// <summary>Spawns item cards on the belt, moves them at the shared belt speed and forwards drops and misses.</summary>
     public sealed class ItemSpawner : MonoBehaviour
     {
         private readonly List<WasteItem> _active = new List<WasteItem>();
+        private readonly List<WasteItem> _iteration = new List<WasteItem>();
         private RectTransform _lane;
         private RectTransform _dragLayer;
         private UiFactory _ui;
@@ -18,11 +19,14 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Raised when an item is released over a target.</summary>
         public event Action<WasteItem, SortTarget> ItemDropped;
 
-        /// <summary>Raised when an item reaches the end of the conveyor.</summary>
+        /// <summary>Raised when an item reaches the end of the belt.</summary>
         public event Action<WasteItem> ItemMissed;
 
         /// <summary>Items currently on screen.</summary>
         public int ActiveCount => _active.Count;
+
+        /// <summary>Belt speed in px/s, set by the manager every frame.</summary>
+        public float BeltSpeed { get; set; }
 
         /// <summary>Configures the spawner.</summary>
         public void Setup(RectTransform lane, RectTransform dragLayer, UiFactory ui, Vector2 itemSize,
@@ -35,11 +39,20 @@ namespace WelcomeHub.Minigames.Recycling
             _edgePadding = edgePadding;
         }
 
-        /// <summary>Creates a card for <paramref name="data"/> at the start of the conveyor.</summary>
-        public WasteItem Spawn(WasteItemData data, float travelTime)
+        /// <summary>True when every item has moved at least one item width plus <paramref name="gap"/> from the belt start.</summary>
+        public bool HasRoomAtStart(float gap)
+        {
+            float needed = _itemSize.x + gap;
+            foreach (var item in _active)
+                if (item.Mover.Distance < needed) return false;
+            return true;
+        }
+
+        /// <summary>Creates a card for <paramref name="data"/> at the start of the belt.</summary>
+        public WasteItem Spawn(WasteItemData data)
         {
             var item = WasteItem.Create(_ui, _lane, data, _itemSize);
-            item.Mover.Setup(item, _lane, travelTime, _edgePadding);
+            item.Mover.Setup(item, _lane, _edgePadding);
             item.Mover.ReachedEnd += HandleReachedEnd;
             item.Drag.Setup(item, _dragLayer);
             item.Drag.Interactable = _interactable;
@@ -49,7 +62,7 @@ namespace WelcomeHub.Minigames.Recycling
             return item;
         }
 
-        /// <summary>Puts a dragged item back on the conveyor at its current position.</summary>
+        /// <summary>Puts a dragged item back on the belt at its current position.</summary>
         public void ReturnToConveyor(WasteItem item)
         {
             if (item == null || !_active.Contains(item)) return;
@@ -81,6 +94,18 @@ namespace WelcomeHub.Minigames.Recycling
                 item.Drag.Interactable = interactable;
         }
 
+        private void Update()
+        {
+            float step = BeltSpeed * Time.deltaTime;
+            if (step <= 0f || _active.Count == 0) return;
+
+            // Copy: a miss handler removes items from _active.
+            _iteration.Clear();
+            _iteration.AddRange(_active);
+            foreach (var item in _iteration)
+                if (item != null) item.Mover.Advance(step);
+        }
+
         private void HandleDragStarted(DraggableItem drag)
         {
             drag.Item.Mover.IsHeld = true;
@@ -91,8 +116,15 @@ namespace WelcomeHub.Minigames.Recycling
             var item = drag.Item;
             if (!_active.Contains(item)) return;
 
-            if (target == null) ReturnToConveyor(item);
-            else ItemDropped?.Invoke(item, target);
+            if (target != null)
+            {
+                ItemDropped?.Invoke(item, target);
+                return;
+            }
+
+            ReturnToConveyor(item);
+            // Ran off the belt while held: count the miss now.
+            item.Mover.Advance(0f);
         }
 
         private void HandleReachedEnd(ConveyorMover mover)

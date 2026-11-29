@@ -52,6 +52,9 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Current state.</summary>
         public GameState State { get; private set; } = GameState.Intro;
 
+        /// <summary>The round configuration (read-only use by UI).</summary>
+        public RoundConfig Config => config;
+
         private void Awake()
         {
             if (config == null)
@@ -114,9 +117,10 @@ namespace WelcomeHub.Minigames.Recycling
                 return;
             }
 
-            if (_round.TryTakeNextItem(_view.Spawner.ActiveCount, out var next))
+            _view.Spawner.BeltSpeed = _round.CurrentBeltSpeed;
+            if (_round.TryTakeNextItem(_view.Spawner.HasRoomAtStart(config.ItemGap), out var next))
             {
-                _view.Spawner.Spawn(next, config.ConveyorTravelTime);
+                _view.Spawner.Spawn(next);
                 OnItemSpawned?.Invoke(next);
             }
 

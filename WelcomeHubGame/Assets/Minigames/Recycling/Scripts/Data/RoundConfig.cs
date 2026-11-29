@@ -15,13 +15,22 @@ namespace WelcomeHub.Minigames.Recycling
 
         [Header("Round (§4.1)")]
         [SerializeField, Min(1f)] private float roundDuration = 90f;
-        [SerializeField, Min(1)] private int itemsPerRound = 24;
+        [SerializeField, Min(1)] private int itemsPerRound = 45;
         [SerializeField, Min(0)] private int minPanttiItems = 11;
         [SerializeField, Min(0)] private int minTrapItems = 3;
-        [SerializeField, Min(0.1f)] private float spawnIntervalStart = 4f;
-        [SerializeField, Min(0.1f)] private float spawnIntervalEnd = 2f;
-        [SerializeField, Min(0.5f)] private float conveyorTravelTime = 6f;
-        [SerializeField, Min(1)] private int maxItemsOnScreen = 3;
+        [Tooltip("At least this many non-pantti items between two pantti items (extra gaps are random).")]
+        [SerializeField, Min(0)] private int minGapBetweenPantti = 1;
+
+        [Header("Belt (§4.1)")]
+        [Tooltip("Belt speed at round start, reference-canvas px per second.")]
+        [SerializeField, Min(1f)] private float beltSpeedStart = 120f;
+        [Tooltip("Belt speed at round end (before the rush multiplier), px per second.")]
+        [SerializeField, Min(1f)] private float beltSpeedEnd = 170f;
+        [Tooltip("Gap between consecutive items in px; the next item spawns as soon as there is room.")]
+        [SerializeField, Min(0f)] private float itemGap = 20f;
+        [Tooltip("Final seconds of the round with a faster belt; the timer turns red then.")]
+        [SerializeField, Min(0f)] private float rushDuration = 20f;
+        [SerializeField, Min(1f)] private float rushSpeedMultiplier = 1.5f;
 
         [Header("Scoring (§4.2)")]
         [SerializeField] private int pointsCorrect = 100;
@@ -76,14 +85,18 @@ namespace WelcomeHub.Minigames.Recycling
         public int MinPanttiItems => minPanttiItems;
         /// <summary>Minimum trap items in a round.</summary>
         public int MinTrapItems => minTrapItems;
-        /// <summary>Spawn interval at round start, seconds.</summary>
-        public float SpawnIntervalStart => spawnIntervalStart;
-        /// <summary>Spawn interval at round end, seconds.</summary>
-        public float SpawnIntervalEnd => spawnIntervalEnd;
-        /// <summary>Seconds for an item to cross the conveyor.</summary>
-        public float ConveyorTravelTime => conveyorTravelTime;
-        /// <summary>Maximum simultaneous items on the conveyor.</summary>
-        public int MaxItemsOnScreen => maxItemsOnScreen;
+        /// <summary>Minimum non-pantti items between two pantti items.</summary>
+        public int MinGapBetweenPantti => minGapBetweenPantti;
+        /// <summary>Belt speed at round start, px/s.</summary>
+        public float BeltSpeedStart => beltSpeedStart;
+        /// <summary>Belt speed at round end before the rush multiplier, px/s.</summary>
+        public float BeltSpeedEnd => beltSpeedEnd;
+        /// <summary>Gap between consecutive items, px.</summary>
+        public float ItemGap => itemGap;
+        /// <summary>Length of the final rush, seconds.</summary>
+        public float RushDuration => rushDuration;
+        /// <summary>Belt speed multiplier during the rush.</summary>
+        public float RushSpeedMultiplier => rushSpeedMultiplier;
 
         /// <summary>Points for a correct sort.</summary>
         public int PointsCorrect => pointsCorrect;

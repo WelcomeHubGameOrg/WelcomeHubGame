@@ -102,10 +102,11 @@
 | Parameter | MVP value | Where configured |
 |---|---|---|
 | Round duration | 90 s | `RoundConfig` |
-| Items per round | 24: every **guaranteed item** (1 × can bag), then at least 10 more pantti items, at least 3 "trap" items, and a random fill. Pantti items may repeat when the pool has fewer unique pantti items than required (a party leaves many identical cans). | `RoundConfig` |
-| Spawn interval | starts 4.0 s, decreases to 2.0 s over the round | `RoundConfig` |
-| Conveyor travel time | 6 s | `RoundConfig` |
-| Max items on screen | 3 | `RoundConfig` |
+| Items per round | 45 (chosen so the belt still carries items through the final rush; at 120 → 170 px/s about 39 items have spawned by 70 s): every **guaranteed item** (1 × can bag), then at least 10 more pantti items, at least 3 "trap" items, and a random fill. Pantti items may repeat when the pool has fewer unique pantti items than required (a party leaves many identical cans). | `RoundConfig` |
+| Belt speed | 120 px/s at the start, rising linearly to 170 px/s at the end of the round (reference-canvas pixels; about 13.7 s → 9.7 s to cross a 1920-wide belt). All items share one belt speed, so spacing never changes. | `RoundConfig` |
+| Final rush | During the **last 20 s** the belt speed is multiplied by **1.5** (about 250 px/s at 70 s, reaching 255 px/s at the end). The timer turns red when the rush starts (the HUD low-time warning uses the same 20 s). | `RoundConfig` (`rushDuration`, `rushSpeedMultiplier`) |
+| Spawning | **Continuous, nose-to-tail:** the next item spawns as soon as the last spawned item has moved `itemWidth + 20 px` from the belt start. There is no spawn timer and no max-on-screen limit; a full belt limits itself. | `RoundConfig` (`itemGap`) |
+| Pantti spacing | Two pantti items are never next to each other in the spawn order: at least `minGapBetweenPantti` = 1 non-pantti item between them. Extra gaps are random (stars-and-bars distribution), so the rhythm is unpredictable. If there are too few non-pantti items, the gap shrinks automatically. | `RoundConfig` |
 
 ### 4.2 Scoring
 | Event | Points |
@@ -131,7 +132,7 @@ All numbers live in `RoundConfig` — never in code.
   - Plastic bottle > 1.0 l: 0.40 €
   - Glass bottle (pantti): 0.10 €
 - Pantti item thrown into Metalli/Muovi/Lasi bin = **wrong** (feedback: "This has a deposit — return it to the store machine and get money back!").
-- **Money balance target:** a near-perfect round must reach one student lunch (2.95 €). With the defaults there are 11 pantti items per round: the can bag (1.50 €) plus 10 regular items averaging about 0.175 €, about **3.25 € in total**. Missing the can bag, or about 2 regular pantti items, drops the player below one lunch. Deposit values stay real; balance is tuned only through item counts, never by inventing deposit values.
+- **Money balance target:** a near-perfect round must reach one student lunch (2.95 €). With the defaults there are 11 pantti items in a 45-item round: the can bag (1.50 €) plus 10 regular items averaging about 0.175 €, about **3.25 € in total**. Missing the can bag, or about 2 regular pantti items, drops the player below one lunch. Deposit values stay real; balance is tuned only through item counts, never by inventing deposit values.
 - End screen converts money into "student lunches": `lunches = floor(totalMoney / studentLunchPrice)`. `studentLunchPrice` is a config value (verify current Metropolia/Kela student lunch price; mark TODO until verified).
 
 ---
@@ -266,7 +267,7 @@ Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live 
 - `WasteCategory` (enum): `Bio, Kartonki, Paperi, Lasi, Metalli, Muovi, Seka, Pantti`.
 - `WasteItemData`: `id`, `displayName`, `sprite`, `correctTarget : WasteCategory`, `depositValue : float` (0 if none), `isTrap : bool`, `feedbackText : string`.
 - `TargetData`: `category`, `finnishName`, `englishName`, `icon`, `color`.
-- `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, `guaranteedItems` (always in the round once, not drawn from the pool), min pantti/trap counts (guaranteed items count toward them).
+- `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, `guaranteedItems` (always in the round once, not drawn from the pool), min pantti/trap counts (guaranteed items count toward them), belt speed start/end, `rushDuration`, `rushSpeedMultiplier`, `itemGap`, `minGapBetweenPantti`.
 
 ### 9.3 Responsibilities
 - `RecyclingGameManager`: state machine `Intro → Playing → Paused → Ended`; owns references; entry/exit point of the minigame.
@@ -382,3 +383,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-29 | MVP playable loop (milestones 1–7 in code, placeholder art): data classes, 25 item assets, 8 target assets, `RoundConfig_Default`, drag-and-drop, conveyor + miss, score/combo/timer/pantti, feedback card, intro/tutorial/pause/end screens. UI built in code. The scene at `Scenes/Recycling.unity` is kept per user decision. Added §4.2 clarifications, §7.1/§7.3/§8/§9.1/§9.4 notes. | Claude |
 | 2026-11-29 | Bugfix: a held item was frozen while the belt kept moving, so on snap-back it could overlap the next item. The belt position now keeps advancing while held (§8). | Claude |
 | 2026-11-29 | **(Approved by user, implemented)** More pantti so a near-perfect round buys one student lunch: 5 new pantti items incl. a guaranteed can bag (§6); 24 items per round with ≥ 11 pantti, pantti may repeat (§4.1); money balance target (§4.3); `guaranteedItems` in `RoundConfig` (§9.2). | Claude |
+| 2026-11-29 | **(Approved by user, implemented)** Continuous nose-to-tail belt with a slower, ramping belt speed (120 → 170 px/s) instead of spawn interval/travel time/max on screen; pantti items never adjacent, with random extra gaps; final 20 s rush at ×1.5 belt speed; 45 items per round so the belt is still busy during the rush (§4.1, §9.2). | Claude |
