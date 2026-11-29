@@ -117,6 +117,9 @@
 | Time bonus (if all items done before timer ends) | +10 per remaining second |
 
 Star rating on end screen: ≥ 90% correct = 3 stars, ≥ 70% = 2, ≥ 40% = 1, else 0.
+"% correct" = correct sorts ÷ items planned for the round (20), so unspawned items count against the player.
+When the timer hits 0, items still on the conveyor are removed without penalty (not counted as missed) and no time bonus is given.
+Win rule for `MinigameController.Finish(won)`: a finished round with ≥ `minStarsToWin` stars (default 1). Leaving before the round ends = not won.
 All numbers live in `RoundConfig` — never in code.
 
 ### 4.3 Pantti money
@@ -191,6 +194,8 @@ Rules for adding items: verify the rule against HSY/HOAS, add the row here first
 
 ### 7.1 Flow
 `IntroScreen → (Tutorial overlay, first play only) → GameScreen → EndScreen → [Play again | Back to map]`
+- "First play" is remembered with `PlayerPrefs` key `recycling.tutorialSeen`.
+- Play again / Restart restart the round in place (no scene reload, intro is skipped).
 
 ### 7.2 Game screen layout (16:9, reference 1920×1080, scales with Canvas Scaler "Scale With Screen Size", match 0.5)
 - Top bar: timer (left), score + combo (centre), pantti money € (right), pause button.
@@ -201,6 +206,7 @@ Rules for adding items: verify the rule against HSY/HOAS, add the row here first
 ### 7.3 End screen
 - Stars, final score, correct/wrong/missed counts.
 - Pantti money total → "That's **N** student lunches!"
+- When N is 0, a small hint line shows the lunch price ("keep collecting!") — with the MVP item mix the pantti total is usually below one lunch.
 - "You learned" list: the feedback sentences of the items the player got wrong (max 5, no duplicates).
 - Buttons: **Play again**, **Back to map** (uses the team's scene-return method from §9.6).
 
@@ -216,31 +222,37 @@ Pause button and `Esc` key: freezes timer and spawning (`Time.timeScale = 0` onl
 - Colour is never the only signal: every bin has an icon + text.
 - Minimum touch target 80 px at reference resolution.
 - Font size ≥ 28 px at reference resolution for body text.
+  Exception: the Finnish bin heading auto-sizes 36 → 24 px so long names (`Muovipakkaukset`) fit one row of 8 targets; the English subtitle stays 28 px.
+- Pause key `Esc` uses the legacy Input Manager (project input handling = Both), with an Input System fallback. UI uses `StandaloneInputModule` (created only if the scene has no EventSystem).
 
 ---
 
 ## 9. Technical architecture
 
 ### 9.1 Folder structure (inside the minigame folder)
+Minigame folder: **`WelcomeHubGame/Assets/Minigames/Recycling/`**.
+Scene exception (user decision 2026-11-29): the scene stays at **`Assets/Scenes/Recycling.unity`** (created by the user before the spec). It only contains the default camera/light and one `RecyclingGame` object with `RecyclingGameManager` (refs: `RoundConfig_Default`, `RecyclingAudioSet_Default`).
 ```
 Recycling/
   RECYCLING_GAME_RULES.md   (this file)
-  Scenes/      RecyclingGame.unity
   Scripts/
-    Core/      RecyclingGameManager.cs, RoundController.cs, ScoreSystem.cs, PanttiWallet.cs
+    Core/      RecyclingGameManager.cs, GameState.cs, RoundController.cs, RoundItemPicker.cs, RoundResult.cs,
+               ScoreSystem.cs, PanttiWallet.cs, RecyclingAudioPlayer.cs
     Items/     WasteItem.cs, ItemSpawner.cs, ConveyorMover.cs, DraggableItem.cs
     Targets/   SortTarget.cs
-    UI/        HUDController.cs, FeedbackCard.cs, EndScreen.cs, IntroScreen.cs, PauseMenu.cs
-    Data/      WasteItemData.cs, TargetData.cs, RoundConfig.cs, WasteCategory.cs
+    UI/        RecyclingUiBuilder.cs, UiFactory.cs, HUDController.cs, FeedbackCard.cs, EndScreen.cs,
+               IntroScreen.cs, PauseMenu.cs
+    Data/      WasteItemData.cs, TargetData.cs, RoundConfig.cs, WasteCategory.cs, RecyclingAudioSet.cs
   Data/
-    Items/     *.asset (one per item)
-    Targets/   *.asset
+    Items/     Item_<id>.asset (one per item)
+    Targets/   Target_<Category>.asset
     RoundConfig_Default.asset
-  Prefabs/     WasteItem.prefab, SortTarget.prefab, FeedbackCard.prefab
-  Art/         Items/, Bins/, Background/, UI/
-  Audio/       sfx_correct, sfx_wrong, sfx_pantti, sfx_drop, music_loop
-  Fonts/       (only if the team has no shared font)
+    RecyclingAudioSet_Default.asset   (clips empty until the audio pass)
+  Art/         Items/, Bins/, Background/, UI/   (created in the art pass)
+  Audio/       sfx_correct, sfx_wrong, sfx_pantti, sfx_drop, music_loop   (created in the audio pass)
 ```
+**UI is built in code** (`RecyclingUiBuilder` + `UiFactory`, the same approach as the Blueberry minigame's `UiKit`) instead of prefabs. That keeps the scene minimal and avoids hand-editing prefabs. Placeholder looks: generated rounded-rectangle/circle sprites (`PH_Rounded`, `PH_Circle`), with item names as text. Real art goes into `WasteItemData.sprite` / `TargetData.icon` and is picked up automatically. Layout constants (sizes and colours of the UI chrome) live in the builder; gameplay data never does.
+Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live in `RoundConfig`.
 
 ### 9.2 Data (ScriptableObjects)
 - `WasteCategory` (enum): `Bio, Kartonki, Paperi, Lasi, Metalli, Muovi, Seka, Pantti`.
@@ -260,17 +272,26 @@ Recycling/
 ### 9.4 Events
 Use C# events or `UnityEvent` on the manager (choose one style and record it here):
 `OnRoundStarted`, `OnItemSpawned`, `OnItemSorted(WasteItemData, bool)`, `OnItemMissed(WasteItemData)`, `OnScoreChanged(int)`, `OnComboChanged(int)`, `OnMoneyChanged(float)`, `OnTimeChanged(float)`, `OnRoundEnded(RoundResult)`.
+**Chosen style: plain C# `event Action<…>` on `RecyclingGameManager`.** Added: `OnStateChanged(GameState)` and `OnFeedback(string)` (the text for the feedback card, which depends on the target too).
+Internal flow: `DraggableItem.Dropped` → `ItemSpawner.ItemDropped` → manager → `SortTarget.Receive` → `SortTarget.ItemSorted` → manager updates the score/wallet and raises the events above. UI scripts raise only button events (`StartClicked`, `PauseClicked`, …); the manager decides what happens.
+`ScoreSystem`, `PanttiWallet`, `RoundController` and `RoundItemPicker` are plain C# classes (no MonoBehaviour). The wallet stores cents to avoid float rounding.
 
 ### 9.5 Randomness
 Use `System.Random` with an optional seed in `RoundConfig` so a round can be reproduced for testing.
 
 ### 9.6 Integration findings (fill in during Bootstrap — do not guess)
-- How other minigames are started from `MainMap`: _TODO_
-- How a minigame returns to the map: _TODO_
-- Does `PlayerSessionManager` expect a score/result from minigames? API: _TODO_
-- Input system used (old Input Manager / new Input System): _TODO_
-- Shared UI font / style / prefabs to reuse: _TODO_
-- Scene must be added to Build Settings? Who does it (needs shared file change → ask user): _TODO_
+_Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
+- **How other minigames are started from `MainMap`:** each minigame has a `MinigameData` asset (`Assets/ScriptableObjects/Minigames/*.asset`: `displayName`, `scene : ScenePathSO`, `allowedZones : MapZoneType`, `icon`, `description`) and a `ScenePathSO` asset (`Assets/ScriptableObjects/ScenePath/SP_*.asset`) pointing at the scene. `GameManager.Instance.AvailableMinigames` (a list on the `GameManager` object in `MainMap`) is the pool; `MapDirector.SpawnRandomButton()` picks a random entry and spawns a map button; `TravelManager` animates the bus, then calls `GameManager.Instance.LaunchMinigame(data)` → `SceneManager.LoadScene(data.scene.Path)`. Registering Recycling = new `MinigameData` + `ScenePathSO` asset (shared folders) **and** adding it to `AvailableMinigames` in `MainMap` (shared scene) → needs user approval.
+- **How a minigame returns to the map:** the game's manager inherits the global abstract `MinigameController` (`Scripts/Non-Mono/MinigameController.cs`) and calls `Finish(bool won)` / `WinMinigame()` / `LoseMinigame()`. Default `OnFinished` calls `GameManager.Instance.ReturnToMap(won)` (increments `completedMinigames`/`failedMinigames`, loads `mainMapScene`); if `GameManager` is absent (scene played standalone) it only logs. Used by `HikingGameManager`, `ChoiceGame`, `ClickerGame`, `SelfCheckoutGame`. Result is only a win/lose bool — need a rule for what counts as "won" (e.g. ≥ 1 star) → §12.
+- **`PlayerSessionManager`:** does **not** take minigame results. It only stores player name/GUID in `PlayerPrefs` (`HasPlayerSession`, `GetPlayer`, `RegisterNewPlayerAsync`). Scores go to the backend via static `MinigameApiClient.SubmitScoreAsync(guid, score, minigame_id, startedAt, endedAt)` (Hiking does this through `HikeHighscores` with a serialized `_minigameId`). Recycling would need its own `minigame_id` from the backend → §12. Note §14 currently forbids network calls/leaderboards.
+- **Input system:** `activeInputHandler: 2` = **Both** (old Input Manager + new Input System 1.20.0). Most team code uses legacy `Input.GetKeyDown`; `SaunaGame` uses `UnityEngine.InputSystem`. For drag-and-drop we use uGUI `IBeginDragHandler/IDragHandler/IEndDragHandler` (works with either); `Esc` via legacy `Input.GetKeyDown(KeyCode.Escape)` like Blueberry/Hiking, unless the user prefers the Input System.
+- **Shared UI font / style / prefabs:** no shared custom font — only TextMesh Pro default `LiberationSans SDF`. Shared prefabs `Prefabs/UI/Button.prefab` (plus ticket UI, map-specific). No shared UI style/theme. `AudioManager` + `SoundLibrary`/`MusicLibrary` SOs with `SoundID`/`MusicID` enums exist (shared; adding IDs = shared change).
+- **`Time.timeScale`:** Blueberry `PauseMenu` and Hiking set `Time.timeScale = 0` and restore to 1 on exit; `GameManager`/map don't depend on it. Safe to use for §7.4 as long as we reset it to 1 before leaving the scene.
+- **Build Settings:** `ProjectSettings/EditorBuildSettings.asset` lists scenes but all are disabled except `CookieTester` (seems to be someone's local test state). Adding `Recycling` scene = shared file change → ask user / whoever owns the build config. `LaunchMinigame` uses scene paths, so the scene must be in Build Settings for WebGL builds.
+- **Folder convention:** the team does **not** use one folder per minigame. Files are split by type: `Scripts/<Game>/` (or `Scripts/Minigames/<Game>/`), `Scenes/Minigames/<Game>.unity`, `Prefabs/<Game>/`, `Graphics/<Game>/`, `Data/<Game>/`, plus the `MinigameData`/`ScenePathSO` assets in `ScriptableObjects/`. Other minigames use namespaces like `HikingMinigame` (many use none). Folder decision for Recycling: `Assets/Minigames/Recycling/` (spec default) + scene at `Assets/Scenes/Recycling.unity` (user decision, see §9.1).
+- **Existing Recycling files:** `Assets/Scenes/Recycling.unity` was committed in 02f6415 as an empty scene with a Main Camera and Directional Light (3D template defaults). The `RecyclingGame` object was added on 2026-11-29.
+- **Git LFS:** `WelcomeHubGame/.gitattributes` routes png/jpg/jpeg/psd/tga/wav/mp3/mp4/mov/fbx/obj/blend/unitypackage through LFS. **Not covered:** `.ttf`/`.otf`, `.ogg` — add before committing such files (shared file → ask).
+- **Unity version:** `ProjectVersion.txt` = `6000.3.22f1` → matches team version.
 
 ---
 
@@ -306,7 +327,11 @@ Use `System.Random` with an optional seed in `RoundConfig` so a round can be rep
 - [ ] Chip bag / multi-layer packaging: Muovi or Seka in HSY area?
 - [ ] Pizza box with grease stains: Kartonki or Bio/Seka per HSY?
 - [ ] Are bin colours standardised in HOAS buildings? Get a photo if possible.
-- [ ] How does the team want minigame results reported to `PlayerSessionManager`?
+- [ ] How does the team want minigame results reported to `PlayerSessionManager`? (Finding: it doesn't take results; map only gets `Finish(bool won)`, backend score via `MinigameApiClient.SubmitScoreAsync` — conflicts with §14 "no network calls".)
+- [ ] What counts as "won" for `MinigameController.Finish(bool)`? Implemented as ≥ 1 star (`minStarsToWin`) — confirm with the team.
+- [x] Minigame folder → `Assets/Minigames/Recycling/`; scene stays `Assets/Scenes/Recycling.unity` (user, 2026-11-29).
+- [ ] Bin icons: no icon sprites yet, so bins show colour + Finnish name + English subtitle only. Add icons in the art pass.
+- [ ] Branch: currently `RecyclingGame`; §1.2 asks for `minigame/recycling` (team uses e.g. `minigame/Hiking`).
 
 When a question is answered, tick it, write the answer, and update the affected sections.
 
@@ -345,3 +370,5 @@ When a question is answered, tick it, write the answer, and update the affected 
 | Date | Change | By |
 |---|---|---|
 | 2026-11-29 | Initial spec created. | Nhân + Claude |
+| 2026-11-29 | **Bootstrap §0 done.** Findings in §9.6. Folder `Assets/Minigames/Recycling/`; this file moved here; `CLAUDE.local.md` created at the repo root and excluded via `.git/info/exclude`; Unity 6000.3.22f1 confirmed. | Claude |
+| 2026-11-29 | MVP playable loop (milestones 1–7 in code, placeholder art): data classes, 25 item assets, 8 target assets, `RoundConfig_Default`, drag-and-drop, conveyor + miss, score/combo/timer/pantti, feedback card, intro/tutorial/pause/end screens. UI built in code. The scene at `Scenes/Recycling.unity` is kept per user decision. Added §4.2 clarifications, §7.1/§7.3/§8/§9.1/§9.4 notes. | Claude |
