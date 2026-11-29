@@ -15,5 +15,5 @@ MonoBehaviour:
   category: 6
   finnishName: "Sekajäte"
   englishName: "Mixed waste"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: aedb4508d0bc45f388c9d3f0399a41ae, type: 3}
   color: {r: 0.227450980392157, g: 0.227450980392157, b: 0.227450980392157, a: 1}

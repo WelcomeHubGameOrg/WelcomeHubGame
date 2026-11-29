@@ -15,5 +15,5 @@ MonoBehaviour:
   category: 1
   finnishName: "Kartonki"
   englishName: "Cardboard"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 298448084fbc4776ac5c651ce23f9a4d, type: 3}
   color: {r: 0.611764705882353, g: 0.419607843137255, b: 0.247058823529412, a: 1}

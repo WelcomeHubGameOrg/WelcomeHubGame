@@ -15,5 +15,5 @@ MonoBehaviour:
   category: 3
   finnishName: "Lasi"
   englishName: "Glass packaging"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 369d9710de9444f894605608b985dbfe, type: 3}
   color: {r: 0.309803921568627, g: 0.701960784313725, b: 0.749019607843137, a: 1}

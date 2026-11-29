@@ -39,6 +39,7 @@ namespace WelcomeHub.Minigames.Recycling
         private const float ConveyorHeight = 320f;
         private const float TargetRowHeight = 300f;
         private const float TargetRowBottom = 24f;
+        private const float BinPictureHeight = 128f;
         private static readonly Vector2 ItemSize = new Vector2(230f, 230f);
 
         private static readonly Color Background = new Color(0.94f, 0.91f, 0.86f);
@@ -249,25 +250,44 @@ namespace WelcomeHub.Minigames.Recycling
             var lid = _ui.CreateImage("Lid", rt, Color.Lerp(data.Color, Color.black, 0.25f)).rectTransform;
             TopStrip(lid, 0f, 44f);
 
-            if (data.Icon != null)
+            bool hasPicture = data.Icon != null;
+            if (hasPicture)
             {
-                var icon = _ui.CreateImage("Icon", rt, Color.white, false);
-                icon.sprite = data.Icon;
-                icon.preserveAspect = true;
-                UiFactory.Place(icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                    new Vector2(0f, -56f), new Vector2(100f, 100f));
+                // White plate under the lid strip with the bin photo (photos have a white background).
+                var plate = _ui.CreateImage("PicturePlate", rt, Color.white).rectTransform;
+                plate.anchorMin = new Vector2(0f, 1f);
+                plate.anchorMax = Vector2.one;
+                plate.pivot = new Vector2(0.5f, 1f);
+                plate.offsetMin = new Vector2(8f, -(50f + BinPictureHeight));
+                plate.offsetMax = new Vector2(-8f, -50f);
+
+                var picture = _ui.CreateImage("Picture", plate, Color.white, false);
+                picture.sprite = data.Icon;
+                picture.preserveAspect = true;
+                UiFactory.Stretch(picture.rectTransform, 4f, 4f, 4f, 4f);
+
+                if (data.Category == WasteCategory.Pantti && _config.PanttiBadge != null)
+                {
+                    var badge = _ui.CreateImage("PanttiBadge", plate, Color.white, false);
+                    badge.sprite = _config.PanttiBadge;
+                    badge.preserveAspect = true;
+                    UiFactory.Place(badge.rectTransform, Vector2.one, Vector2.one, new Vector2(6f, 6f),
+                        new Vector2(54f, 54f));
+                }
             }
 
             var finnish = _ui.CreateText("FinnishName", rt, data.FinnishName, 36f, textColor,
                 TextAlignmentOptions.Center, FontStyles.Bold);
             finnish.enableAutoSizing = true;
             finnish.fontSizeMin = 24f;
-            finnish.fontSizeMax = 36f;
+            finnish.fontSizeMax = hasPicture ? 32f : 36f;
             finnish.textWrappingMode = TextWrappingModes.NoWrap;
-            BottomStrip(finnish.rectTransform, 104f, 64f, 6f);
+            if (hasPicture) BottomStrip(finnish.rectTransform, 70f, 44f, 6f);
+            else BottomStrip(finnish.rectTransform, 104f, 64f, 6f);
 
             var english = _ui.CreateText("EnglishName", rt, data.EnglishName, 28f, textColor);
-            BottomStrip(english.rectTransform, 16f, 88f, 8f);
+            if (hasPicture) BottomStrip(english.rectTransform, 4f, 68f, 8f);
+            else BottomStrip(english.rectTransform, 16f, 88f, 8f);
 
             var highlight = _ui.CreateImage("Highlight", rt, new Color(1f, 1f, 1f, 0.35f));
             UiFactory.Stretch(highlight.rectTransform);

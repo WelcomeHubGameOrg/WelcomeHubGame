@@ -15,5 +15,5 @@ MonoBehaviour:
   category: 0
   finnishName: "Biojäte"
   englishName: "Biowaste"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 93ea6b34b0c5423698ae5f33722ceb44, type: 3}
   color: {r: 0.243137254901961, g: 0.607843137254902, b: 0.309803921568627, a: 1}

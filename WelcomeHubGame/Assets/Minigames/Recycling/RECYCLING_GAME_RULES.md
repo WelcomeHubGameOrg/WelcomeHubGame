@@ -328,6 +328,7 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - Only use assets that are self-made or have a licence allowing use (CC0 / team-provided). Record source + licence of every external asset in `Art/CREDITS.md`.
 - **Item art (user decision 2026-11-29):** realistic AI-generated product photos made with **Canva AI** at the user's request (exception to the "self-made or CC0" rule; **confirm with the course teacher that AI images are allowed**). One shared prompt style: single object, centred, plain white background (it blends into the white item card), soft studio light, three-quarter view, **no text, no brand logo**. 200×200 PNG in `Art/Items/<item id>.png`, imported as Sprite (max 256). Items without an image still show the text card.
   - Status: **30/30 done** (prompts in `Art/Items/PROMPTS.md`). Deposit items show their real object (can, bottle…) plus the pantti badge.
+- **Bin art (user request 2026-11-29):** Canva AI photos in `Art/Bins/<Category>.png`, used as `TargetData.icon`: a dark grey wheeled courtyard container (240 l; 660 l for Sekajäte), as found in Finnish apartment buildings, with a lid in the bin colour (Bio green, Kartonki brown, Paperi blue, Lasi turquoise with a bottle hole, Metalli light grey, Muovi yellow, Seka black). Pantti = supermarket reverse vending machine, plus the pantti badge. Shown on a white plate under the lid strip; the Finnish name and English subtitle stay as text (colour + picture + text).
 - **Pantti mark:** self-made badge `Art/UI/pantti_badge.png` (teal rounded square, circular arrows around "€", "PANTTI" label). It deliberately does **not** copy the Palpa trademark. Shown in the top-right corner of every deposit item card (players must spot the mark, as on real cans) and as the Pantti machine icon. Item names no longer say "(pantti)" / "(no pantti)" (§6), so the text does not give the answer away.
 - Audio: short SFX (< 1 s), one looping music track, master volume control in pause menu.
 - **Audio policy (user decision 2026-11-29): no self-generated audio.** Every clip is a third-party **CC0** recording or track, stored as `.ogg` (Git LFS) and listed in `Art/CREDITS.md` with its licence file next to it. All clips can be swapped in `RecyclingAudioSet_Default` without code changes.
@@ -390,7 +391,8 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - [ ] How does the team want minigame results reported to `PlayerSessionManager`? (Finding: it doesn't take results; map only gets `Finish(bool won)`, backend score via `MinigameApiClient.SubmitScoreAsync` — conflicts with §14 "no network calls".)
 - [ ] What counts as "won" for `MinigameController.Finish(bool)`? Implemented as ≥ 1 star (`minStarsToWin`) — confirm with the team.
 - [x] Minigame folder → `Assets/Minigames/Recycling/`; scene stays `Assets/Scenes/Recycling.unity` (user, 2026-11-29).
-- [ ] Bin icons: no icon sprites yet, so bins show colour + Finnish name + English subtitle only. Add icons in the art pass.
+- [x] Bin icons: Canva AI photos of Finnish courtyard bins + reverse vending machine (2026-11-29, §10).
+- [ ] Bin lid colours follow this game's scheme; real HSY/HOAS buildings mostly use dark bins with coloured stickers. Check with a photo of a real HOAS waste room.
 - [ ] Branch: currently `RecyclingGame`; §1.2 asks for `minigame/recycling` (team uses e.g. `minigame/Hiking`).
 
 When a question is answered, tick it, write the answer, and update the affected sections.

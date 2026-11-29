@@ -15,5 +15,5 @@ MonoBehaviour:
   category: 2
   finnishName: "Paperi"
   englishName: "Paper"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5c56f2d17a264a82ac40cad3f724a212, type: 3}
   color: {r: 0.184313725490196, g: 0.427450980392157, b: 0.709803921568627, a: 1}
