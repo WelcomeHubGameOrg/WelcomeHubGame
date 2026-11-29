@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_beer_bottle_glass
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: beer_bottle_glass
-  displayName: "Glass beer bottle (pantti)"
+  displayName: "Glass beer bottle"
   sprite: {fileID: 0}
   correctTarget: 7
   depositValue: 0.1

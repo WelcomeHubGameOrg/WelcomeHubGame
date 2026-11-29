@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: coffee_grounds
   displayName: "Coffee grounds & filter"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: fbec500a4c32417488f906314792dcdb, type: 3}
   correctTarget: 0
   depositValue: 0
   isTrap: 1

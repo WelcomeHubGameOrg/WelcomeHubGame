@@ -9,6 +9,8 @@ All audio is third-party **CC0** (public domain); nothing is self-generated any 
 | `Audio/Kenney/impact*.ogg` (glass, tin, generic, soft, wood impacts) | Kenney — "Impact Sounds", https://kenney.nl/assets/impact-sounds | CC0 1.0 (`Audio/Kenney/License_Kenney_ImpactSounds.txt`) |
 | `Audio/Kenney/bookFlip*.ogg`, `bookPlace*.ogg`, `dropLeather.ogg`, `handleSmallLeather.ogg`, `handleCoins.ogg` | Kenney — "RPG Audio", https://kenney.nl/assets/rpg-audio | CC0 1.0 (`Audio/Kenney/License_Kenney_RPGAudio.txt`) |
 | `Audio/Kenney/confirmation_002.ogg`, `error_004.ogg`, `click_002.ogg` | Kenney — "Interface Sounds", https://kenney.nl/assets/interface-sounds | CC0 1.0 (`Audio/Kenney/License_Kenney_InterfaceSounds.txt`) |
+| `Art/Items/*.png` (item photos) | AI-generated with Canva AI (Magic Media) on 2026-11-29, at the team's request; prompts: single object, white background, no text/brand | Canva AI output, used under Canva's terms; **confirm with the course teacher that AI images are allowed** |
+| `Art/UI/pantti_badge.png` | Self-made (drawn for this project; not the Palpa trademark) | Team project, no third-party content |
 | Placeholder UI sprites (`PH_Rounded`, `PH_Circle`) | Self-made: generated at runtime by `UiFactory` | Team project, no third-party content |
 
 All packs were downloaded directly from the original pages (kenney.nl, opengameart.org) on 2026-11-29. CC0 needs no attribution; it is credited here anyway.

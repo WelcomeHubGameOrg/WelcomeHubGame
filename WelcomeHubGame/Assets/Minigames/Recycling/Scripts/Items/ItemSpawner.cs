@@ -14,6 +14,7 @@ namespace WelcomeHub.Minigames.Recycling
         private UiFactory _ui;
         private Vector2 _itemSize;
         private float _edgePadding;
+        private Sprite _panttiBadge;
         private bool _interactable = true;
 
         /// <summary>Raised when an item is released over a target.</summary>
@@ -33,8 +34,9 @@ namespace WelcomeHub.Minigames.Recycling
 
         /// <summary>Configures the spawner.</summary>
         public void Setup(RectTransform lane, RectTransform dragLayer, UiFactory ui, Vector2 itemSize,
-            float edgePadding)
+            float edgePadding, Sprite panttiBadge)
         {
+            _panttiBadge = panttiBadge;
             _lane = lane;
             _dragLayer = dragLayer;
             _ui = ui;
@@ -54,7 +56,7 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Creates a card for <paramref name="data"/> at the start of the belt.</summary>
         public WasteItem Spawn(WasteItemData data)
         {
-            var item = WasteItem.Create(_ui, _lane, data, _itemSize);
+            var item = WasteItem.Create(_ui, _lane, data, _itemSize, _panttiBadge);
             item.Mover.Setup(item, _lane, _edgePadding);
             item.Mover.ReachedEnd += HandleReachedEnd;
             item.Drag.Setup(item, _dragLayer);

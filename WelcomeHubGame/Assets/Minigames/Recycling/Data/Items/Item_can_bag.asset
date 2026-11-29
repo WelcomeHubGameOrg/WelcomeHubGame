@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_can_bag
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: can_bag
-  displayName: "Bag of 10 empty cans (pantti)"
+  displayName: "Bag of 10 empty cans"
   sprite: {fileID: 0}
   correctTarget: 7
   depositValue: 1.5

@@ -188,7 +188,7 @@ Each item = one `WasteItemData` asset. Columns map 1:1 to fields.
 | newspaper | Newspaper | Paperi | – | no | Newspapers go to Paperi. |
 | flyer | Party flyer | Paperi | – | no | Flyers and printed paper go to Paperi. |
 | jam_jar | Empty jam jar | Lasi | – | no | Glass jars go to Lasi. |
-| wine_bottle | Wine bottle (no pantti) | Lasi | – | yes | No pantti mark → glass packaging bin. |
+| wine_bottle | Wine bottle | Lasi | – | yes | No pantti mark → glass packaging bin. |
 | drinking_glass | Broken drinking glass | Seka | – | yes | Drinking glasses are mixed waste — only glass packaging goes to Lasi. |
 | tuna_tin | Tuna tin | Metalli | – | no | Food tins go to Metalli. |
 | alu_foil | Aluminium foil | Metalli | – | no | Clean foil is metal. |
@@ -197,15 +197,15 @@ Each item = one `WasteItemData` asset. Columns map 1:1 to fields.
 | plastic_bag | Plastic shopping bag | Muovi | – | no | Plastic bags go to Muovi. |
 | receipt | Store receipt | Seka | – | yes | Receipts are thermal paper → mixed waste. |
 | cig_butt | Cigarette butt | Seka | – | no | Cigarette butts go to Sekajäte. |
-| beer_can | Beer can (pantti) | Pantti | 0.15 | yes | This can has a deposit — return it for money! |
-| soda_bottle_small | Soda bottle 0.33 l (pantti) | Pantti | 0.10 | no | Deposit bottle → return machine. |
-| soda_bottle_15 | Soda bottle 1.5 l (pantti) | Pantti | 0.40 | no | Deposit bottle → return machine. |
-| energy_can | Energy drink can (pantti) | Pantti | 0.15 | no | Deposit can → return machine. |
-| lonkero_can | Lonkero long drink can (pantti) | Pantti | 0.15 `TODO verify` | no | Lonkero cans have a deposit — return them for money! |
-| cider_can | Cider can (pantti) | Pantti | 0.15 `TODO verify` | no | Deposit can → return machine. |
-| water_bottle_05 | Water bottle 0.5 l (pantti) | Pantti | 0.20 `TODO verify` | no | Plastic deposit bottles go to the return machine, not Muovi. |
-| beer_bottle_glass | Glass beer bottle (pantti) | Pantti | 0.10 `TODO verify` | yes | Glass bottles with the pantti mark go back to the store, not to Lasi. |
-| can_bag | Bag of 10 empty cans (pantti) | Pantti | 1.50 (10 × 0.15) `TODO verify` | no | Every can in the bag has a deposit — return the whole bag! |
+| beer_can | Beer can | Pantti | 0.15 | yes | This can has a deposit — return it for money! |
+| soda_bottle_small | Soda bottle 0.33 l | Pantti | 0.10 | no | Deposit bottle → return machine. |
+| soda_bottle_15 | Soda bottle 1.5 l | Pantti | 0.40 | no | Deposit bottle → return machine. |
+| energy_can | Energy drink can | Pantti | 0.15 | no | Deposit can → return machine. |
+| lonkero_can | Lonkero long drink can | Pantti | 0.15 `TODO verify` | no | Lonkero cans have a deposit — return them for money! |
+| cider_can | Cider can | Pantti | 0.15 `TODO verify` | no | Deposit can → return machine. |
+| water_bottle_05 | Water bottle 0.5 l | Pantti | 0.20 `TODO verify` | no | Plastic deposit bottles go to the return machine, not Muovi. |
+| beer_bottle_glass | Glass beer bottle | Pantti | 0.10 `TODO verify` | yes | Glass bottles with the pantti mark go back to the store, not to Lasi. |
+| can_bag | Bag of 10 empty cans | Pantti | 1.50 (10 × 0.15) `TODO verify` | no | Every can in the bag has a deposit — return the whole bag! |
 
 `can_bag` is a **guaranteed item** (`RoundConfig.guaranteedItems`): it appears exactly once per round and is **not** in the random `itemPool`. It is a gameplay simplification of returning 10 cans one by one; its value is 10 × the can deposit.
 
@@ -326,6 +326,9 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - Style: clean flat 2D, bright colours, readable at small size.
 - Bin colours (suggested, adjust to real HOAS/HSY signs if available): Bio = green, Kartonki = brown, Paperi = blue, Lasi = light blue/teal, Metalli = grey, Muovi = yellow, Seka = dark grey/black, Pantti = Palpa-style blue-green.
 - Only use assets that are self-made or have a licence allowing use (CC0 / team-provided). Record source + licence of every external asset in `Art/CREDITS.md`.
+- **Item art (user decision 2026-11-29):** realistic AI-generated product photos made with **Canva AI** at the user's request (exception to the "self-made or CC0" rule; **confirm with the course teacher that AI images are allowed**). One shared prompt style: single object, centred, plain white background (it blends into the white item card), soft studio light, three-quarter view, **no text, no brand logo**. 200×200 PNG in `Art/Items/<item id>.png`, imported as Sprite (max 256). Items without an image still show the text card.
+  - Status: 5/30 done (banana_peel, beer_can, pizza_leftover, coffee_grounds, paper_towel). Canva's AI credit quota ran out; the remaining 25 are pending.
+- **Pantti mark:** self-made badge `Art/UI/pantti_badge.png` (teal rounded square, circular arrows around "€", "PANTTI" label). It deliberately does **not** copy the Palpa trademark. Shown in the top-right corner of every deposit item card (players must spot the mark, as on real cans) and as the Pantti machine icon. Item names no longer say "(pantti)" / "(no pantti)" (§6), so the text does not give the answer away.
 - Audio: short SFX (< 1 s), one looping music track, master volume control in pause menu.
 - **Audio policy (user decision 2026-11-29): no self-generated audio.** Every clip is a third-party **CC0** recording or track, stored as `.ogg` (Git LFS) and listed in `Art/CREDITS.md` with its licence file next to it. All clips can be swapped in `RecyclingAudioSet_Default` without code changes.
 
@@ -436,3 +439,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-29 | **(Approved by user, implemented)** Mess meter (§4.4); a tutorial line explains it; layout: a 60 px mess strip between the top bar and the belt: misses and wrong sorts fill it, correct sorts clean it; when full → "Inspection failed!" (round ends, not won). Stops the "pantti only" exploit. | Claude |
 | 2026-11-29 | **(Approved by user, implemented)** Material sounds from real CC0 recordings (Kenney): `WasteMaterial` on every item, random variants, pick-up sound, real coins for pantti, UI correct/wrong/click, wooden knock for the rush (§9.2, §10). Needs `*.ogg` in Git LFS (shared `.gitattributes`). | Claude |
 | 2026-11-29 | All audio now third-party CC0 (user decision): music = gilzoide "Party and Gameover loop" (sad theme on the lose screen), win jingle = Kenney Pizzicato; self-made WAVs and `Tools~/generate_audio.py` removed (§10). | Claude |
+| 2026-11-29 | Item art: Canva AI product photos (user decision; 5/30 so far, quota reached); self-made pantti badge on deposit cards and on the Pantti machine; "(pantti)" removed from item names (§6, §10). | Claude |

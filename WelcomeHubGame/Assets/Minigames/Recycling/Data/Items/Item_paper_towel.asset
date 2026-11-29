@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: paper_towel
   displayName: "Used paper towel"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: c86a1fdc8e344e36abc995e58739446a, type: 3}
   correctTarget: 0
   depositValue: 0
   isTrap: 1

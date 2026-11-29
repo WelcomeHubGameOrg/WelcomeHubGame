@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_energy_can
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: energy_can
-  displayName: "Energy drink can (pantti)"
+  displayName: "Energy drink can"
   sprite: {fileID: 0}
   correctTarget: 7
   depositValue: 0.15

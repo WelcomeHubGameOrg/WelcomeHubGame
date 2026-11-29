@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: banana_peel
   displayName: "Banana peel"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: f1f4ca8ec005496d8aa3da6733a12908, type: 3}
   correctTarget: 0
   depositValue: 0
   isTrap: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_wine_bottle
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: wine_bottle
-  displayName: "Wine bottle (no pantti)"
+  displayName: "Wine bottle"
   sprite: {fileID: 0}
   correctTarget: 3
   depositValue: 0

@@ -58,6 +58,8 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField, Min(0f)] private float messCleanPerCorrect = 0.25f;
 
         [Header("Pantti (§4.3)")]
+        [Tooltip("Self-made pantti mark shown on deposit item cards.")]
+        [SerializeField] private Sprite panttiBadge = null;
         [Tooltip("TODO verify current Kela-subsidised student lunch price.")]
         [SerializeField, Min(0.01f)] private float studentLunchPrice = 2.95f;
         [Tooltip("Bins where a pantti item gets the special deposit feedback.")]
@@ -133,6 +135,8 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Stars needed to count the minigame as won.</summary>
         public int MinStarsToWin => minStarsToWin;
 
+        /// <summary>Pantti mark sprite for deposit item cards (may be null).</summary>
+        public Sprite PanttiBadge => panttiBadge;
         /// <summary>Student lunch price in euros.</summary>
         public float StudentLunchPrice => studentLunchPrice;
         /// <summary>Feedback when a pantti item is put in a material bin.</summary>

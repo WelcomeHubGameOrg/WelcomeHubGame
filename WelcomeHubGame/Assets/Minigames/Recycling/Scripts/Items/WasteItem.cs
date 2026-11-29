@@ -18,7 +18,9 @@ namespace WelcomeHub.Minigames.Recycling
         public DraggableItem Drag { get; private set; }
 
         /// <summary>Builds a placeholder card for <paramref name="data"/> under <paramref name="parent"/>.</summary>
-        public static WasteItem Create(UiFactory ui, RectTransform parent, WasteItemData data, Vector2 size)
+        /// <param name="panttiBadge">Shown in the top-right corner of deposit items (like the mark on a real can); may be null.</param>
+        public static WasteItem Create(UiFactory ui, RectTransform parent, WasteItemData data, Vector2 size,
+            Sprite panttiBadge)
         {
             var card = ui.CreateImage("Item_" + data.Id, parent, Color.white);
             card.raycastTarget = true;
@@ -56,6 +58,15 @@ namespace WelcomeHub.Minigames.Recycling
                 label.enableAutoSizing = true;
                 label.fontSizeMin = 28f;
                 label.fontSizeMax = 34f;
+            }
+
+            if (data.HasDeposit && panttiBadge != null)
+            {
+                var badge = ui.CreateImage("PanttiBadge", rt, Color.white, false);
+                badge.sprite = panttiBadge;
+                badge.preserveAspect = true;
+                UiFactory.Place(badge.rectTransform, Vector2.one, Vector2.one, new Vector2(10f, 10f),
+                    new Vector2(72f, 72f));
             }
 
             var item = card.gameObject.AddComponent<WasteItem>();

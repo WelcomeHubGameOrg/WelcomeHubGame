@@ -96,7 +96,7 @@ namespace WelcomeHub.Minigames.Recycling
             var dragLayer = _ui.CreateRect("DragLayer", canvasRt);
             UiFactory.Stretch(dragLayer);
             view.Spawner = canvasGo.AddComponent<ItemSpawner>();
-            view.Spawner.Setup(lane, dragLayer, _ui, ItemSize, 24f);
+            view.Spawner.Setup(lane, dragLayer, _ui, ItemSize, 24f, _config.PanttiBadge);
 
             view.Intro = BuildIntro(canvasRt);
             view.Pause = BuildPause(canvasRt);

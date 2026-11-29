@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_water_bottle_05
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: water_bottle_05
-  displayName: "Water bottle 0.5 l (pantti)"
+  displayName: "Water bottle 0.5 l"
   sprite: {fileID: 0}
   correctTarget: 7
   depositValue: 0.2

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_lonkero_can
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: lonkero_can
-  displayName: "Lonkero long drink can (pantti)"
+  displayName: "Lonkero long drink can"
   sprite: {fileID: 0}
   correctTarget: 7
   depositValue: 0.15
