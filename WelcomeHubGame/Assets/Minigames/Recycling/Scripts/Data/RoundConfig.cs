@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace WelcomeHub.Minigames.Recycling
+{
+    /// <summary>All tunable numbers, texts and content references for one round (RECYCLING_GAME_RULES.md §4).</summary>
+    [CreateAssetMenu(fileName = "RoundConfig_", menuName = "Recycling/Round Config")]
+    public sealed class RoundConfig : ScriptableObject
+    {
+        [Header("Content")]
+        [SerializeField] private WasteItemData[] itemPool = new WasteItemData[0];
+        [SerializeField] private TargetData[] targets = new TargetData[0];
+
+        [Header("Round (§4.1)")]
+        [SerializeField, Min(1f)] private float roundDuration = 90f;
+        [SerializeField, Min(1)] private int itemsPerRound = 20;
+        [SerializeField, Min(0)] private int minPanttiItems = 4;
+        [SerializeField, Min(0)] private int minTrapItems = 3;
+        [SerializeField, Min(0.1f)] private float spawnIntervalStart = 4f;
+        [SerializeField, Min(0.1f)] private float spawnIntervalEnd = 2f;
+        [SerializeField, Min(0.5f)] private float conveyorTravelTime = 6f;
+        [SerializeField, Min(1)] private int maxItemsOnScreen = 3;
+
+        [Header("Scoring (§4.2)")]
+        [SerializeField] private int pointsCorrect = 100;
+        [SerializeField] private int comboBonusStep = 20;
+        [SerializeField] private int comboBonusCap = 100;
+        [SerializeField, Min(0)] private int wrongPenalty = 50;
+        [SerializeField, Min(0)] private int missPenalty = 50;
+        [SerializeField, Min(0)] private int timeBonusPerSecond = 10;
+
+        [Header("Stars (§4.2)")]
+        [SerializeField, Range(0f, 1f)] private float threeStarRatio = 0.9f;
+        [SerializeField, Range(0f, 1f)] private float twoStarRatio = 0.7f;
+        [SerializeField, Range(0f, 1f)] private float oneStarRatio = 0.4f;
+        [Tooltip("Stars needed for MinigameController.Finish(won: true).")]
+        [SerializeField, Range(0, 3)] private int minStarsToWin = 1;
+
+        [Header("Pantti (§4.3)")]
+        [Tooltip("TODO verify current Kela-subsidised student lunch price.")]
+        [SerializeField, Min(0.01f)] private float studentLunchPrice = 2.95f;
+        [Tooltip("Bins where a pantti item gets the special deposit feedback.")]
+        [SerializeField] private WasteCategory[] panttiWrongBins = { WasteCategory.Metalli, WasteCategory.Muovi, WasteCategory.Lasi };
+        [SerializeField, TextArea(2, 3)] private string panttiInBinFeedback = "This has a deposit — return it to the store machine and get money back!";
+
+        [Header("Feedback")]
+        [SerializeField, Min(0.5f)] private float feedbackDuration = 2.5f;
+        [SerializeField, Min(0)] private int maxLearnedEntries = 5;
+        [SerializeField] private string missedPrefix = "Missed! ";
+
+        [Header("Texts")]
+        [SerializeField] private string introTitle = "The Morning After";
+        [SerializeField, TextArea(2, 5)] private string introStory = "";
+        [SerializeField, TextArea(3, 8)] private string tutorialText = "";
+        [SerializeField] private string gameHint = "";
+        [SerializeField] private string endTitle = "Inspection time!";
+
+        [Header("Randomness (§9.5)")]
+        [SerializeField] private bool useFixedSeed = false;
+        [SerializeField] private int seed = 12345;
+
+        /// <summary>Items a round is drawn from.</summary>
+        public IReadOnlyList<WasteItemData> ItemPool => itemPool;
+        /// <summary>Targets shown left to right.</summary>
+        public IReadOnlyList<TargetData> Targets => targets;
+
+        /// <summary>Round length in seconds.</summary>
+        public float RoundDuration => roundDuration;
+        /// <summary>Number of items in one round.</summary>
+        public int ItemsPerRound => itemsPerRound;
+        /// <summary>Minimum pantti items in a round.</summary>
+        public int MinPanttiItems => minPanttiItems;
+        /// <summary>Minimum trap items in a round.</summary>
+        public int MinTrapItems => minTrapItems;
+        /// <summary>Spawn interval at round start, seconds.</summary>
+        public float SpawnIntervalStart => spawnIntervalStart;
+        /// <summary>Spawn interval at round end, seconds.</summary>
+        public float SpawnIntervalEnd => spawnIntervalEnd;
+        /// <summary>Seconds for an item to cross the conveyor.</summary>
+        public float ConveyorTravelTime => conveyorTravelTime;
+        /// <summary>Maximum simultaneous items on the conveyor.</summary>
+        public int MaxItemsOnScreen => maxItemsOnScreen;
+
+        /// <summary>Points for a correct sort.</summary>
+        public int PointsCorrect => pointsCorrect;
+        /// <summary>Combo bonus per combo step above 1.</summary>
+        public int ComboBonusStep => comboBonusStep;
+        /// <summary>Maximum combo bonus.</summary>
+        public int ComboBonusCap => comboBonusCap;
+        /// <summary>Points removed for a wrong sort.</summary>
+        public int WrongPenalty => wrongPenalty;
+        /// <summary>Points removed for a missed item.</summary>
+        public int MissPenalty => missPenalty;
+        /// <summary>Bonus per remaining second when all items are done early.</summary>
+        public int TimeBonusPerSecond => timeBonusPerSecond;
+
+        /// <summary>Correct ratio needed for 3 stars.</summary>
+        public float ThreeStarRatio => threeStarRatio;
+        /// <summary>Correct ratio needed for 2 stars.</summary>
+        public float TwoStarRatio => twoStarRatio;
+        /// <summary>Correct ratio needed for 1 star.</summary>
+        public float OneStarRatio => oneStarRatio;
+        /// <summary>Stars needed to count the minigame as won.</summary>
+        public int MinStarsToWin => minStarsToWin;
+
+        /// <summary>Student lunch price in euros.</summary>
+        public float StudentLunchPrice => studentLunchPrice;
+        /// <summary>Feedback when a pantti item is put in a material bin.</summary>
+        public string PanttiInBinFeedback => panttiInBinFeedback;
+
+        /// <summary>How long the feedback card stays visible, seconds.</summary>
+        public float FeedbackDuration => feedbackDuration;
+        /// <summary>Maximum entries in the end screen "You learned" list.</summary>
+        public int MaxLearnedEntries => maxLearnedEntries;
+        /// <summary>Prefix for missed-item feedback.</summary>
+        public string MissedPrefix => missedPrefix;
+
+        /// <summary>Intro screen title.</summary>
+        public string IntroTitle => introTitle;
+        /// <summary>Intro story (2–3 lines).</summary>
+        public string IntroStory => introStory;
+        /// <summary>Tutorial overlay text.</summary>
+        public string TutorialText => tutorialText;
+        /// <summary>Hint shown under the conveyor.</summary>
+        public string GameHint => gameHint;
+        /// <summary>End screen title.</summary>
+        public string EndTitle => endTitle;
+
+        /// <summary>Use <see cref="Seed"/> for reproducible rounds.</summary>
+        public bool UseFixedSeed => useFixedSeed;
+        /// <summary>Random seed when <see cref="UseFixedSeed"/> is set.</summary>
+        public int Seed => seed;
+
+        /// <summary>True if a pantti item dropped on <paramref name="bin"/> gets the deposit feedback.</summary>
+        public bool IsPanttiWrongBin(WasteCategory bin)
+        {
+            foreach (var c in panttiWrongBins)
+                if (c == bin) return true;
+            return false;
+        }
+
+        private void OnValidate()
+        {
+            minPanttiItems = Mathf.Min(minPanttiItems, itemsPerRound);
+            minTrapItems = Mathf.Min(minTrapItems, itemsPerRound);
+            twoStarRatio = Mathf.Min(twoStarRatio, threeStarRatio);
+            oneStarRatio = Mathf.Min(oneStarRatio, twoStarRatio);
+        }
+    }
+}
