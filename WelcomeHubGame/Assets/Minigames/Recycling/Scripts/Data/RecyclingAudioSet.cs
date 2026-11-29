@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
@@ -6,14 +7,34 @@ namespace WelcomeHub.Minigames.Recycling
     [CreateAssetMenu(fileName = "RecyclingAudioSet", menuName = "Recycling/Audio Set")]
     public sealed class RecyclingAudioSet : ScriptableObject
     {
-        [Header("SFX")]
+        /// <summary>Landing sound variants for one material.</summary>
+        [Serializable]
+        public struct MaterialSound
+        {
+            /// <summary>The material.</summary>
+            public WasteMaterial material;
+            /// <summary>Variants; one is picked at random.</summary>
+            public AudioClip[] clips;
+        }
+
+        [Header("Feedback cues")]
         [SerializeField] private AudioClip correct = null;
         [SerializeField] private AudioClip combo = null;
         [SerializeField] private AudioClip wrong = null;
+        [Tooltip("Volume of the correct/wrong cue played on top of the material sound.")]
+        [SerializeField, Range(0f, 1f)] private float cueVolume = 0.6f;
+
+        [Header("Item actions")]
+        [SerializeField] private MaterialSound[] materialSounds = new MaterialSound[0];
+        [SerializeField] private AudioClip pickup = null;
+        [SerializeField] private AudioClip panttiCoins = null;
         [SerializeField] private AudioClip pantti = null;
-        [SerializeField] private AudioClip drop = null;
+
+        [Header("UI and events")]
         [SerializeField] private AudioClip click = null;
         [SerializeField] private AudioClip knock = null;
+        [Tooltip("The knock clip plays twice, this many seconds apart.")]
+        [SerializeField, Min(0f)] private float knockRepeatDelay = 0.25f;
         [SerializeField] private AudioClip jingleWin = null;
         [SerializeField] private AudioClip jingleLose = null;
 
@@ -23,7 +44,7 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField, Range(1f, 2f)] private float rushMusicPitch = 1.15f;
 
         [Header("Combo")]
-        [Tooltip("Combo from which sfx_combo replaces sfx_correct.")]
+        [Tooltip("Combo from which sfx_combo replaces the correct cue.")]
         [SerializeField, Min(2)] private int comboSoundFrom = 3;
         [Tooltip("Pitch added per combo step above comboSoundFrom.")]
         [SerializeField, Range(0f, 0.2f)] private float comboPitchStep = 0.05f;
@@ -33,20 +54,26 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
         [SerializeField, Range(0f, 1f)] private float musicVolume = 0.5f;
 
-        /// <summary>Correct sort SFX.</summary>
+        /// <summary>Correct sort cue.</summary>
         public AudioClip Correct => correct;
-        /// <summary>Correct sort SFX while in a combo.</summary>
+        /// <summary>Correct sort cue while in a combo.</summary>
         public AudioClip Combo => combo;
-        /// <summary>Wrong sort / miss SFX.</summary>
+        /// <summary>Wrong sort / miss cue.</summary>
         public AudioClip Wrong => wrong;
-        /// <summary>Pantti machine SFX.</summary>
+        /// <summary>Volume scale of the correct/wrong cue.</summary>
+        public float CueVolume => cueVolume;
+        /// <summary>Item picked up (drag starts).</summary>
+        public AudioClip Pickup => pickup;
+        /// <summary>Coins when the pantti machine accepts an item.</summary>
+        public AudioClip PanttiCoins => panttiCoins;
+        /// <summary>Pantti machine "ka-ching".</summary>
         public AudioClip Pantti => pantti;
-        /// <summary>Item dropped on a target SFX.</summary>
-        public AudioClip Drop => drop;
-        /// <summary>UI button click SFX.</summary>
+        /// <summary>UI button click.</summary>
         public AudioClip Click => click;
-        /// <summary>Final rush start SFX.</summary>
+        /// <summary>Rush start knock (played twice).</summary>
         public AudioClip Knock => knock;
+        /// <summary>Delay between the two knocks, seconds.</summary>
+        public float KnockRepeatDelay => knockRepeatDelay;
         /// <summary>End screen jingle when won.</summary>
         public AudioClip JingleWin => jingleWin;
         /// <summary>End screen jingle when not won.</summary>
@@ -65,5 +92,16 @@ namespace WelcomeHub.Minigames.Recycling
         public float SfxVolume => sfxVolume;
         /// <summary>Base music volume.</summary>
         public float MusicVolume => musicVolume;
+
+        /// <summary>A random landing clip for <paramref name="material"/>, or null if none is assigned.</summary>
+        public AudioClip GetMaterialClip(WasteMaterial material)
+        {
+            foreach (var entry in materialSounds)
+            {
+                if (entry.material != material || entry.clips == null || entry.clips.Length == 0) continue;
+                return entry.clips[UnityEngine.Random.Range(0, entry.clips.Length)];
+            }
+            return null;
+        }
     }
 }

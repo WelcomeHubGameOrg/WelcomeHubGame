@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
@@ -56,36 +57,60 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Stops the music.</summary>
         public void StopMusic() => _music.Stop();
 
-        /// <summary>Plays the sound for a correct non-pantti sort; uses the rising combo sound from a combo threshold.</summary>
+        /// <summary>Plays the landing sound of <paramref name="material"/> (random variant).</summary>
+        public void PlayMaterial(WasteMaterial material) => Play(_set != null ? _set.GetMaterialClip(material) : null);
+
+        /// <summary>Plays the pick-up sound.</summary>
+        public void PlayPickup() => Play(_set != null ? _set.Pickup : null);
+
+        /// <summary>Plays the correct cue; from a combo threshold it is the rising combo sound.</summary>
         public void PlayCorrect(int combo)
         {
             if (_set == null) return;
             if (combo < _set.ComboSoundFrom || _set.Combo == null)
             {
-                Play(_set.Correct);
+                Play(_set.Correct, _set.CueVolume);
                 return;
             }
 
             _pitchedSfx.pitch = Mathf.Min(_set.ComboPitchMax, 1f + _set.ComboPitchStep * (combo - _set.ComboSoundFrom));
-            _pitchedSfx.PlayOneShot(_set.Combo);
+            _pitchedSfx.PlayOneShot(_set.Combo, _set.CueVolume);
         }
 
-        /// <summary>Plays the wrong-sort / miss sound.</summary>
-        public void PlayWrong() => Play(_set != null ? _set.Wrong : null);
-        /// <summary>Plays the pantti machine sound.</summary>
-        public void PlayPantti() => Play(_set != null ? _set.Pantti : null);
-        /// <summary>Plays the drop sound.</summary>
-        public void PlayDrop() => Play(_set != null ? _set.Drop : null);
+        /// <summary>Plays the wrong-sort / miss cue.</summary>
+        public void PlayWrong() => Play(_set != null ? _set.Wrong : null, _set != null ? _set.CueVolume : 1f);
+
+        /// <summary>Plays the pantti machine: coins plus "ka-ching".</summary>
+        public void PlayPantti()
+        {
+            if (_set == null) return;
+            Play(_set.PanttiCoins);
+            Play(_set.Pantti, _set.CueVolume);
+        }
+
         /// <summary>Plays the UI click sound.</summary>
         public void PlayClick() => Play(_set != null ? _set.Click : null);
-        /// <summary>Plays the rush "knock-knock".</summary>
-        public void PlayKnock() => Play(_set != null ? _set.Knock : null);
+
+        /// <summary>Plays the rush "knock-knock" (the knock clip twice).</summary>
+        public void PlayKnock()
+        {
+            if (_set == null || _set.Knock == null) return;
+            StartCoroutine(KnockTwice());
+        }
+
         /// <summary>Plays the end jingle.</summary>
         public void PlayJingle(bool won) => Play(_set == null ? null : won ? _set.JingleWin : _set.JingleLose);
 
-        private void Play(AudioClip clip)
+        private IEnumerator KnockTwice()
         {
-            if (clip != null) _sfx.PlayOneShot(clip);
+            Play(_set.Knock);
+            yield return new WaitForSecondsRealtime(_set.KnockRepeatDelay);
+            Play(_set.Knock);
+        }
+
+        private void Play(AudioClip clip, float volumeScale = 1f)
+        {
+            if (clip != null) _sfx.PlayOneShot(clip, volumeScale);
         }
 
         private AudioSource CreateSource(bool loop)

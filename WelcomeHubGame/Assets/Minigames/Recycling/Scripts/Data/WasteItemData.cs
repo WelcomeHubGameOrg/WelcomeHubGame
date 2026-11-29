@@ -13,6 +13,10 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField, Min(0f)] private float depositValue = 0f;
         [SerializeField] private bool isTrap = false;
         [SerializeField, TextArea(2, 4)] private string feedbackText = "";
+        [SerializeField] private WasteMaterial material = WasteMaterial.Mixed;
+
+        /// <summary>Material, used for the landing sound.</summary>
+        public WasteMaterial Material => material;
 
         /// <summary>Stable identifier, e.g. <c>banana_peel</c>.</summary>
         public string Id => id;

@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 1
   feedbackText: "No pantti mark → glass packaging bin."
+  material: 0

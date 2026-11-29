@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 1
   feedbackText: "Kitchen paper and napkins are biowaste, not paper."
+  material: 3

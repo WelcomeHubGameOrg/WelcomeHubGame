@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 0
   feedbackText: "Food waste and peels go to Biojäte."
+  material: 5

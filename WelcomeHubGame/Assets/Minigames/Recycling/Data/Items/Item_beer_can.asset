@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0.15
   isTrap: 1
   feedbackText: "This can has a deposit — return it for money!"
+  material: 1

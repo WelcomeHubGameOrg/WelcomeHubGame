@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 1
   feedbackText: "Drinking glasses are mixed waste — only glass packaging goes to Lasi."
+  material: 0

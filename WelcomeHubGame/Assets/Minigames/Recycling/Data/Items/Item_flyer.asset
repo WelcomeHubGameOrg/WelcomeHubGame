@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 0
   feedbackText: "Flyers and printed paper go to Paperi."
+  material: 3

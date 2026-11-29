@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 1
   feedbackText: "Pizza boxes are cardboard — remove the leftovers first."
+  material: 4

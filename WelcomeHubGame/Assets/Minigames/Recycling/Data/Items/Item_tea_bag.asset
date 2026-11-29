@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 0
   feedbackText: "Tea bags go to Biojäte."
+  material: 5

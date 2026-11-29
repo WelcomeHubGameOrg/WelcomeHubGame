@@ -200,14 +200,10 @@ def main():
     out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "Audio")
     os.makedirs(out_dir, exist_ok=True)
 
+    # Only the clips still used by the game. Correct/wrong/click/knock/drop now come from Kenney CC0
+    # recordings (Audio/Kenney); the generator functions above are kept for reference and quick prototyping.
     clips = {
-        "sfx_correct": (sfx_correct, 0.8),
-        "sfx_combo": (sfx_combo, 0.8),
-        "sfx_wrong": (sfx_wrong, 0.7),
         "sfx_pantti": (sfx_pantti, 0.85),
-        "sfx_drop": (sfx_drop, 0.7),
-        "sfx_click": (sfx_click, 0.5),
-        "sfx_knock": (sfx_knock, 0.9),
         "jingle_win": (jingle_win, 0.8),
         "jingle_lose": (jingle_lose, 0.7),
         "music_loop": (music_loop, 0.6),

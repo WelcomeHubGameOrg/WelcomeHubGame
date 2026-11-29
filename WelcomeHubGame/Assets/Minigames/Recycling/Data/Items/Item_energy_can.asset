@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0.15
   isTrap: 0
   feedbackText: "Deposit can → return machine."
+  material: 1

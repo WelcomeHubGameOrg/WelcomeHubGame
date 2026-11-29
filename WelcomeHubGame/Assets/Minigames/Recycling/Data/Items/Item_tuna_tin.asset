@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 0
   feedbackText: "Food tins go to Metalli."
+  material: 1

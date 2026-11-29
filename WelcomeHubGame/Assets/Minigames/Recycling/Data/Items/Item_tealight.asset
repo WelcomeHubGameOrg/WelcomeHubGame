@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 1
   feedbackText: "Tealight cups are metal."
+  material: 1

@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 1
   feedbackText: "Coffee grounds and the paper filter both go to Biojäte."
+  material: 5

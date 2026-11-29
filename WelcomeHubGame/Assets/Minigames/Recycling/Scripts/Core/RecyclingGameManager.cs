@@ -102,6 +102,7 @@ namespace WelcomeHub.Minigames.Recycling
             _view.End.BackToMapClicked += BackToMap;
             _view.Spawner.ItemDropped += HandleItemDropped;
             _view.Spawner.ItemMissed += HandleItemMissed;
+            _view.Spawner.ItemPickedUp += _ => _audio.PlayPickup();
             foreach (var target in _view.Targets)
                 target.ItemSorted += HandleItemSorted;
 
@@ -222,7 +223,7 @@ namespace WelcomeHub.Minigames.Recycling
                 return;
             }
 
-            _audio.PlayDrop();
+            _audio.PlayMaterial(item.Data.Material);
             target.Receive(item);
         }
 

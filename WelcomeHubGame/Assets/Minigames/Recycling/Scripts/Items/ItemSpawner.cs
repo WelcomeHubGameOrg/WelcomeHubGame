@@ -19,6 +19,9 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Raised when an item is released over a target.</summary>
         public event Action<WasteItem, SortTarget> ItemDropped;
 
+        /// <summary>Raised when the player starts dragging an item.</summary>
+        public event Action<WasteItem> ItemPickedUp;
+
         /// <summary>Raised when an item reaches the end of the belt.</summary>
         public event Action<WasteItem> ItemMissed;
 
@@ -109,6 +112,7 @@ namespace WelcomeHub.Minigames.Recycling
         private void HandleDragStarted(DraggableItem drag)
         {
             drag.Item.Mover.IsHeld = true;
+            ItemPickedUp?.Invoke(drag.Item);
         }
 
         private void HandleDropped(DraggableItem drag, SortTarget target)

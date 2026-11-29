@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0.2
   isTrap: 0
   feedbackText: "Plastic deposit bottles go to the return machine, not Muovi."
+  material: 2

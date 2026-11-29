@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0.1
   isTrap: 1
   feedbackText: "Glass bottles with the pantti mark go back to the store, not to Lasi."
+  material: 0

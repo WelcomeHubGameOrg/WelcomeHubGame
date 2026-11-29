@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0.4
   isTrap: 0
   feedbackText: "Deposit bottle → return machine."
+  material: 2

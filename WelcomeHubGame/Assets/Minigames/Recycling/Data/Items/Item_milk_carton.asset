@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 1
   feedbackText: "Milk and juice cartons go to Kartonki, not Paperi."
+  material: 4

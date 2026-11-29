@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 1.5
   isTrap: 0
   feedbackText: "Every can in the bag has a deposit — return the whole bag!"
+  material: 1

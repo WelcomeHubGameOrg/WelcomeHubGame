@@ -272,8 +272,8 @@ Recycling/
     RoundConfig_Default.asset
     RecyclingAudioSet_Default.asset   (clips empty until the audio pass)
   Art/         CREDITS.md; Items/, Bins/, Background/, UI/ (created in the art pass)
-  Audio/       sfx_correct, sfx_combo, sfx_wrong, sfx_pantti, sfx_drop, sfx_click, sfx_knock,
-               jingle_win, jingle_lose, music_loop (.wav, self-made, see §10)
+  Audio/       sfx_pantti, jingle_win, jingle_lose, music_loop (.wav, self-made, see §10)
+    Kenney/    CC0 recordings (.ogg) + their License_*.txt files
   Tools~/      generate_audio.py (ignored by Unity; regenerates Audio/)
 ```
 **UI is built in code** (`RecyclingUiBuilder` + `UiFactory`, the same approach as the Blueberry minigame's `UiKit`) instead of prefabs. That keeps the scene minimal and avoids hand-editing prefabs. Placeholder looks: generated rounded-rectangle/circle sprites (`PH_Rounded`, `PH_Circle`), with item names as text. Real art goes into `WasteItemData.sprite` / `TargetData.icon` and is picked up automatically. Layout constants (sizes and colours of the UI chrome) live in the builder; gameplay data never does.
@@ -281,7 +281,8 @@ Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live 
 
 ### 9.2 Data (ScriptableObjects)
 - `WasteCategory` (enum): `Bio, Kartonki, Paperi, Lasi, Metalli, Muovi, Seka, Pantti`.
-- `WasteItemData`: `id`, `displayName`, `sprite`, `correctTarget : WasteCategory`, `depositValue : float` (0 if none), `isTrap : bool`, `feedbackText : string`.
+- `WasteItemData`: `id`, `displayName`, `sprite`, `correctTarget : WasteCategory`, `depositValue : float` (0 if none), `isTrap : bool`, `feedbackText : string`, `material : WasteMaterial` (which sound the item makes, §10).
+- `WasteMaterial` (enum): `Glass, Metal, Plastic, Paper, Cardboard, Organic, Mixed`.
 - `TargetData`: `category`, `finnishName`, `englishName`, `icon`, `color`.
 - `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, `guaranteedItems` (always in the round once, not drawn from the pool), min pantti/trap counts (guaranteed items count toward them), belt speed start/end, `rushDuration`, `rushSpeedMultiplier`, `itemGap`, `minGapBetweenPantti`.
 
@@ -340,6 +341,29 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
   | `sfx_knock` | final rush starts | "knock-knock" (the inspector is at the door) |
   | `jingle_win` / `jingle_lose` | end screen (won = ≥ `minStarsToWin` stars) | short happy / sad tune |
   | `music_loop` | from Start until the end screen | upbeat loop, about 16 s; during the rush its pitch is ×1.15 (faster and higher) |
+
+- **Material sounds (real recordings, CC0, approved and implemented 2026-11-29; the self-made correct/combo/wrong/drop/click/knock clips above were replaced and removed):** when an item lands in any target, the item's **material** sound plays (a random variant from the list, so repeats do not sound robotic). The correct/wrong cue plays on top, quieter. Source: Kenney "Impact Sounds", "RPG Audio" and "Interface Sounds" (kenney.nl, **CC0 1.0**), stored as `.ogg` under `Recycling/Audio/Kenney/`.
+
+  | Material | Items | Clips |
+  |---|---|---|
+  | Glass | jam_jar, wine_bottle, drinking_glass, beer_bottle_glass | `impactGlass_light_000–004` |
+  | Metal | tuna_tin, alu_foil, tealight, beer_can, energy_can, lonkero_can, cider_can, can_bag | `impactTin_medium_000–004` |
+  | Plastic | yoghurt_cup, plastic_bag, soda_bottle_small, soda_bottle_15, water_bottle_05 | `impactGeneric_light_000–004` |
+  | Paper | newspaper, flyer, receipt, paper_towel | `bookFlip1–3` |
+  | Cardboard | pizza_box, milk_carton, cereal_box, toilet_roll | `bookPlace1–3` |
+  | Organic | banana_peel, pizza_leftover, coffee_grounds, tea_bag | `impactSoft_medium_000–004` |
+  | Mixed | cig_butt | `dropLeather` |
+
+  | Action | Clip (replaces the synthesized one) |
+  |---|---|
+  | Pick up an item (drag starts) | `handleSmallLeather` |
+  | Pantti accepted by the machine | `handleCoins` (real coins), then the "ka-ching" |
+  | Correct sort | `confirmation_002` (combo pitch rule unchanged) |
+  | Wrong sort / miss | `error_004` |
+  | UI button | `click_002` |
+  | Rush starts ("knock-knock") | `impactWood_medium_000` twice, 0.25 s apart |
+  | Jingles, music loop | stay self-made (§10 above) |
+- `*.ogg filter=lfs diff=lfs merge=lfs -text` added to `WelcomeHubGame/.gitattributes` (shared file; approved by the user on 2026-11-29, mention it in the PR).
 
 ---
 
@@ -416,3 +440,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-29 | **(Approved by user, implemented)** Continuous nose-to-tail belt with a slower, ramping belt speed (120 → 170 px/s) instead of spawn interval/travel time/max on screen; pantti items never adjacent, with random extra gaps; final 20 s rush at ×1.5 belt speed; 45 items per round so the belt is still busy during the rush (§4.1, §9.2). | Claude |
 | 2026-11-29 | **(Approved by user, implemented)** Round runs the full 90 s with refill batches; no time bonus; stars out of handled items (§4, §4.1, §4.2, §4.3). Full self-made audio set incl. rush knock + faster music, combo, end jingles, button click (§10). | Claude |
 | 2026-11-29 | **(Approved by user, implemented)** Mess meter (§4.4); a tutorial line explains it; layout: a 60 px mess strip between the top bar and the belt: misses and wrong sorts fill it, correct sorts clean it; when full → "Inspection failed!" (round ends, not won). Stops the "pantti only" exploit. | Claude |
+| 2026-11-29 | **(Approved by user, implemented)** Material sounds from real CC0 recordings (Kenney): `WasteMaterial` on every item, random variants, pick-up sound, real coins for pantti, UI correct/wrong/click, wooden knock for the rush (§9.2, §10). Needs `*.ogg` in Git LFS (shared `.gitattributes`). | Claude |

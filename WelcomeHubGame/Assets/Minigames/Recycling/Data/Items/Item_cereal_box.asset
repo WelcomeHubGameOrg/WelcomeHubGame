@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 0
   feedbackText: "Cardboard packaging goes to Kartonki."
+  material: 4

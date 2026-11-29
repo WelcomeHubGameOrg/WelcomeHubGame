@@ -19,3 +19,4 @@ MonoBehaviour:
   depositValue: 0
   isTrap: 0
   feedbackText: "Clean plastic packaging goes to Muovi."
+  material: 2
