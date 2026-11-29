@@ -54,19 +54,14 @@ namespace WelcomeHub.Minigames.Recycling
             Add(-_config.MissPenalty);
         }
 
-        /// <summary>Adds the early-finish time bonus and returns it.</summary>
-        public int AddTimeBonus(float remainingSeconds)
-        {
-            int bonus = Mathf.FloorToInt(Mathf.Max(0f, remainingSeconds)) * _config.TimeBonusPerSecond;
-            Add(bonus);
-            return bonus;
-        }
+        /// <summary>Items the player had to handle: correct + wrong + missed.</summary>
+        public int Handled => Correct + Wrong + Missed;
 
-        /// <summary>Stars for the share of <paramref name="totalItems"/> sorted correctly.</summary>
-        public int CalculateStars(int totalItems)
+        /// <summary>Stars for the share of handled items sorted correctly (§4.2).</summary>
+        public int CalculateStars()
         {
-            if (totalItems <= 0) return 0;
-            float ratio = (float)Correct / totalItems;
+            if (Handled <= 0) return 0;
+            float ratio = (float)Correct / Handled;
             if (ratio >= _config.ThreeStarRatio) return 3;
             if (ratio >= _config.TwoStarRatio) return 2;
             if (ratio >= _config.OneStarRatio) return 1;

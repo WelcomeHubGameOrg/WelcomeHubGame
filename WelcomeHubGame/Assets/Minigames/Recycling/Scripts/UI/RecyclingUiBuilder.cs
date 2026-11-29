@@ -9,6 +9,8 @@ namespace WelcomeHub.Minigames.Recycling
     /// <summary>References to everything <see cref="RecyclingUiBuilder"/> created.</summary>
     public sealed class RecyclingView
     {
+        /// <summary>The canvas root.</summary>
+        public RectTransform Root;
         /// <summary>Top bar.</summary>
         public HUDController Hud;
         /// <summary>Wrong / missed explanation card.</summary>
@@ -81,7 +83,7 @@ namespace WelcomeHub.Minigames.Recycling
             scaler.matchWidthOrHeight = 0.5f;
 
             var canvasRt = (RectTransform)canvasGo.transform;
-            var view = new RecyclingView();
+            var view = new RecyclingView { Root = canvasRt };
 
             BuildBackground(canvasRt);
             view.Hud = BuildTopBar(canvasRt);

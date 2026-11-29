@@ -25,6 +25,7 @@ namespace WelcomeHub.Minigames.Recycling
         private RecyclingAudioPlayer _audio;
         private System.Random _rng;
         private RoundResult _lastResult;
+        private bool _rushStarted;
 
         /// <summary>Raised on every state change.</summary>
         public event Action<GameState> OnStateChanged;
@@ -99,6 +100,10 @@ namespace WelcomeHub.Minigames.Recycling
             _view.Spawner.ItemMissed += HandleItemMissed;
             foreach (var target in _view.Targets)
                 target.ItemSorted += HandleItemSorted;
+
+            // Click sound on every UI button (built once, so this runs once).
+            foreach (var button in _view.Root.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+                button.onClick.AddListener(_audio.PlayClick);
         }
 
         private void Update()
@@ -113,8 +118,15 @@ namespace WelcomeHub.Minigames.Recycling
 
             if (_round.IsTimeUp)
             {
-                EndRound(false);
+                EndRound();
                 return;
+            }
+
+            if (!_rushStarted && _round.IsRush)
+            {
+                _rushStarted = true;
+                _audio.PlayKnock();
+                _audio.SetMusicRush(true);
             }
 
             _view.Spawner.BeltSpeed = _round.CurrentBeltSpeed;
@@ -123,9 +135,6 @@ namespace WelcomeHub.Minigames.Recycling
                 _view.Spawner.Spawn(next);
                 OnItemSpawned?.Invoke(next);
             }
-
-            if (_round.AllSpawned && _view.Spawner.ActiveCount == 0)
-                EndRound(true);
         }
 
         /// <summary>Starts (or restarts) a round.</summary>
@@ -133,6 +142,8 @@ namespace WelcomeHub.Minigames.Recycling
         {
             Time.timeScale = 1f;
             _audio.SetMusicPaused(false);
+            _audio.StartMusic();
+            _rushStarted = false;
             _view.Spawner.Clear();
             _learned.Clear();
             _score.Reset();
@@ -223,7 +234,7 @@ namespace WelcomeHub.Minigames.Recycling
                 }
                 else
                 {
-                    _audio.PlayCorrect();
+                    _audio.PlayCorrect(_score.Combo);
                 }
             }
             else
@@ -259,17 +270,19 @@ namespace WelcomeHub.Minigames.Recycling
             OnComboChanged?.Invoke(_score.Combo);
         }
 
-        private void EndRound(bool allItemsDone)
+        private void EndRound()
         {
             _view.Spawner.SetInteractable(false);
-            int timeBonus = allItemsDone ? _score.AddTimeBonus(_round.TimeRemaining) : 0;
             _view.Spawner.Clear();
 
-            int total = _round.TotalItems;
-            int stars = _score.CalculateStars(total);
-            _lastResult = new RoundResult(_score.Score, timeBonus, _score.Correct, _score.Wrong, _score.Missed,
-                total, stars, _wallet.Total, _wallet.LunchesFor(config.StudentLunchPrice), _learned.ToArray(),
+            int stars = _score.CalculateStars();
+            _lastResult = new RoundResult(_score.Score, _score.Correct, _score.Wrong, _score.Missed, stars,
+                _wallet.Total, _wallet.LunchesFor(config.StudentLunchPrice), _learned.ToArray(),
                 stars >= config.MinStarsToWin);
+
+            _audio.StopMusic();
+            _audio.SetMusicRush(false);
+            _audio.PlayJingle(_lastResult.Won);
 
             OnScoreChanged?.Invoke(_score.Score);
             OnRoundEnded?.Invoke(_lastResult);

@@ -95,14 +95,15 @@
    - **Correct** → green flash, positive sound, `+points`, combo +1. If it was a pantti item into the machine → add deposit money.
    - **Wrong** → red flash, negative sound, combo reset, a **feedback card** shows 1 short sentence: *"Drinking glasses are mixed waste — only glass packaging goes to Lasi."* The game does not pause; the card fades after ~2.5 s.
    - **Item not sorted before it reaches the end of the conveyor** → counts as a miss (same as wrong, explanation shown).
-5. Round ends when the timer reaches 0 **or** all items for the round are done.
+5. Round ends **only when the timer reaches 0**. Items keep coming until then (see "Refill" in §4.1), so the final rush is always busy.
 6. End screen (see §7.3).
 
 ### 4.1 Round structure (MVP = 1 round; levels are post-MVP)
 | Parameter | MVP value | Where configured |
 |---|---|---|
 | Round duration | 90 s | `RoundConfig` |
-| Items per round | 45 (chosen so the belt still carries items through the final rush; at 120 → 170 px/s about 39 items have spawned by 70 s): every **guaranteed item** (1 × can bag), then at least 10 more pantti items, at least 3 "trap" items, and a random fill. Pantti items may repeat when the pool has fewer unique pantti items than required (a party leaves many identical cans). | `RoundConfig` |
+| Refill | When the first batch runs out, a refill batch of 20 items is appended (no guaranteed items, at least 4 pantti, same pantti spacing, including across the batch boundary). This repeats until time is up. About 60 items spawn in a 90 s round. | `RoundConfig` (`refillBatchSize`, `refillMinPantti`) |
+| First batch | 45 items (all of them spawn before the rush ends, so the can bag always appears): every **guaranteed item** (1 × can bag), then at least 10 more pantti items, at least 3 "trap" items, and a random fill. Pantti items may repeat when the pool has fewer unique pantti items than required (a party leaves many identical cans). | `RoundConfig` |
 | Belt speed | 120 px/s at the start, rising linearly to 170 px/s at the end of the round (reference-canvas pixels; about 13.7 s → 9.7 s to cross a 1920-wide belt). All items share one belt speed, so spacing never changes. | `RoundConfig` |
 | Final rush | During the **last 20 s** the belt speed is multiplied by **1.5** (about 250 px/s at 70 s, reaching 255 px/s at the end). The timer turns red when the rush starts (the HUD low-time warning uses the same 20 s). | `RoundConfig` (`rushDuration`, `rushSpeedMultiplier`) |
 | Spawning | **Continuous, nose-to-tail:** the next item spawns as soon as the last spawned item has moved `itemWidth + 20 px` from the belt start. There is no spawn timer and no max-on-screen limit; a full belt limits itself. | `RoundConfig` (`itemGap`) |
@@ -115,11 +116,11 @@
 | Combo bonus | +20 × (combo − 1), capped at +100 |
 | Wrong sort | −50 (score never below 0) |
 | Missed item | −50 |
-| Time bonus (if all items done before timer ends) | +10 per remaining second |
 
+There is no time bonus: the round always runs the full 90 s.
 Star rating on end screen: ≥ 90% correct = 3 stars, ≥ 70% = 2, ≥ 40% = 1, else 0.
-"% correct" = correct sorts ÷ items planned for the round (20), so unspawned items count against the player.
-When the timer hits 0, items still on the conveyor are removed without penalty (not counted as missed) and no time bonus is given.
+"% correct" = correct ÷ (correct + wrong + missed), i.e. out of the items the player had to handle.
+When the timer hits 0, items still on the conveyor are removed without penalty and do not count in the percentage.
 Win rule for `MinigameController.Finish(won)`: a finished round with ≥ `minStarsToWin` stars (default 1). Leaving before the round ends = not won.
 All numbers live in `RoundConfig` — never in code.
 
@@ -132,7 +133,7 @@ All numbers live in `RoundConfig` — never in code.
   - Plastic bottle > 1.0 l: 0.40 €
   - Glass bottle (pantti): 0.10 €
 - Pantti item thrown into Metalli/Muovi/Lasi bin = **wrong** (feedback: "This has a deposit — return it to the store machine and get money back!").
-- **Money balance target:** a near-perfect round must reach one student lunch (2.95 €). With the defaults there are 11 pantti items in a 45-item round: the can bag (1.50 €) plus 10 regular items averaging about 0.175 €, about **3.25 € in total**. Missing the can bag, or about 2 regular pantti items, drops the player below one lunch. Deposit values stay real; balance is tuned only through item counts, never by inventing deposit values.
+- **Money balance target:** a near-perfect round must reach one student lunch (2.95 €). With the defaults there are 11 pantti items in a 45-item round: the can bag (1.50 €) plus 10 regular items averaging about 0.175 €, about **3.25 € in total**. Missing the can bag, or about 2 regular pantti items, drops the player below one lunch. Refill batches add roughly 3–4 more pantti items (about +0.60 €), so a near-perfect round gives about 3.8 €. Deposit values stay real; balance is tuned only through item counts, never by inventing deposit values.
 - End screen converts money into "student lunches": `lunches = floor(totalMoney / studentLunchPrice)`. `studentLunchPrice` is a config value (verify current Metropolia/Kela student lunch price; mark TODO until verified).
 
 ---
@@ -257,8 +258,10 @@ Recycling/
     Targets/   Target_<Category>.asset
     RoundConfig_Default.asset
     RecyclingAudioSet_Default.asset   (clips empty until the audio pass)
-  Art/         Items/, Bins/, Background/, UI/   (created in the art pass)
-  Audio/       sfx_correct, sfx_wrong, sfx_pantti, sfx_drop, music_loop   (created in the audio pass)
+  Art/         CREDITS.md; Items/, Bins/, Background/, UI/ (created in the art pass)
+  Audio/       sfx_correct, sfx_combo, sfx_wrong, sfx_pantti, sfx_drop, sfx_click, sfx_knock,
+               jingle_win, jingle_lose, music_loop (.wav, self-made, see §10)
+  Tools~/      generate_audio.py (ignored by Unity; regenerates Audio/)
 ```
 **UI is built in code** (`RecyclingUiBuilder` + `UiFactory`, the same approach as the Blueberry minigame's `UiKit`) instead of prefabs. That keeps the scene minimal and avoids hand-editing prefabs. Placeholder looks: generated rounded-rectangle/circle sprites (`PH_Rounded`, `PH_Circle`), with item names as text. Real art goes into `WasteItemData.sprite` / `TargetData.icon` and is picked up automatically. Layout constants (sizes and colours of the UI chrome) live in the builder; gameplay data never does.
 Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live in `RoundConfig`.
@@ -310,6 +313,19 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - Bin colours (suggested, adjust to real HOAS/HSY signs if available): Bio = green, Kartonki = brown, Paperi = blue, Lasi = light blue/teal, Metalli = grey, Muovi = yellow, Seka = dark grey/black, Pantti = Palpa-style blue-green.
 - Only use assets that are self-made or have a licence allowing use (CC0 / team-provided). Record source + licence of every external asset in `Art/CREDITS.md`.
 - Audio: short SFX (< 1 s), one looping music track, master volume control in pause menu.
+- **Audio set (self-made):** all clips are synthesized by a script (`Recycling/Tools~/generate_audio`; the `~` folder is ignored by Unity) into mono 22.05 kHz 16-bit WAV files under `Recycling/Audio/` (WAV goes through Git LFS). Retro/chiptune style. Recorded in `Art/CREDITS.md` as "self-made, procedural". Clips can be swapped in `RecyclingAudioSet_Default` without code changes.
+
+  | Clip | When | Sound |
+  |---|---|---|
+  | `sfx_correct` | correct sort (non-pantti, combo < 3) | rising two-note chime |
+  | `sfx_combo` | correct sort with combo ≥ 3 | bright chime; pitch +5 % per combo step above 3, capped at +50 % |
+  | `sfx_wrong` | wrong sort or missed item | short low buzz |
+  | `sfx_pantti` | pantti item into the machine | coin "ka-ching" |
+  | `sfx_drop` | item released on a target | soft thud |
+  | `sfx_click` | any UI button | tiny click |
+  | `sfx_knock` | final rush starts | "knock-knock" (the inspector is at the door) |
+  | `jingle_win` / `jingle_lose` | end screen (won = ≥ `minStarsToWin` stars) | short happy / sad tune |
+  | `music_loop` | from Start until the end screen | upbeat loop, about 16 s; during the rush its pitch is ×1.15 (faster and higher) |
 
 ---
 
@@ -384,3 +400,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-29 | Bugfix: a held item was frozen while the belt kept moving, so on snap-back it could overlap the next item. The belt position now keeps advancing while held (§8). | Claude |
 | 2026-11-29 | **(Approved by user, implemented)** More pantti so a near-perfect round buys one student lunch: 5 new pantti items incl. a guaranteed can bag (§6); 24 items per round with ≥ 11 pantti, pantti may repeat (§4.1); money balance target (§4.3); `guaranteedItems` in `RoundConfig` (§9.2). | Claude |
 | 2026-11-29 | **(Approved by user, implemented)** Continuous nose-to-tail belt with a slower, ramping belt speed (120 → 170 px/s) instead of spawn interval/travel time/max on screen; pantti items never adjacent, with random extra gaps; final 20 s rush at ×1.5 belt speed; 45 items per round so the belt is still busy during the rush (§4.1, §9.2). | Claude |
+| 2026-11-29 | **(Approved by user, implemented)** Round runs the full 90 s with refill batches; no time bonus; stars out of handled items (§4, §4.1, §4.2, §4.3). Full self-made audio set incl. rush knock + faster music, combo, end jingles, button click (§10). | Claude |

@@ -12,10 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e760c04b2f9242e4bc5872dde9b024ba, type: 3}
   m_Name: RecyclingAudioSet_Default
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.RecyclingAudioSet
-  correct: {fileID: 0}
-  wrong: {fileID: 0}
-  pantti: {fileID: 0}
-  drop: {fileID: 0}
-  musicLoop: {fileID: 0}
+  correct: {fileID: 8300000, guid: bd70109c407f473eb77e9ae34bde1274, type: 3}
+  combo: {fileID: 8300000, guid: 8dc11f7f367b40e4ab55f9b0280ce229, type: 3}
+  wrong: {fileID: 8300000, guid: 7e8fce823dd342b78d73e7f7b2ff1c00, type: 3}
+  pantti: {fileID: 8300000, guid: 7ad14b567ef74e8caeb23fa8cc2cad34, type: 3}
+  drop: {fileID: 8300000, guid: 6cd22ce8fad94a158226e366966dfae6, type: 3}
+  click: {fileID: 8300000, guid: 8fcf75e0686b4fddbf9fc6754225a186, type: 3}
+  knock: {fileID: 8300000, guid: 9845134da85b482bb6558d599089de64, type: 3}
+  jingleWin: {fileID: 8300000, guid: f46f6b0dfac349abb7d567580764a48c, type: 3}
+  jingleLose: {fileID: 8300000, guid: f67f293905c749e29ea070855b6e95d5, type: 3}
+  musicLoop: {fileID: 8300000, guid: 45ec4354d7774a0b87aac30087b2df29, type: 3}
+  rushMusicPitch: 1.15
+  comboSoundFrom: 3
+  comboPitchStep: 0.05
+  comboPitchMax: 1.5
   sfxVolume: 1
   musicVolume: 0.5

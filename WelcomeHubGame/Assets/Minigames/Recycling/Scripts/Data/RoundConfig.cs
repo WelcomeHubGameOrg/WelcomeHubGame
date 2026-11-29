@@ -15,11 +15,15 @@ namespace WelcomeHub.Minigames.Recycling
 
         [Header("Round (§4.1)")]
         [SerializeField, Min(1f)] private float roundDuration = 90f;
+        [Tooltip("Size of the first item batch (contains the guaranteed items).")]
         [SerializeField, Min(1)] private int itemsPerRound = 45;
         [SerializeField, Min(0)] private int minPanttiItems = 11;
         [SerializeField, Min(0)] private int minTrapItems = 3;
         [Tooltip("At least this many non-pantti items between two pantti items (extra gaps are random).")]
         [SerializeField, Min(0)] private int minGapBetweenPantti = 1;
+        [Tooltip("Items appended each time the queue runs out, so the round lasts until the timer ends.")]
+        [SerializeField, Min(1)] private int refillBatchSize = 20;
+        [SerializeField, Min(0)] private int refillMinPantti = 4;
 
         [Header("Belt (§4.1)")]
         [Tooltip("Belt speed at round start, reference-canvas px per second.")]
@@ -38,7 +42,6 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField] private int comboBonusCap = 100;
         [SerializeField, Min(0)] private int wrongPenalty = 50;
         [SerializeField, Min(0)] private int missPenalty = 50;
-        [SerializeField, Min(0)] private int timeBonusPerSecond = 10;
 
         [Header("Stars (§4.2)")]
         [SerializeField, Range(0f, 1f)] private float threeStarRatio = 0.9f;
@@ -79,12 +82,16 @@ namespace WelcomeHub.Minigames.Recycling
 
         /// <summary>Round length in seconds.</summary>
         public float RoundDuration => roundDuration;
-        /// <summary>Number of items in one round.</summary>
+        /// <summary>Number of items in the first batch.</summary>
         public int ItemsPerRound => itemsPerRound;
         /// <summary>Minimum pantti items in a round.</summary>
         public int MinPanttiItems => minPanttiItems;
         /// <summary>Minimum trap items in a round.</summary>
         public int MinTrapItems => minTrapItems;
+        /// <summary>Items per refill batch.</summary>
+        public int RefillBatchSize => refillBatchSize;
+        /// <summary>Minimum pantti items per refill batch.</summary>
+        public int RefillMinPantti => refillMinPantti;
         /// <summary>Minimum non-pantti items between two pantti items.</summary>
         public int MinGapBetweenPantti => minGapBetweenPantti;
         /// <summary>Belt speed at round start, px/s.</summary>
@@ -108,8 +115,6 @@ namespace WelcomeHub.Minigames.Recycling
         public int WrongPenalty => wrongPenalty;
         /// <summary>Points removed for a missed item.</summary>
         public int MissPenalty => missPenalty;
-        /// <summary>Bonus per remaining second when all items are done early.</summary>
-        public int TimeBonusPerSecond => timeBonusPerSecond;
 
         /// <summary>Correct ratio needed for 3 stars.</summary>
         public float ThreeStarRatio => threeStarRatio;

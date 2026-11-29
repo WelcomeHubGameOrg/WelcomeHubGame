@@ -58,6 +58,8 @@ MonoBehaviour:
   minPanttiItems: 11
   minTrapItems: 3
   minGapBetweenPantti: 1
+  refillBatchSize: 20
+  refillMinPantti: 4
   beltSpeedStart: 120
   beltSpeedEnd: 170
   itemGap: 20
@@ -68,7 +70,6 @@ MonoBehaviour:
   comboBonusCap: 100
   wrongPenalty: 50
   missPenalty: 50
-  timeBonusPerSecond: 10
   threeStarRatio: 0.9
   twoStarRatio: 0.7
   oneStarRatio: 0.4

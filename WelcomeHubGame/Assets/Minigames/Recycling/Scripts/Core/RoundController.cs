@@ -3,11 +3,15 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Owns the round's item queue, timer and belt speed (§4.1).</summary>
+    /// <summary>
+    /// Owns the round's item queue, timer and belt speed (§4.1). The queue never runs dry: when the first batch
+    /// is used up a refill batch is appended, so the round always lasts until the timer ends.
+    /// </summary>
     public sealed class RoundController
     {
         private readonly RoundConfig _config;
-        private List<WasteItemData> _queue = new List<WasteItemData>();
+        private readonly List<WasteItemData> _queue = new List<WasteItemData>();
+        private System.Random _rng;
         private int _nextIndex;
         private float _elapsed;
 
@@ -17,17 +21,11 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Seconds left in the round.</summary>
         public float TimeRemaining { get; private set; }
 
-        /// <summary>Number of items planned for this round.</summary>
-        public int TotalItems => _queue.Count;
-
-        /// <summary>True once every planned item has been spawned.</summary>
-        public bool AllSpawned => _nextIndex >= _queue.Count;
-
         /// <summary>True when the timer has reached 0.</summary>
         public bool IsTimeUp => TimeRemaining <= 0f;
 
         /// <summary>True during the final rush (last <see cref="RoundConfig.RushDuration"/> seconds).</summary>
-        public bool IsRush => TimeRemaining <= _config.RushDuration;
+        public bool IsRush => TimeRemaining > 0f && TimeRemaining <= _config.RushDuration;
 
         /// <summary>Current belt speed in px/s: ramps from start to end speed, multiplied during the rush.</summary>
         public float CurrentBeltSpeed
@@ -39,12 +37,14 @@ namespace WelcomeHub.Minigames.Recycling
             }
         }
 
-        /// <summary>Builds a new item list (pantti items spread out) and resets the timer.</summary>
+        /// <summary>Builds the first batch (with guaranteed items, pantti spread out) and resets the timer.</summary>
         public void Begin(System.Random rng)
         {
-            var items = RoundItemPicker.Pick(_config.ItemPool, _config.GuaranteedItems, _config.ItemsPerRound,
+            _rng = rng;
+            _queue.Clear();
+            var first = RoundItemPicker.Pick(_config.ItemPool, _config.GuaranteedItems, _config.ItemsPerRound,
                 _config.MinPanttiItems, _config.MinTrapItems, rng);
-            _queue = RoundItemPicker.SpreadPantti(items, _config.MinGapBetweenPantti, rng);
+            Append(first);
             _nextIndex = 0;
             _elapsed = 0f;
             TimeRemaining = _config.RoundDuration;
@@ -57,13 +57,41 @@ namespace WelcomeHub.Minigames.Recycling
             TimeRemaining = Mathf.Max(0f, TimeRemaining - deltaTime);
         }
 
-        /// <summary>Returns the next item when the belt start has room for it.</summary>
+        /// <summary>Returns the next item when the belt start has room for it, refilling the queue if needed.</summary>
         public bool TryTakeNextItem(bool beltHasRoom, out WasteItemData item)
         {
             item = null;
-            if (AllSpawned || !beltHasRoom) return false;
+            if (!beltHasRoom) return false;
+
+            if (_nextIndex >= _queue.Count)
+            {
+                var refill = RoundItemPicker.Pick(_config.ItemPool, null, _config.RefillBatchSize,
+                    _config.RefillMinPantti, 0, _rng);
+                Append(refill);
+            }
+
+            if (_nextIndex >= _queue.Count) return false; // empty item pool
             item = _queue[_nextIndex++];
             return true;
+        }
+
+        private void Append(List<WasteItemData> batch)
+        {
+            var spread = RoundItemPicker.SpreadPantti(batch, _config.MinGapBetweenPantti, _rng);
+
+            // Keep pantti items apart across the batch boundary too.
+            if (_queue.Count > 0 && _queue[_queue.Count - 1].HasDeposit && spread.Count > 0 && spread[0].HasDeposit)
+            {
+                int firstOther = spread.FindIndex(i => !i.HasDeposit);
+                if (firstOther > 0)
+                {
+                    var other = spread[firstOther];
+                    spread.RemoveAt(firstOther);
+                    spread.Insert(0, other);
+                }
+            }
+
+            _queue.AddRange(spread);
         }
     }
 }

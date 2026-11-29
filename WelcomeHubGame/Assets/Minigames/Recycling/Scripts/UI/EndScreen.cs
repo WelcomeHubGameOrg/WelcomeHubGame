@@ -54,12 +54,10 @@ namespace WelcomeHub.Minigames.Recycling
             for (int i = 0; i < _stars.Length; i++)
                 _stars[i].color = i < result.Stars ? StarOn : StarOff;
 
-            _score.text = result.TimeBonus > 0
-                ? $"Score {result.Score}  <size=70%>(time bonus +{result.TimeBonus})</size>"
-                : $"Score {result.Score}";
+            _score.text = $"Score {result.Score}";
 
             _stats.text = $"Correct {result.Correct}   ·   Wrong {result.Wrong}   ·   Missed {result.Missed}" +
-                          $"   ·   of {result.TotalItems} items";
+                          $"   ·   of {result.Handled} items";
 
             var inv = CultureInfo.InvariantCulture;
             string lunchWord = result.Lunches == 1 ? "lunch" : "lunches";

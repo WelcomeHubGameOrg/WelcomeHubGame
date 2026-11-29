@@ -6,15 +6,13 @@ namespace WelcomeHub.Minigames.Recycling
     public sealed class RoundResult
     {
         /// <summary>Creates a result.</summary>
-        public RoundResult(int score, int timeBonus, int correct, int wrong, int missed, int totalItems,
-            int stars, float money, int lunches, IReadOnlyList<string> learned, bool won)
+        public RoundResult(int score, int correct, int wrong, int missed, int stars, float money, int lunches,
+            IReadOnlyList<string> learned, bool won)
         {
             Score = score;
-            TimeBonus = timeBonus;
             Correct = correct;
             Wrong = wrong;
             Missed = missed;
-            TotalItems = totalItems;
             Stars = stars;
             Money = money;
             Lunches = lunches;
@@ -22,18 +20,16 @@ namespace WelcomeHub.Minigames.Recycling
             Won = won;
         }
 
-        /// <summary>Final score including time bonus.</summary>
+        /// <summary>Final score.</summary>
         public int Score { get; }
-        /// <summary>Time bonus included in <see cref="Score"/>.</summary>
-        public int TimeBonus { get; }
         /// <summary>Correctly sorted items.</summary>
         public int Correct { get; }
         /// <summary>Wrongly sorted items.</summary>
         public int Wrong { get; }
         /// <summary>Items that reached the end of the conveyor.</summary>
         public int Missed { get; }
-        /// <summary>Items planned for the round (denominator for stars).</summary>
-        public int TotalItems { get; }
+        /// <summary>Items the player had to handle (denominator for stars).</summary>
+        public int Handled => Correct + Wrong + Missed;
         /// <summary>0–3 stars.</summary>
         public int Stars { get; }
         /// <summary>Pantti money collected, euros.</summary>
