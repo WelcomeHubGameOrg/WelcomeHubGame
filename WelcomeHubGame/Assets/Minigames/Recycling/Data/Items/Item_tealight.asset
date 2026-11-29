@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: tealight
   displayName: "Tealight cup"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 8b84ae3f7a9846ec90e67c5446089603, type: 3}
   correctTarget: 4
   depositValue: 0
   isTrap: 1

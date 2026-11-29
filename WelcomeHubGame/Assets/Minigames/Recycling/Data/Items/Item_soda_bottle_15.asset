@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: soda_bottle_15
   displayName: "Soda bottle 1.5 l"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: a7e43ba78b894028860c151de96f0adf, type: 3}
   correctTarget: 7
   depositValue: 0.4
   isTrap: 0

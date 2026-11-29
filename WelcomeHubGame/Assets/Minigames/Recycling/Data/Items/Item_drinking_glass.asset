@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: drinking_glass
   displayName: "Broken drinking glass"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 96c47178efee4aae83fea2b818e33745, type: 3}
   correctTarget: 6
   depositValue: 0
   isTrap: 1

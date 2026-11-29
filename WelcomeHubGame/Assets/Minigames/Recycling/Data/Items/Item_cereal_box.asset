@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: cereal_box
   displayName: "Cereal box"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 0ae3e4b675544316989c753980ff77d3, type: 3}
   correctTarget: 1
   depositValue: 0
   isTrap: 0

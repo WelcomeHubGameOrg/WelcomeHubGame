@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: tuna_tin
   displayName: "Tuna tin"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 816f7c8751ed4a679555682b14531003, type: 3}
   correctTarget: 4
   depositValue: 0
   isTrap: 0

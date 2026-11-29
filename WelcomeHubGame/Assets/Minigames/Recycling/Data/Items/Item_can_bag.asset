@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: can_bag
   displayName: "Bag of 10 empty cans"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: a2e75eb7a3334818abf7334cbdbc34b2, type: 3}
   correctTarget: 7
   depositValue: 1.5
   isTrap: 0

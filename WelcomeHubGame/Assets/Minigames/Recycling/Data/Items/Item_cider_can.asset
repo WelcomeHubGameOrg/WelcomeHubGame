@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: cider_can
   displayName: "Cider can"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 709b85b6d8994750b94084e56ad9b635, type: 3}
   correctTarget: 7
   depositValue: 0.15
   isTrap: 0

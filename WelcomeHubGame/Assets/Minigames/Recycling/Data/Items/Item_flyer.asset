@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: flyer
   displayName: "Party flyer"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: b4d04e0c1a2744a3a4aca029f7a83b2f, type: 3}
   correctTarget: 2
   depositValue: 0
   isTrap: 0

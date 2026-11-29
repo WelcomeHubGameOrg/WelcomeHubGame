@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: milk_carton
   displayName: "Milk carton"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 300f734138614f828a04dde9066f29ac, type: 3}
   correctTarget: 1
   depositValue: 0
   isTrap: 1

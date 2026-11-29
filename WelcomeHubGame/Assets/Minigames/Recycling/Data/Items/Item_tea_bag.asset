@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: tea_bag
   displayName: "Tea bag"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 03f2b12eab524f9aa6c44457c4a0d2dd, type: 3}
   correctTarget: 0
   depositValue: 0
   isTrap: 0

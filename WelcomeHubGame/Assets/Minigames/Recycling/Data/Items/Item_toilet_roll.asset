@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: toilet_roll
   displayName: "Toilet-roll tube"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 0b604e33a0634c1d99dcb550ff359761, type: 3}
   correctTarget: 1
   depositValue: 0
   isTrap: 0

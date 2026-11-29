@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: cig_butt
   displayName: "Cigarette butt"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: c0ded25f0e5f444797b1d83ebf09e5aa, type: 3}
   correctTarget: 6
   depositValue: 0
   isTrap: 0

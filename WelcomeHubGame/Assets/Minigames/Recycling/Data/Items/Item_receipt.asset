@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: receipt
   displayName: "Store receipt"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 6cdc405e51cc456b835099d90070e9dd, type: 3}
   correctTarget: 6
   depositValue: 0
   isTrap: 1

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: newspaper
   displayName: "Newspaper"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 5eb1ff23a42849e7a275aa8d9950e69b, type: 3}
   correctTarget: 2
   depositValue: 0
   isTrap: 0

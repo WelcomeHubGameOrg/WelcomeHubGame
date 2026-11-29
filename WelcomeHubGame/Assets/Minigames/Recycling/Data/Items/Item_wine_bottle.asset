@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: wine_bottle
   displayName: "Wine bottle"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 87d56d8ca202420f89e4f2bcf26a805b, type: 3}
   correctTarget: 3
   depositValue: 0
   isTrap: 1
