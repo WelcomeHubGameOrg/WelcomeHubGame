@@ -38,6 +38,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d504bc93cb7b4b02bb63354704947d15, type: 2}
   - {fileID: 11400000, guid: 34e49e2778ee49a8ad6739bd8f0183b4, type: 2}
   - {fileID: 11400000, guid: c99b8553b008410d8b0c8d75cd50a93a, type: 2}
+  - {fileID: 11400000, guid: a7745be7f66241549071d8e845fed0dd, type: 2}
+  - {fileID: 11400000, guid: 6511421b2abd4d4a84b1e0a1db0ae577, type: 2}
+  - {fileID: 11400000, guid: 5d946f18349e4a98b4acefd1ac39891f, type: 2}
+  - {fileID: 11400000, guid: 0d71eae1f0b841fd8347e281e3193f2e, type: 2}
+  guaranteedItems:
+  - {fileID: 11400000, guid: a1c4523b58c94da4b3f0bd7f5def9c90, type: 2}
   targets:
   - {fileID: 11400000, guid: fee20399c7614af29f1bb5dacb9fa072, type: 2}
   - {fileID: 11400000, guid: 39508b9cbe0041bcac0a477b09a6f289, type: 2}
@@ -48,8 +54,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2b40ad3bb983474884f65313f16eb4d9, type: 2}
   - {fileID: 11400000, guid: 349e96c44e984de39bfe5e8bd8b56024, type: 2}
   roundDuration: 90
-  itemsPerRound: 20
-  minPanttiItems: 4
+  itemsPerRound: 24
+  minPanttiItems: 11
   minTrapItems: 3
   spawnIntervalStart: 4
   spawnIntervalEnd: 2

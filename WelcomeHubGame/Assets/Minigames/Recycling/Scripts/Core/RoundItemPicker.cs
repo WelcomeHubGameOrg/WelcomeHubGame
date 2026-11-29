@@ -3,53 +3,82 @@ using System.Collections.Generic;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Builds the random item list for one round, respecting the minimum pantti and trap counts (§4.1).</summary>
+    /// <summary>Builds the random item list for one round, respecting guaranteed items and the minimum pantti and trap counts (§4.1).</summary>
     public static class RoundItemPicker
     {
         /// <summary>
-        /// Picks <paramref name="count"/> items: first <paramref name="minPantti"/> deposit items, then enough
-        /// trap items to reach <paramref name="minTrap"/>, then random fill. Items repeat only if the pool is too small.
+        /// Picks <paramref name="count"/> items in this order:
+        /// 1. every item in <paramref name="guaranteed"/>, once each;
+        /// 2. deposit items until <paramref name="minPantti"/> is reached (unique first, then repeats);
+        /// 3. trap items until <paramref name="minTrap"/> is reached;
+        /// 4. random fill (repeats only if the pool runs out).
+        /// The result is shuffled.
         /// </summary>
-        public static List<WasteItemData> Pick(IReadOnlyList<WasteItemData> pool, int count, int minPantti,
-            int minTrap, Random rng)
+        public static List<WasteItemData> Pick(IReadOnlyList<WasteItemData> pool,
+            IReadOnlyList<WasteItemData> guaranteed, int count, int minPantti, int minTrap, Random rng)
         {
-            var result = new List<WasteItemData>(count);
-            var remaining = new List<WasteItemData>();
+            var result = new List<WasteItemData>(Math.Max(0, count));
+            if (count <= 0) return result;
+
+            if (guaranteed != null)
+                foreach (var item in guaranteed)
+                    if (item != null && result.Count < count)
+                        result.Add(item);
+
+            var all = new List<WasteItemData>();
             if (pool != null)
                 foreach (var item in pool)
-                    if (item != null) remaining.Add(item);
+                    if (item != null && !result.Contains(item))
+                        all.Add(item);
 
-            if (remaining.Count == 0 || count <= 0) return result;
-
-            var all = new List<WasteItemData>(remaining);
+            var remaining = new List<WasteItemData>(all);
             Shuffle(remaining, rng);
 
-            TakeWhere(remaining, result, i => i.HasDeposit, minPantti, count);
+            int missingPantti = minPantti - CountWhere(result, i => i.HasDeposit);
+            missingPantti -= TakeWhere(remaining, result, i => i.HasDeposit, missingPantti, count);
+            RepeatWhere(all, result, i => i.HasDeposit, missingPantti, count, rng);
 
-            int traps = 0;
-            foreach (var item in result)
-                if (item.IsTrap) traps++;
-            TakeWhere(remaining, result, i => i.IsTrap, minTrap - traps, count);
+            int missingTraps = minTrap - CountWhere(result, i => i.IsTrap);
+            TakeWhere(remaining, result, i => i.IsTrap, missingTraps, count);
 
             TakeWhere(remaining, result, _ => true, count - result.Count, count);
-
-            while (result.Count < count)
-                result.Add(all[rng.Next(all.Count)]);
+            RepeatWhere(all, result, _ => true, count - result.Count, count, rng);
 
             Shuffle(result, rng);
             return result;
         }
 
-        private static void TakeWhere(List<WasteItemData> from, List<WasteItemData> to,
+        private static int CountWhere(List<WasteItemData> list, Predicate<WasteItemData> match)
+        {
+            int n = 0;
+            foreach (var item in list)
+                if (match(item)) n++;
+            return n;
+        }
+
+        /// <summary>Moves up to <paramref name="amount"/> matching items from <paramref name="from"/>; returns how many.</summary>
+        private static int TakeWhere(List<WasteItemData> from, List<WasteItemData> to,
             Predicate<WasteItemData> match, int amount, int limit)
         {
-            for (int i = from.Count - 1; i >= 0 && amount > 0 && to.Count < limit; i--)
+            int taken = 0;
+            for (int i = from.Count - 1; i >= 0 && taken < amount && to.Count < limit; i--)
             {
                 if (!match(from[i])) continue;
                 to.Add(from[i]);
                 from.RemoveAt(i);
-                amount--;
+                taken++;
             }
+            return taken;
+        }
+
+        /// <summary>Adds up to <paramref name="amount"/> random matching items from <paramref name="source"/> (repeats allowed).</summary>
+        private static void RepeatWhere(List<WasteItemData> source, List<WasteItemData> to,
+            Predicate<WasteItemData> match, int amount, int limit, Random rng)
+        {
+            var candidates = source.FindAll(match);
+            if (candidates.Count == 0) return;
+            for (int i = 0; i < amount && to.Count < limit; i++)
+                to.Add(candidates[rng.Next(candidates.Count)]);
         }
 
         private static void Shuffle<T>(IList<T> list, Random rng)

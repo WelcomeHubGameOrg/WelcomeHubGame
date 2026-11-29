@@ -9,12 +9,14 @@ namespace WelcomeHub.Minigames.Recycling
     {
         [Header("Content")]
         [SerializeField] private WasteItemData[] itemPool = new WasteItemData[0];
+        [Tooltip("Always in every round exactly once; not drawn from the item pool.")]
+        [SerializeField] private WasteItemData[] guaranteedItems = new WasteItemData[0];
         [SerializeField] private TargetData[] targets = new TargetData[0];
 
         [Header("Round (§4.1)")]
         [SerializeField, Min(1f)] private float roundDuration = 90f;
-        [SerializeField, Min(1)] private int itemsPerRound = 20;
-        [SerializeField, Min(0)] private int minPanttiItems = 4;
+        [SerializeField, Min(1)] private int itemsPerRound = 24;
+        [SerializeField, Min(0)] private int minPanttiItems = 11;
         [SerializeField, Min(0)] private int minTrapItems = 3;
         [SerializeField, Min(0.1f)] private float spawnIntervalStart = 4f;
         [SerializeField, Min(0.1f)] private float spawnIntervalEnd = 2f;
@@ -61,6 +63,8 @@ namespace WelcomeHub.Minigames.Recycling
 
         /// <summary>Items a round is drawn from.</summary>
         public IReadOnlyList<WasteItemData> ItemPool => itemPool;
+        /// <summary>Items included once in every round (they count toward the pantti/trap minimums).</summary>
+        public IReadOnlyList<WasteItemData> GuaranteedItems => guaranteedItems;
         /// <summary>Targets shown left to right.</summary>
         public IReadOnlyList<TargetData> Targets => targets;
 

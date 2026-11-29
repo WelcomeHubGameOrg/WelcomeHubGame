@@ -102,7 +102,7 @@
 | Parameter | MVP value | Where configured |
 |---|---|---|
 | Round duration | 90 s | `RoundConfig` |
-| Items per round | 20 (random subset of the item database, at least 4 pantti items and at least 3 "trap" items) | `RoundConfig` |
+| Items per round | 24: every **guaranteed item** (1 × can bag), then at least 10 more pantti items, at least 3 "trap" items, and a random fill. Pantti items may repeat when the pool has fewer unique pantti items than required (a party leaves many identical cans). | `RoundConfig` |
 | Spawn interval | starts 4.0 s, decreases to 2.0 s over the round | `RoundConfig` |
 | Conveyor travel time | 6 s | `RoundConfig` |
 | Max items on screen | 3 | `RoundConfig` |
@@ -131,6 +131,7 @@ All numbers live in `RoundConfig` — never in code.
   - Plastic bottle > 1.0 l: 0.40 €
   - Glass bottle (pantti): 0.10 €
 - Pantti item thrown into Metalli/Muovi/Lasi bin = **wrong** (feedback: "This has a deposit — return it to the store machine and get money back!").
+- **Money balance target:** a near-perfect round must reach one student lunch (2.95 €). With the defaults there are 11 pantti items per round: the can bag (1.50 €) plus 10 regular items averaging about 0.175 €, about **3.25 € in total**. Missing the can bag, or about 2 regular pantti items, drops the player below one lunch. Deposit values stay real; balance is tuned only through item counts, never by inventing deposit values.
 - End screen converts money into "student lunches": `lunches = floor(totalMoney / studentLunchPrice)`. `studentLunchPrice` is a config value (verify current Metropolia/Kela student lunch price; mark TODO until verified).
 
 ---
@@ -185,6 +186,13 @@ Each item = one `WasteItemData` asset. Columns map 1:1 to fields.
 | soda_bottle_small | Soda bottle 0.33 l (pantti) | Pantti | 0.10 | no | Deposit bottle → return machine. |
 | soda_bottle_15 | Soda bottle 1.5 l (pantti) | Pantti | 0.40 | no | Deposit bottle → return machine. |
 | energy_can | Energy drink can (pantti) | Pantti | 0.15 | no | Deposit can → return machine. |
+| lonkero_can | Lonkero long drink can (pantti) | Pantti | 0.15 `TODO verify` | no | Lonkero cans have a deposit — return them for money! |
+| cider_can | Cider can (pantti) | Pantti | 0.15 `TODO verify` | no | Deposit can → return machine. |
+| water_bottle_05 | Water bottle 0.5 l (pantti) | Pantti | 0.20 `TODO verify` | no | Plastic deposit bottles go to the return machine, not Muovi. |
+| beer_bottle_glass | Glass beer bottle (pantti) | Pantti | 0.10 `TODO verify` | yes | Glass bottles with the pantti mark go back to the store, not to Lasi. |
+| can_bag | Bag of 10 empty cans (pantti) | Pantti | 1.50 (10 × 0.15) `TODO verify` | no | Every can in the bag has a deposit — return the whole bag! |
+
+`can_bag` is a **guaranteed item** (`RoundConfig.guaranteedItems`): it appears exactly once per round and is **not** in the random `itemPool`. It is a gameplay simplification of returning 10 cans one by one; its value is 10 × the can deposit.
 
 Rules for adding items: verify the rule against HSY/HOAS, add the row here first, then create the asset. Every item must have a feedback sentence (max ~90 characters).
 
@@ -258,7 +266,7 @@ Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live 
 - `WasteCategory` (enum): `Bio, Kartonki, Paperi, Lasi, Metalli, Muovi, Seka, Pantti`.
 - `WasteItemData`: `id`, `displayName`, `sprite`, `correctTarget : WasteCategory`, `depositValue : float` (0 if none), `isTrap : bool`, `feedbackText : string`.
 - `TargetData`: `category`, `finnishName`, `englishName`, `icon`, `color`.
-- `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, min pantti/trap counts.
+- `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, `guaranteedItems` (always in the round once, not drawn from the pool), min pantti/trap counts (guaranteed items count toward them).
 
 ### 9.3 Responsibilities
 - `RecyclingGameManager`: state machine `Intro → Playing → Paused → Ended`; owns references; entry/exit point of the minigame.
@@ -322,7 +330,7 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 ---
 
 ## 12. Open questions / facts to verify
-- [ ] Current pantti deposit values (palpa.fi).
+- [ ] Current pantti deposit values (palpa.fi), including the new items: lonkero/cider cans 0.15, 0.5 l plastic bottle 0.20, glass beer bottle 0.10.
 - [ ] Current student lunch price at Metropolia restaurants.
 - [ ] Chip bag / multi-layer packaging: Muovi or Seka in HSY area?
 - [ ] Pizza box with grease stains: Kartonki or Bio/Seka per HSY?
@@ -373,3 +381,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-29 | **Bootstrap §0 done.** Findings in §9.6. Folder `Assets/Minigames/Recycling/`; this file moved here; `CLAUDE.local.md` created at the repo root and excluded via `.git/info/exclude`; Unity 6000.3.22f1 confirmed. | Claude |
 | 2026-11-29 | MVP playable loop (milestones 1–7 in code, placeholder art): data classes, 25 item assets, 8 target assets, `RoundConfig_Default`, drag-and-drop, conveyor + miss, score/combo/timer/pantti, feedback card, intro/tutorial/pause/end screens. UI built in code. The scene at `Scenes/Recycling.unity` is kept per user decision. Added §4.2 clarifications, §7.1/§7.3/§8/§9.1/§9.4 notes. | Claude |
 | 2026-11-29 | Bugfix: a held item was frozen while the belt kept moving, so on snap-back it could overlap the next item. The belt position now keeps advancing while held (§8). | Claude |
+| 2026-11-29 | **(Approved by user, implemented)** More pantti so a near-perfect round buys one student lunch: 5 new pantti items incl. a guaranteed can bag (§6); 24 items per round with ≥ 11 pantti, pantti may repeat (§4.1); money balance target (§4.3); `guaranteedItems` in `RoundConfig` (§9.2). | Claude |

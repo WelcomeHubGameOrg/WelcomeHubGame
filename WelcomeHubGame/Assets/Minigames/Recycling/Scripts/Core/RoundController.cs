@@ -34,8 +34,8 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Builds a new item list and resets the timer. The first item spawns immediately.</summary>
         public void Begin(System.Random rng)
         {
-            _queue = RoundItemPicker.Pick(_config.ItemPool, _config.ItemsPerRound, _config.MinPanttiItems,
-                _config.MinTrapItems, rng);
+            _queue = RoundItemPicker.Pick(_config.ItemPool, _config.GuaranteedItems, _config.ItemsPerRound,
+                _config.MinPanttiItems, _config.MinTrapItems, rng);
             _nextIndex = 0;
             _elapsed = 0f;
             _spawnCooldown = 0f;
