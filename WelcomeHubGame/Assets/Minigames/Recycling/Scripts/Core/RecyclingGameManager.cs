@@ -1,0 +1,304 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace WelcomeHub.Minigames.Recycling
+{
+    /// <summary>
+    /// Entry and exit point of the Recycling minigame. State machine Intro → Playing ⇄ Paused → Ended,
+    /// owns the round systems and raises the C# events the UI listens to (§9.3, §9.4).
+    /// Returns to the map through the team's <see cref="MinigameController.Finish"/>.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class RecyclingGameManager : MinigameController
+    {
+        private const string TutorialSeenKey = "recycling.tutorialSeen";
+
+        [SerializeField] private RoundConfig config = null;
+        [SerializeField] private RecyclingAudioSet audioSet = null;
+
+        private readonly List<string> _learned = new List<string>();
+        private RecyclingView _view;
+        private RoundController _round;
+        private ScoreSystem _score;
+        private PanttiWallet _wallet;
+        private RecyclingAudioPlayer _audio;
+        private System.Random _rng;
+        private RoundResult _lastResult;
+
+        /// <summary>Raised on every state change.</summary>
+        public event Action<GameState> OnStateChanged;
+        /// <summary>Raised when a round starts (also on restart).</summary>
+        public event Action OnRoundStarted;
+        /// <summary>Raised when an item appears on the conveyor.</summary>
+        public event Action<WasteItemData> OnItemSpawned;
+        /// <summary>Raised after a drop on a target: (item, isCorrect).</summary>
+        public event Action<WasteItemData, bool> OnItemSorted;
+        /// <summary>Raised when an item reaches the end of the conveyor.</summary>
+        public event Action<WasteItemData> OnItemMissed;
+        /// <summary>Raised with the new score.</summary>
+        public event Action<int> OnScoreChanged;
+        /// <summary>Raised with the new combo.</summary>
+        public event Action<int> OnComboChanged;
+        /// <summary>Raised with the new pantti total in euros.</summary>
+        public event Action<float> OnMoneyChanged;
+        /// <summary>Raised every frame while playing with the remaining seconds.</summary>
+        public event Action<float> OnTimeChanged;
+        /// <summary>Raised with the explanation to show on the feedback card.</summary>
+        public event Action<string> OnFeedback;
+        /// <summary>Raised once when the round is over.</summary>
+        public event Action<RoundResult> OnRoundEnded;
+
+        /// <summary>Current state.</summary>
+        public GameState State { get; private set; } = GameState.Intro;
+
+        private void Awake()
+        {
+            if (config == null)
+            {
+                Debug.LogError("[Recycling] RoundConfig is not assigned.", this);
+                enabled = false;
+                return;
+            }
+
+            Time.timeScale = 1f;
+            _view = new RecyclingUiBuilder(new UiFactory(), config).Build(transform);
+            _audio = gameObject.AddComponent<RecyclingAudioPlayer>();
+            _audio.Setup(audioSet);
+            _round = new RoundController(config);
+            _score = new ScoreSystem(config);
+            _wallet = new PanttiWallet();
+            _rng = config.UseFixedSeed ? new System.Random(config.Seed) : new System.Random();
+
+            Wire();
+            SetState(GameState.Intro);
+            OnTimeChanged?.Invoke(config.RoundDuration);
+        }
+
+        private void Wire()
+        {
+            _view.Hud.Bind(this);
+            _view.Feedback.Bind(this);
+            _view.Intro.Bind(this);
+            _view.Pause.Bind(this);
+            _view.End.Bind(this);
+
+            _view.Hud.PauseClicked += TogglePause;
+            _view.Intro.StartClicked += HandleStartClicked;
+            _view.Intro.TutorialClosed += HandleTutorialClosed;
+            _view.Pause.ResumeClicked += Resume;
+            _view.Pause.RestartClicked += StartRound;
+            _view.Pause.BackToMapClicked += BackToMap;
+            _view.Pause.VolumeChanged += _audio.SetMasterVolume;
+            _view.End.PlayAgainClicked += StartRound;
+            _view.End.BackToMapClicked += BackToMap;
+            _view.Spawner.ItemDropped += HandleItemDropped;
+            _view.Spawner.ItemMissed += HandleItemMissed;
+            foreach (var target in _view.Targets)
+                target.ItemSorted += HandleItemSorted;
+        }
+
+        private void Update()
+        {
+            if (EscapePressed() && (State == GameState.Playing || State == GameState.Paused))
+                TogglePause();
+
+            if (State != GameState.Playing) return;
+
+            _round.Tick(Time.deltaTime);
+            OnTimeChanged?.Invoke(_round.TimeRemaining);
+
+            if (_round.IsTimeUp)
+            {
+                EndRound(false);
+                return;
+            }
+
+            if (_round.TryTakeNextItem(_view.Spawner.ActiveCount, out var next))
+            {
+                _view.Spawner.Spawn(next, config.ConveyorTravelTime);
+                OnItemSpawned?.Invoke(next);
+            }
+
+            if (_round.AllSpawned && _view.Spawner.ActiveCount == 0)
+                EndRound(true);
+        }
+
+        /// <summary>Starts (or restarts) a round.</summary>
+        public void StartRound()
+        {
+            Time.timeScale = 1f;
+            _audio.SetMusicPaused(false);
+            _view.Spawner.Clear();
+            _learned.Clear();
+            _score.Reset();
+            _wallet.Reset();
+            _lastResult = null;
+            _round.Begin(_rng);
+
+            _view.Spawner.SetInteractable(true);
+            SetState(GameState.Playing);
+            OnRoundStarted?.Invoke();
+            OnScoreChanged?.Invoke(_score.Score);
+            OnComboChanged?.Invoke(_score.Combo);
+            OnMoneyChanged?.Invoke(_wallet.Total);
+            OnTimeChanged?.Invoke(_round.TimeRemaining);
+        }
+
+        /// <summary>Pauses a running round or resumes a paused one.</summary>
+        public void TogglePause()
+        {
+            if (State == GameState.Playing) Pause();
+            else if (State == GameState.Paused) Resume();
+        }
+
+        /// <summary>Resumes a paused round.</summary>
+        public void Resume()
+        {
+            if (State != GameState.Paused) return;
+            Time.timeScale = 1f;
+            _audio.SetMusicPaused(false);
+            _view.Spawner.SetInteractable(true);
+            SetState(GameState.Playing);
+        }
+
+        /// <summary>Leaves the minigame. Counts as won only after a finished round with enough stars.</summary>
+        public void BackToMap()
+        {
+            Time.timeScale = 1f;
+            _audio.StopMusic();
+            bool won = _lastResult != null && _lastResult.Won;
+            Finish(won);
+        }
+
+        private void Pause()
+        {
+            Time.timeScale = 0f;
+            _audio.SetMusicPaused(true);
+            _view.Spawner.SetInteractable(false);
+            SetState(GameState.Paused);
+        }
+
+        private void HandleStartClicked()
+        {
+            _audio.StartMusic();
+            if (PlayerPrefs.GetInt(TutorialSeenKey, 0) == 1) StartRound();
+            else _view.Intro.ShowTutorial();
+        }
+
+        private void HandleTutorialClosed()
+        {
+            PlayerPrefs.SetInt(TutorialSeenKey, 1);
+            PlayerPrefs.Save();
+            StartRound();
+        }
+
+        private void HandleItemDropped(WasteItem item, SortTarget target)
+        {
+            if (State != GameState.Playing)
+            {
+                _view.Spawner.ReturnToConveyor(item);
+                return;
+            }
+
+            _audio.PlayDrop();
+            target.Receive(item);
+        }
+
+        private void HandleItemSorted(SortTarget target, WasteItem item, bool isCorrect)
+        {
+            var data = item.Data;
+            if (isCorrect)
+            {
+                _score.RegisterCorrect();
+                if (target.Category == WasteCategory.Pantti && data.HasDeposit)
+                {
+                    _wallet.Add(data.DepositValue);
+                    OnMoneyChanged?.Invoke(_wallet.Total);
+                    _audio.PlayPantti();
+                }
+                else
+                {
+                    _audio.PlayCorrect();
+                }
+            }
+            else
+            {
+                _score.RegisterWrong();
+                string message = data.HasDeposit && config.IsPanttiWrongBin(target.Category)
+                    ? config.PanttiInBinFeedback
+                    : data.FeedbackText;
+                RecordLearned(message);
+                OnFeedback?.Invoke(message);
+                _audio.PlayWrong();
+            }
+
+            _view.Spawner.Remove(item);
+            OnItemSorted?.Invoke(data, isCorrect);
+            OnScoreChanged?.Invoke(_score.Score);
+            OnComboChanged?.Invoke(_score.Combo);
+        }
+
+        private void HandleItemMissed(WasteItem item)
+        {
+            if (State != GameState.Playing) return;
+
+            var data = item.Data;
+            _score.RegisterMiss();
+            RecordLearned(data.FeedbackText);
+            OnFeedback?.Invoke(config.MissedPrefix + data.FeedbackText);
+            _audio.PlayWrong();
+            _view.Spawner.Remove(item);
+
+            OnItemMissed?.Invoke(data);
+            OnScoreChanged?.Invoke(_score.Score);
+            OnComboChanged?.Invoke(_score.Combo);
+        }
+
+        private void EndRound(bool allItemsDone)
+        {
+            _view.Spawner.SetInteractable(false);
+            int timeBonus = allItemsDone ? _score.AddTimeBonus(_round.TimeRemaining) : 0;
+            _view.Spawner.Clear();
+
+            int total = _round.TotalItems;
+            int stars = _score.CalculateStars(total);
+            _lastResult = new RoundResult(_score.Score, timeBonus, _score.Correct, _score.Wrong, _score.Missed,
+                total, stars, _wallet.Total, _wallet.LunchesFor(config.StudentLunchPrice), _learned.ToArray(),
+                stars >= config.MinStarsToWin);
+
+            OnScoreChanged?.Invoke(_score.Score);
+            OnRoundEnded?.Invoke(_lastResult);
+            SetState(GameState.Ended);
+        }
+
+        private void RecordLearned(string message)
+        {
+            if (string.IsNullOrEmpty(message) || _learned.Contains(message)) return;
+            if (_learned.Count < config.MaxLearnedEntries) _learned.Add(message);
+        }
+
+        private void SetState(GameState state)
+        {
+            State = state;
+            OnStateChanged?.Invoke(state);
+        }
+
+        private void OnDestroy()
+        {
+            if (State == GameState.Paused) Time.timeScale = 1f;
+        }
+
+        private static bool EscapePressed()
+        {
+#if ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.Escape);
+#elif ENABLE_INPUT_SYSTEM
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            return keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+#else
+            return false;
+#endif
+        }
+    }
+}
