@@ -458,3 +458,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-30 | Audio: after a won round the party theme loops again after the win jingle (it used to end in silence, which felt like a loss). The win jingle was picked without listening; pick by ear if it still sounds sad (§10). | Claude |
 | 2026-11-30 | Jingles picked by ear by the user: win = PIZZI10, lose = PIZZI07 (before: PIZZI07 was wrongly used as the win jingle). A loss now plays the lose jingle, then the sad theme (§10). | Claude |
 | 2026-11-30 | End screen always shows the student lunch price, with the amount still missing or left over (§7.3). | Claude |
+| 2026-11-30 | Bug fixes (verified by code trace + independent review): (1) 'Play again' during the lose jingle no longer switches the new round to the sad theme; (2) the combo counter now hides when a small combo (x1–x2) breaks instead of showing a stale value. | Claude |

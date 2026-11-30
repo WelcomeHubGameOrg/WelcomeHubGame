@@ -32,7 +32,13 @@ namespace WelcomeHub.Minigames.Recycling
         }
 
         /// <summary>Starts the music loop (normal pitch) if it is not playing. Call from a click handler.</summary>
-        public void StartMusic() => PlayLoop(_set != null ? _set.MusicLoop : null);
+        public void StartMusic()
+        {
+            // Cancel a pending "music after jingle" from the previous round (Play again during the lose jingle
+            // would otherwise switch to the sad theme in the middle of the new round).
+            StopAllCoroutines();
+            PlayLoop(_set != null ? _set.MusicLoop : null);
+        }
 
         /// <summary>Pauses or resumes the music.</summary>
         public void SetMusicPaused(bool paused)

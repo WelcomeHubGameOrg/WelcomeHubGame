@@ -63,6 +63,7 @@ namespace WelcomeHub.Minigames.Recycling
             _manager = manager;
             manager.OnCorrectSorted += HandleCorrect;
             manager.OnComboLost += HandleLost;
+            manager.OnComboChanged += HandleComboChanged;
             manager.OnRoundStarted += ResetAll;
             manager.OnRoundEnded += HandleRoundEnded;
         }
@@ -72,6 +73,7 @@ namespace WelcomeHub.Minigames.Recycling
             if (_manager == null) return;
             _manager.OnCorrectSorted -= HandleCorrect;
             _manager.OnComboLost -= HandleLost;
+            _manager.OnComboChanged -= HandleComboChanged;
             _manager.OnRoundStarted -= ResetAll;
             _manager.OnRoundEnded -= HandleRoundEnded;
         }
@@ -118,6 +120,15 @@ namespace WelcomeHub.Minigames.Recycling
 
             _counter.gameObject.SetActive(false);
             SpawnPopupAt(_counter.rectTransform.position, _cfg.LostText, _cfg.LostColor, 40f);
+        }
+
+        // Small combos (below LostFrom) break without the shatter effect: just hide the counter so it never shows
+        // a combo the player no longer has. Larger ones were already handled by HandleLost (raised first).
+        private void HandleComboChanged(int combo)
+        {
+            if (combo > 0) return;
+            _combo = 0;
+            _counter.gameObject.SetActive(false);
         }
 
         private void HandleRoundEnded(RoundResult _) => ResetAll();
