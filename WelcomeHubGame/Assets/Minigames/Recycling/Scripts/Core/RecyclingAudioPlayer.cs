@@ -48,7 +48,11 @@ namespace WelcomeHub.Minigames.Recycling
         }
 
         /// <summary>Stops the music.</summary>
-        public void StopMusic() => _music.Stop();
+        public void StopMusic()
+        {
+            StopAllCoroutines(); // e.g. a pending "music after win jingle"
+            _music.Stop();
+        }
 
         /// <summary>Plays the landing sound of <paramref name="material"/> (random variant).</summary>
         public void PlayMaterial(WasteMaterial material) => Play(_set != null ? _set.GetMaterialClip(material) : null);
@@ -97,14 +101,27 @@ namespace WelcomeHub.Minigames.Recycling
             StartCoroutine(KnockTwice());
         }
 
-        /// <summary>End of round: stops the game music, plays the jingle and, when lost, starts the lose music.</summary>
+        /// <summary>
+        /// End of round: stops the game music and plays the jingle. Won: the happy party theme comes back after the
+        /// jingle, so a win never ends in silence. Lost: the sad theme loops.
+        /// </summary>
         public void PlayRoundEnd(bool won)
         {
+            StopAllCoroutines();
             _music.Stop();
             _music.pitch = 1f;
             if (_set == null) return;
-            Play(won ? _set.JingleWin : _set.JingleLose);
-            if (!won) PlayLoop(_set.LoseMusic);
+
+            var jingle = won ? _set.JingleWin : _set.JingleLose;
+            Play(jingle);
+            if (won) StartCoroutine(PlayLoopAfter(_set.MusicLoop, jingle != null ? jingle.length : 0f));
+            else PlayLoop(_set.LoseMusic);
+        }
+
+        private IEnumerator PlayLoopAfter(AudioClip clip, float delay)
+        {
+            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+            PlayLoop(clip);
         }
 
         private void PlayLoop(AudioClip clip)
