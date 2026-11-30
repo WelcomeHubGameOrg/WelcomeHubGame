@@ -4,12 +4,12 @@
 TagManager:
   serializedVersion: 3
   tags:
-  - VisualNovelElement
+  - Ground
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Ground
   - Water
   - UI
   - 
