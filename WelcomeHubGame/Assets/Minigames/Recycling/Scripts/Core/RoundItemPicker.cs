@@ -11,7 +11,7 @@ namespace WelcomeHub.Minigames.Recycling
         /// 1. every item in <paramref name="guaranteed"/>, once each;
         /// 2. deposit items until <paramref name="minPantti"/> is reached (unique first, then repeats);
         /// 3. trap items until <paramref name="minTrap"/> is reached;
-        /// 4. random fill (repeats only if the pool runs out).
+        /// 4. random fill with non-pantti items (repeats only if the pool runs out), so the pantti count equals the minimum.
         /// The result is shuffled.
         /// </summary>
         public static List<WasteItemData> Pick(IReadOnlyList<WasteItemData> pool,
@@ -41,6 +41,10 @@ namespace WelcomeHub.Minigames.Recycling
             int missingTraps = minTrap - CountWhere(result, i => i.IsTrap);
             TakeWhere(remaining, result, i => i.IsTrap, missingTraps, count);
 
+            // Fill with non-pantti items so the pantti count stays exactly at the minimum (money balance, §4.3).
+            TakeWhere(remaining, result, i => !i.HasDeposit, count - result.Count, count);
+            RepeatWhere(all, result, i => !i.HasDeposit, count - result.Count, count, rng);
+            // Only if the pool has no non-pantti items at all.
             TakeWhere(remaining, result, _ => true, count - result.Count, count);
             RepeatWhere(all, result, _ => true, count - result.Count, count, rng);
 

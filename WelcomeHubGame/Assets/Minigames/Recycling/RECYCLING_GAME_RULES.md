@@ -105,7 +105,7 @@
 | Refill | When the first batch runs out, a refill batch of 20 items is appended (no guaranteed items, at least 4 pantti, same pantti spacing, including across the batch boundary). This repeats until time is up. About 60 items spawn in a 90 s round. | `RoundConfig` (`refillBatchSize`, `refillMinPantti`) |
 | First batch | 45 items (all of them spawn before the rush ends, so the can bag always appears): every **guaranteed item** (1 × can bag), then at least 10 more pantti items, at least 3 "trap" items, and a random fill. Pantti items may repeat when the pool has fewer unique pantti items than required (a party leaves many identical cans). | `RoundConfig` |
 | Belt speed | 120 px/s at the start, rising linearly to 170 px/s at the end of the round (reference-canvas pixels; about 13.7 s → 9.7 s to cross a 1920-wide belt). All items share one belt speed, so spacing never changes. | `RoundConfig` |
-| Final rush | During the **last 20 s** the belt speed is multiplied by **1.5** (about 250 px/s at 70 s, reaching 255 px/s at the end). The timer turns red when the rush starts (the HUD low-time warning uses the same 20 s). | `RoundConfig` (`rushDuration`, `rushSpeedMultiplier`) |
+| Final rush | During the **last 20 s** the belt speed is multiplied by **1.5** (about 238 px/s at 70 s, reaching 255 px/s at the end). The timer turns red when the rush starts (the HUD low-time warning uses the same 20 s). | `RoundConfig` (`rushDuration`, `rushSpeedMultiplier`) |
 | Spawning | **Continuous, nose-to-tail:** the next item spawns as soon as the last spawned item has moved `itemWidth + 20 px` from the belt start. There is no spawn timer and no max-on-screen limit; a full belt limits itself. | `RoundConfig` (`itemGap`) |
 | Pantti spacing | Two pantti items are never next to each other in the spawn order: at least `minGapBetweenPantti` = 1 non-pantti item between them. Extra gaps are random (stars-and-bars distribution), so the rhythm is unpredictable. If there are too few non-pantti items, the gap shrinks automatically. | `RoundConfig` |
 
@@ -220,7 +220,7 @@ Rules for adding items: verify the rule against HSY/HOAS, add the row here first
 - "First play" is remembered with `PlayerPrefs` key `recycling.tutorialSeen`.
 - Play again / Restart restart the round in place (no scene reload, intro is skipped).
 
-### 7.2 Game screen layout (16:9, reference 1920×1080, scales with Canvas Scaler "Scale With Screen Size", match 0.5)
+### 7.2 Game screen layout (16:9, reference 1920×1080, scales with Canvas Scaler "Scale With Screen Size", screen match mode **Expand** so the whole 1920×1080 layout always fits and other aspect ratios only add space at the edges; changed from "match 0.5" on 2026-11-30 because wide/short windows overlapped the feedback card with the belt)
 - Top bar: timer (left), score + combo (centre), pantti money € (right), pause button.
 - Middle: conveyor / pile area where items appear and move left → right.
 - Bottom: 8 targets in one row, each with colour, icon, Finnish name + English subtitle.
@@ -442,3 +442,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-29 | **(Approved by user, implemented)** Material sounds from real CC0 recordings (Kenney): `WasteMaterial` on every item, random variants, pick-up sound, real coins for pantti, UI correct/wrong/click, wooden knock for the rush (§9.2, §10). Needs `*.ogg` in Git LFS (shared `.gitattributes`). | Claude |
 | 2026-11-29 | All audio now third-party CC0 (user decision): music = gilzoide "Party and Gameover loop" (sad theme on the lose screen), win jingle = Kenney Pizzicato; self-made WAVs and `Tools~/generate_audio.py` removed (§10). | Claude |
 | 2026-11-29 | Item art: Canva AI product photos (user decision; all 30 items); self-made pantti badge on deposit cards and on the Pantti machine; "(pantti)" removed from item names (§6, §10). | Claude |
+| 2026-11-30 | Bug-fix pass (each verified first): (1) round fill used pantti items after the minimum, giving ~14.6 pantti and ~4.70 EUR instead of 11 and ~3.8 EUR; fill is now non-pantti only (§4.1/§4.3). (2) An item that ran off the belt while held and was released during pause stayed stuck and was never counted; it now counts as missed on Resume. (3) Pantti could still be adjacent at a refill boundary (~3 % of rounds); fixed. (4) Canvas scaler set to Expand (§7.2). (5) Hover scale 1.06 to 1.04 so neighbouring bins do not overlap. Rush speed text corrected to ~238 px/s. | Claude |

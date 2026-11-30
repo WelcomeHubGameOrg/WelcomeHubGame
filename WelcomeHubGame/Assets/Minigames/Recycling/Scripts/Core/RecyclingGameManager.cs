@@ -18,6 +18,8 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField] private RecyclingAudioSet audioSet = null;
 
         private readonly List<string> _learned = new List<string>();
+        // Items that ran off the belt while the game was paused (e.g. released during pause); handled on Resume.
+        private readonly List<WasteItem> _pendingMisses = new List<WasteItem>();
         private RecyclingView _view;
         private RoundController _round;
         private ScoreSystem _score;
@@ -149,6 +151,7 @@ namespace WelcomeHub.Minigames.Recycling
             _audio.SetMusicPaused(false);
             _audio.StartMusic();
             _rushStarted = false;
+            _pendingMisses.Clear();
             _view.Spawner.Clear();
             _learned.Clear();
             _score.Reset();
@@ -182,6 +185,7 @@ namespace WelcomeHub.Minigames.Recycling
             _audio.SetMusicPaused(false);
             _view.Spawner.SetInteractable(true);
             SetState(GameState.Playing);
+            ProcessPendingMisses();
         }
 
         /// <summary>Leaves the minigame. Counts as won only after a finished round with enough stars.</summary>
@@ -264,8 +268,24 @@ namespace WelcomeHub.Minigames.Recycling
             AfterMessChange();
         }
 
+        private void ProcessPendingMisses()
+        {
+            var pending = _pendingMisses.ToArray();
+            _pendingMisses.Clear();
+            foreach (var item in pending)
+            {
+                if (State != GameState.Playing) break; // a miss can fill the mess meter and end the round
+                if (item != null) HandleItemMissed(item);
+            }
+        }
+
         private void HandleItemMissed(WasteItem item)
         {
+            if (State == GameState.Paused)
+            {
+                if (!_pendingMisses.Contains(item)) _pendingMisses.Add(item);
+                return;
+            }
             if (State != GameState.Playing) return;
 
             var data = item.Data;
@@ -290,6 +310,7 @@ namespace WelcomeHub.Minigames.Recycling
 
         private void EndRound(bool inspectionFailed = false)
         {
+            _pendingMisses.Clear();
             _view.Spawner.SetInteractable(false);
             _view.Spawner.Clear();
 

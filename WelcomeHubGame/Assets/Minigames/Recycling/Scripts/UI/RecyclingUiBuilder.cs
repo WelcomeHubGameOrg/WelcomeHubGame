@@ -81,8 +81,9 @@ namespace WelcomeHub.Minigames.Recycling
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            // Expand: the whole 1920×1080 reference layout always fits; other aspect ratios only add space at
+            // the edges, so wide/short windows no longer overlap or clip (and narrow ones never squeeze the bins).
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             var canvasRt = (RectTransform)canvasGo.transform;
             var view = new RecyclingView { Root = canvasRt };

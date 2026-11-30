@@ -10,7 +10,8 @@ namespace WelcomeHub.Minigames.Recycling
     public sealed class SortTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         private const float FlashDuration = 0.45f;
-        private const float HoverScale = 1.06f;
+        // Bins are ≥ 226 px wide with 10 px spacing: 1.04 grows ≤ 4.6 px per side, so neighbours never overlap.
+        private const float HoverScale = 1.04f;
         private static readonly Color CorrectColor = new Color(0.30f, 0.90f, 0.40f);
         private static readonly Color WrongColor = new Color(0.95f, 0.25f, 0.25f);
 

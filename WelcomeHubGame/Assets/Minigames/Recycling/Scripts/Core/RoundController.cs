@@ -79,15 +79,21 @@ namespace WelcomeHub.Minigames.Recycling
         {
             var spread = RoundItemPicker.SpreadPantti(batch, _config.MinGapBetweenPantti, _rng);
 
-            // Keep pantti items apart across the batch boundary too.
+            // Keep pantti items apart across the batch boundary too: move a non-pantti item to the front,
+            // but only one whose removal does not leave two pantti items side by side.
             if (_queue.Count > 0 && _queue[_queue.Count - 1].HasDeposit && spread.Count > 0 && spread[0].HasDeposit)
             {
-                int firstOther = spread.FindIndex(i => !i.HasDeposit);
-                if (firstOther > 0)
+                for (int i = 1; i < spread.Count; i++)
                 {
-                    var other = spread[firstOther];
-                    spread.RemoveAt(firstOther);
+                    if (spread[i].HasDeposit) continue;
+                    bool panttiBefore = spread[i - 1].HasDeposit;
+                    bool panttiAfter = i + 1 < spread.Count && spread[i + 1].HasDeposit;
+                    if (panttiBefore && panttiAfter) continue;
+
+                    var other = spread[i];
+                    spread.RemoveAt(i);
                     spread.Insert(0, other);
+                    break;
                 }
             }
 
