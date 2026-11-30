@@ -102,8 +102,8 @@ namespace WelcomeHub.Minigames.Recycling
         }
 
         /// <summary>
-        /// End of round: stops the game music and plays the jingle. Won: the happy party theme comes back after the
-        /// jingle, so a win never ends in silence. Lost: the sad theme loops.
+        /// End of round: stops the game music and plays the win or lose jingle; after it, the happy party theme
+        /// (won) or the sad theme (lost) loops, so the end screen never falls silent.
         /// </summary>
         public void PlayRoundEnd(bool won)
         {
@@ -114,8 +114,7 @@ namespace WelcomeHub.Minigames.Recycling
 
             var jingle = won ? _set.JingleWin : _set.JingleLose;
             Play(jingle);
-            if (won) StartCoroutine(PlayLoopAfter(_set.MusicLoop, jingle != null ? jingle.length : 0f));
-            else PlayLoop(_set.LoseMusic);
+            StartCoroutine(PlayLoopAfter(won ? _set.MusicLoop : _set.LoseMusic, jingle != null ? jingle.length : 0f));
         }
 
         private IEnumerator PlayLoopAfter(AudioClip clip, float delay)

@@ -349,8 +349,8 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
   |---|---|---|
   | `Music/party_theme.ogg` (48 s loop) | from Start until the end screen; pitch ×1.15 during the final rush | gilzoide, "Party and Gameover loop" (OpenGameArt, CC0) |
   | `Music/party_theme_sad.ogg` (loop) | end screen when the round was not won (incl. "Inspection failed!") | same pack, its sister "sad game over" theme |
-  | `Kenney/Jingles/jingles_PIZZI07.ogg`, then `Music/party_theme.ogg` loops again | end screen when won (the happy theme returns after the jingle, so a win never ends in silence; fixed 2026-11-30 after a 3-star win "sounded like a loss") | Kenney "Music Jingles" (CC0); all 17 Pizzicato jingles are included so another one can be picked by ear |
-  | (none) | lose jingle | the sad theme is used instead |
+  | `Kenney/Jingles/jingles_PIZZI10.ogg` (chosen by ear by the user), then `Music/party_theme.ogg` loops again | end screen when won (the happy theme returns after the jingle, so a win never ends in silence; fixed 2026-11-30 after a 3-star win "sounded like a loss") | Kenney "Music Jingles" (CC0); all 17 Pizzicato jingles are included so another one can be picked by ear |
+  | `Kenney/Jingles/jingles_PIZZI07.ogg` (chosen by ear by the user) | lose jingle, then the sad theme loops |
 
 - **Material sounds (real recordings, CC0, approved and implemented 2026-11-29):** when an item lands in any target, the item's **material** sound plays (a random variant from the list, so repeats do not sound robotic). The correct/wrong cue plays on top, quieter. Source: Kenney "Impact Sounds", "RPG Audio" and "Interface Sounds" (kenney.nl, **CC0 1.0**), stored as `.ogg` under `Recycling/Audio/Kenney/`.
 
@@ -456,3 +456,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-30 | Bug-fix pass (each verified first): (1) round fill used pantti items after the minimum, giving ~14.6 pantti and ~4.70 EUR instead of 11 and ~3.8 EUR; fill is now non-pantti only (§4.1/§4.3). (2) An item that ran off the belt while held and was released during pause stayed stuck and was never counted; it now counts as missed on Resume. (3) Pantti could still be adjacent at a refill boundary (~3 % of rounds); fixed. (4) Canvas scaler set to Expand (§7.2). (5) Hover scale 1.06 to 1.04 so neighbouring bins do not overlap. Rush speed text corrected to ~238 px/s. | Claude |
 | 2026-11-30 | Combo feedback (§7.2.1, user-approved): growing xN counter, floating points, sparkles, milestone banner + shake + jingle, tier-3 pulse and edge glow, 'Combo lost' break effect. Combo bonus cap raised to +200 at x11 (§4.2). | Claude |
 | 2026-11-30 | Audio: after a won round the party theme loops again after the win jingle (it used to end in silence, which felt like a loss). The win jingle was picked without listening; pick by ear if it still sounds sad (§10). | Claude |
+| 2026-11-30 | Jingles picked by ear by the user: win = PIZZI10, lose = PIZZI07 (before: PIZZI07 was wrongly used as the win jingle). A loss now plays the lose jingle, then the sad theme (§10). | Claude |

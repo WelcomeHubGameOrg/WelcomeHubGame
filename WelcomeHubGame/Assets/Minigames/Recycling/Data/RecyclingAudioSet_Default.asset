@@ -65,8 +65,8 @@ MonoBehaviour:
   knockRepeatDelay: 0.25
   comboMilestone: {fileID: 8300000, guid: 683882d4367541409e2f8e4cc82bf3aa, type: 3}
   comboLost: {fileID: 8300000, guid: 7fabf108009548fdbd9667232ff0a8cb, type: 3}
-  jingleWin: {fileID: 8300000, guid: 83d89dc3042d42eda792fa260b18619b, type: 3}
-  jingleLose: {fileID: 0}
+  jingleWin: {fileID: 8300000, guid: 6937494445604d7288d5be67d96f6b17, type: 3}
+  jingleLose: {fileID: 8300000, guid: 83d89dc3042d42eda792fa260b18619b, type: 3}
   musicLoop: {fileID: 8300000, guid: 1a02df129fea4eb98054c7aafd40b24b, type: 3}
   loseMusic: {fileID: 8300000, guid: d54e69753d3a4ffdb31de0a6270a21e1, type: 3}
   rushMusicPitch: 1.15
