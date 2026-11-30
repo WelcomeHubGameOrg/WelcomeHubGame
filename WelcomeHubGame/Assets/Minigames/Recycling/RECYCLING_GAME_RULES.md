@@ -240,7 +240,7 @@ Goal: the longer the streak, the stronger the feedback, so the player wants to k
 ### 7.3 End screen
 - Stars, final score, correct/wrong/missed counts.
 - Pantti money total → "That's **N** student lunches!"
-- When N is 0, a small hint line shows the lunch price ("keep collecting!") — with the MVP item mix the pantti total is usually below one lunch.
+- A small line **always** explains the price: "(One student lunch costs €2.95, €X more to go!)" when N is 0, otherwise "(…, €X left over)". Changed 2026-11-30 at the user's request (it used to show only when N was 0).
 - "You learned" list: the feedback sentences of the items the player got wrong (max 5, no duplicates).
 - Buttons: **Play again**, **Back to map** (uses the team's scene-return method from §9.6).
 
@@ -457,3 +457,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-30 | Combo feedback (§7.2.1, user-approved): growing xN counter, floating points, sparkles, milestone banner + shake + jingle, tier-3 pulse and edge glow, 'Combo lost' break effect. Combo bonus cap raised to +200 at x11 (§4.2). | Claude |
 | 2026-11-30 | Audio: after a won round the party theme loops again after the win jingle (it used to end in silence, which felt like a loss). The win jingle was picked without listening; pick by ear if it still sounds sad (§10). | Claude |
 | 2026-11-30 | Jingles picked by ear by the user: win = PIZZI10, lose = PIZZI07 (before: PIZZI07 was wrongly used as the win jingle). A loss now plays the lose jingle, then the sad theme (§10). | Claude |
+| 2026-11-30 | End screen always shows the student lunch price, with the amount still missing or left over (§7.3). | Claude |

@@ -70,11 +70,16 @@ namespace WelcomeHub.Minigames.Recycling
 
             var inv = CultureInfo.InvariantCulture;
             string lunchWord = result.Lunches == 1 ? "lunch" : "lunches";
-            string money = $"Pantti collected: €{result.Money.ToString("0.00", inv)}\n" +
-                           $"That's <b>{result.Lunches}</b> student {lunchWord}!";
-            if (result.Lunches == 0)
-                money += $"\n<size=85%>(One student lunch costs €{_lunchPrice.ToString("0.00", inv)} — keep collecting!)</size>";
-            _money.text = money;
+            // Always explain the lunch price; in cents to avoid float rounding (e.g. 3.85 - 2.95).
+            int moneyCents = Mathf.RoundToInt(result.Money * 100f);
+            int priceCents = Mathf.RoundToInt(_lunchPrice * 100f);
+            string price = (priceCents / 100f).ToString("0.00", inv);
+            string detail = result.Lunches == 0
+                ? $"€{((priceCents - moneyCents) / 100f).ToString("0.00", inv)} more to go!"
+                : $"€{((moneyCents - result.Lunches * priceCents) / 100f).ToString("0.00", inv)} left over";
+            _money.text = $"Pantti collected: €{result.Money.ToString("0.00", inv)}\n" +
+                          $"That's <b>{result.Lunches}</b> student {lunchWord}!\n" +
+                          $"<size=85%>(One student lunch costs €{price}, {detail})</size>";
 
             var sb = new StringBuilder();
             if (result.Learned.Count == 0)
