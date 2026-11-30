@@ -39,7 +39,7 @@ namespace WelcomeHub.Minigames.Recycling
         [Header("Scoring (§4.2)")]
         [SerializeField] private int pointsCorrect = 100;
         [SerializeField] private int comboBonusStep = 20;
-        [SerializeField] private int comboBonusCap = 100;
+        [SerializeField] private int comboBonusCap = 200;
         [SerializeField, Min(0)] private int wrongPenalty = 50;
         [SerializeField, Min(0)] private int missPenalty = 50;
 
@@ -56,6 +56,9 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField, Min(0f)] private float messPerMiss = 1f;
         [SerializeField, Min(0f)] private float messPerWrong = 1f;
         [SerializeField, Min(0f)] private float messCleanPerCorrect = 0.25f;
+
+        [Header("Combo feedback (§7.2.1)")]
+        [SerializeField] private ComboFeedbackConfig comboFeedback = null;
 
         [Header("Pantti (§4.3)")]
         [Tooltip("Self-made pantti mark shown on deposit item cards.")]
@@ -135,6 +138,8 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Stars needed to count the minigame as won.</summary>
         public int MinStarsToWin => minStarsToWin;
 
+        /// <summary>Combo effect settings (may be null: no combo effects).</summary>
+        public ComboFeedbackConfig ComboFeedback => comboFeedback;
         /// <summary>Pantti mark sprite for deposit item cards (may be null).</summary>
         public Sprite PanttiBadge => panttiBadge;
         /// <summary>Student lunch price in euros.</summary>

@@ -81,6 +81,12 @@ namespace WelcomeHub.Minigames.Recycling
             Play(_set.Correct, _set.CueVolume);
         }
 
+        /// <summary>Plays the combo milestone celebration.</summary>
+        public void PlayComboMilestone() => Play(_set != null ? _set.ComboMilestone : null);
+
+        /// <summary>Plays the "combo lost" sound.</summary>
+        public void PlayComboLost() => Play(_set != null ? _set.ComboLost : null);
+
         /// <summary>Plays the UI click sound.</summary>
         public void PlayClick() => Play(_set != null ? _set.Click : null);
 

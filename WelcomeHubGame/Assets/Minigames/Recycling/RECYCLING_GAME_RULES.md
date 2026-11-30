@@ -113,7 +113,7 @@
 | Event | Points |
 |---|---|
 | Correct sort | +100 |
-| Combo bonus | +20 × (combo − 1), capped at +100 |
+| Combo bonus | +20 × (combo − 1), capped at +200 (reached at x11; raised from +100 at x6 on 2026-11-30 so long streaks keep paying off) |
 | Wrong sort | −50 (score never below 0) |
 | Missed item | −50 |
 
@@ -225,6 +225,17 @@ Rules for adding items: verify the rule against HSY/HOAS, add the row here first
 - Middle: conveyor / pile area where items appear and move left → right.
 - Bottom: 8 targets in one row, each with colour, icon, Finnish name + English subtitle.
 - Feedback card: appears above the targets, auto-hides.
+
+### 7.2.1 Combo feedback (approved by user 2026-11-30, implemented)
+Goal: the longer the streak, the stronger the feedback, so the player wants to keep it going. Visual and audio only; scoring follows §4.2.
+| Combo | Display | Effects |
+|---|---|---|
+| x2–x4 | big combo counter "x2", "x3"… above the bins; white to yellow | counter pops on every increase; floating "+points" rises from the drop point |
+| x5–x9 | orange, bigger; banner "Great!" the first time x5 is reached | more sparkles from the bin; small screen shake (a few px, 0.2 s) at the milestone |
+| x10+ | red, largest, pulsing glow; banner "On fire!" | dense sparkles; shake at every milestone (x10, x15, x20…); HUD border glows |
+| Combo lost (≥ x3, wrong or missed) | the counter breaks and falls, with "Combo lost" | short "deflate" sound |
+- Pitch of the correct cue keeps rising with the combo (§10). Every milestone (x5, x10, x15…) also plays a short celebration jingle (Kenney Pizzicato, CC0, already in the project).
+- All thresholds, sizes and colours live in `Data/ComboFeedbackConfig_Default.asset` (referenced from `RoundConfig.comboFeedback`). The counter shows from x1. Milestone jingle = `jingles_PIZZI12`, combo lost = Kenney `minimize_003` (both CC0, swappable in `RecyclingAudioSet_Default`). The shake moves `GameRoot` only; the background, top-bar bleed and floor stay still, so no edges are revealed.
 
 ### 7.3 End screen
 - Stars, final score, correct/wrong/missed counts.
@@ -443,3 +454,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-29 | All audio now third-party CC0 (user decision): music = gilzoide "Party and Gameover loop" (sad theme on the lose screen), win jingle = Kenney Pizzicato; self-made WAVs and `Tools~/generate_audio.py` removed (§10). | Claude |
 | 2026-11-29 | Item art: Canva AI product photos (user decision; all 30 items); self-made pantti badge on deposit cards and on the Pantti machine; "(pantti)" removed from item names (§6, §10). | Claude |
 | 2026-11-30 | Bug-fix pass (each verified first): (1) round fill used pantti items after the minimum, giving ~14.6 pantti and ~4.70 EUR instead of 11 and ~3.8 EUR; fill is now non-pantti only (§4.1/§4.3). (2) An item that ran off the belt while held and was released during pause stayed stuck and was never counted; it now counts as missed on Resume. (3) Pantti could still be adjacent at a refill boundary (~3 % of rounds); fixed. (4) Canvas scaler set to Expand (§7.2). (5) Hover scale 1.06 to 1.04 so neighbouring bins do not overlap. Rush speed text corrected to ~238 px/s. | Claude |
+| 2026-11-30 | Combo feedback (§7.2.1, user-approved): growing xN counter, floating points, sparkles, milestone banner + shake + jingle, tier-3 pulse and edge glow, 'Combo lost' break effect. Combo bonus cap raised to +200 at x11 (§4.2). | Claude |

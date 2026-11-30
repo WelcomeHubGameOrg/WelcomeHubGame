@@ -63,6 +63,8 @@ MonoBehaviour:
   click: {fileID: 8300000, guid: da933157a32c4acbbb11887f06673db8, type: 3}
   knock: {fileID: 8300000, guid: cdbbb84f3502422e96c19a27cefb7ce7, type: 3}
   knockRepeatDelay: 0.25
+  comboMilestone: {fileID: 8300000, guid: 683882d4367541409e2f8e4cc82bf3aa, type: 3}
+  comboLost: {fileID: 8300000, guid: 7fabf108009548fdbd9667232ff0a8cb, type: 3}
   jingleWin: {fileID: 8300000, guid: 83d89dc3042d42eda792fa260b18619b, type: 3}
   jingleLose: {fileID: 0}
   musicLoop: {fileID: 8300000, guid: 1a02df129fea4eb98054c7aafd40b24b, type: 3}

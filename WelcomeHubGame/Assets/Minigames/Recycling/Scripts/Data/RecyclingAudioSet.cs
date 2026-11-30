@@ -35,6 +35,10 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField] private AudioClip knock = null;
         [Tooltip("The knock clip plays twice, this many seconds apart.")]
         [SerializeField, Min(0f)] private float knockRepeatDelay = 0.25f;
+        [Tooltip("Short celebration at combo milestones (x5, x10…).")]
+        [SerializeField] private AudioClip comboMilestone = null;
+        [Tooltip("Played when a combo of x3 or more is broken.")]
+        [SerializeField] private AudioClip comboLost = null;
         [SerializeField] private AudioClip jingleWin = null;
         [SerializeField] private AudioClip jingleLose = null;
 
@@ -74,6 +78,10 @@ namespace WelcomeHub.Minigames.Recycling
         public AudioClip Knock => knock;
         /// <summary>Delay between the two knocks, seconds.</summary>
         public float KnockRepeatDelay => knockRepeatDelay;
+        /// <summary>Combo milestone celebration.</summary>
+        public AudioClip ComboMilestone => comboMilestone;
+        /// <summary>Combo broken.</summary>
+        public AudioClip ComboLost => comboLost;
         /// <summary>End screen jingle when won.</summary>
         public AudioClip JingleWin => jingleWin;
         /// <summary>End screen jingle when not won.</summary>

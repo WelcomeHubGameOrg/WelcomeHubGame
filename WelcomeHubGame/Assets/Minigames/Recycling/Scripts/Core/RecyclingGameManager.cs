@@ -48,6 +48,10 @@ namespace WelcomeHub.Minigames.Recycling
         public event Action<float> OnMoneyChanged;
         /// <summary>Raised every frame while playing with the remaining seconds.</summary>
         public event Action<float> OnTimeChanged;
+        /// <summary>Raised after a correct sort: (target, points gained, new combo). Used by the combo effects.</summary>
+        public event Action<SortTarget, int, int> OnCorrectSorted;
+        /// <summary>Raised when a combo of at least the configured size is broken: (combo before the mistake).</summary>
+        public event Action<int> OnComboLost;
         /// <summary>Raised with the mess meter fill level (0–1).</summary>
         public event Action<float> OnMessChanged;
         /// <summary>Raised with the explanation to show on the feedback card.</summary>
@@ -92,6 +96,7 @@ namespace WelcomeHub.Minigames.Recycling
             _view.Intro.Bind(this);
             _view.Pause.Bind(this);
             _view.End.Bind(this);
+            if (_view.Combo != null) _view.Combo.Bind(this);
 
             _view.Hud.PauseClicked += TogglePause;
             _view.Intro.StartClicked += HandleStartClicked;
@@ -234,10 +239,14 @@ namespace WelcomeHub.Minigames.Recycling
         private void HandleItemSorted(SortTarget target, WasteItem item, bool isCorrect)
         {
             var data = item.Data;
+            int comboBefore = _score.Combo;
             if (isCorrect)
             {
-                _score.RegisterCorrect();
+                int gained = _score.RegisterCorrect();
                 _mess.Clean();
+                OnCorrectSorted?.Invoke(target, gained, _score.Combo);
+                if (config.ComboFeedback != null && config.ComboFeedback.IsMilestone(_score.Combo))
+                    _audio.PlayComboMilestone();
                 if (target.Category == WasteCategory.Pantti && data.HasDeposit)
                 {
                     _wallet.Add(data.DepositValue);
@@ -259,6 +268,7 @@ namespace WelcomeHub.Minigames.Recycling
                 RecordLearned(message);
                 OnFeedback?.Invoke(message);
                 _audio.PlayWrong();
+                RaiseComboLost(comboBefore);
             }
 
             _view.Spawner.Remove(item);
@@ -289,7 +299,9 @@ namespace WelcomeHub.Minigames.Recycling
             if (State != GameState.Playing) return;
 
             var data = item.Data;
+            int comboBefore = _score.Combo;
             _score.RegisterMiss();
+            RaiseComboLost(comboBefore);
             _mess.AddMiss();
             RecordLearned(data.FeedbackText);
             OnFeedback?.Invoke(config.MissedPrefix + data.FeedbackText);
@@ -300,6 +312,14 @@ namespace WelcomeHub.Minigames.Recycling
             OnScoreChanged?.Invoke(_score.Score);
             OnComboChanged?.Invoke(_score.Combo);
             AfterMessChange();
+        }
+
+        private void RaiseComboLost(int comboBefore)
+        {
+            int lostFrom = config.ComboFeedback != null ? config.ComboFeedback.LostFrom : int.MaxValue;
+            if (comboBefore < lostFrom) return;
+            _audio.PlayComboLost();
+            OnComboLost?.Invoke(comboBefore);
         }
 
         private void AfterMessChange()

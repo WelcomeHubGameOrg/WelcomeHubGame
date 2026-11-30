@@ -23,6 +23,8 @@ namespace WelcomeHub.Minigames.Recycling
         public EndScreen End;
         /// <summary>Conveyor item spawner.</summary>
         public ItemSpawner Spawner;
+        /// <summary>Combo effects (null when no ComboFeedbackConfig is assigned).</summary>
+        public ComboFeedback Combo;
         /// <summary>Drop targets, left to right.</summary>
         public readonly List<SortTarget> Targets = new List<SortTarget>();
     }
@@ -88,17 +90,27 @@ namespace WelcomeHub.Minigames.Recycling
             var canvasRt = (RectTransform)canvasGo.transform;
             var view = new RecyclingView { Root = canvasRt };
 
-            BuildBackground(canvasRt);
-            view.Hud = BuildTopBar(canvasRt);
-            var lane = BuildConveyor(canvasRt);
-            BuildHint(canvasRt);
-            BuildTargets(canvasRt, view.Targets);
-            view.Feedback = BuildFeedback(canvasRt);
+            UiFactory.Stretch(_ui.CreateImage("Background", canvasRt, Background, false).rectTransform);
 
-            var dragLayer = _ui.CreateRect("DragLayer", canvasRt);
+            // Everything that shakes on combo milestones lives under GameRoot (the plain background does not,
+            // so a shake never reveals the camera colour at the edges).
+            BuildFloor(canvasRt);
+            var gameRoot = _ui.CreateRect("GameRoot", canvasRt);
+            UiFactory.Stretch(gameRoot);
+
+            view.Hud = BuildTopBar(gameRoot);
+            var lane = BuildConveyor(gameRoot);
+            BuildHint(gameRoot);
+            BuildTargets(gameRoot, view.Targets);
+            view.Feedback = BuildFeedback(gameRoot);
+
+            var dragLayer = _ui.CreateRect("DragLayer", gameRoot);
             UiFactory.Stretch(dragLayer);
             view.Spawner = canvasGo.AddComponent<ItemSpawner>();
             view.Spawner.Setup(lane, dragLayer, _ui, ItemSize, 24f, _config.PanttiBadge);
+
+            if (_config.ComboFeedback != null)
+                view.Combo = BuildComboFeedback(canvasRt, gameRoot, _config.ComboFeedback);
 
             view.Intro = BuildIntro(canvasRt);
             view.Pause = BuildPause(canvasRt);
@@ -113,9 +125,12 @@ namespace WelcomeHub.Minigames.Recycling
             go.transform.SetParent(root, false);
         }
 
-        private void BuildBackground(RectTransform parent)
+        private void BuildFloor(RectTransform parent)
         {
-            UiFactory.Stretch(_ui.CreateImage("Background", parent, Background, false).rectTransform);
+            // Dark strip behind the top bar so a shake never shows the light background above it.
+            var topBleed = _ui.CreateImage("TopBarBleed", parent, TopBar, false).rectTransform;
+            TopStrip(topBleed, 0f, TopBarHeight);
+
             var floor = _ui.CreateImage("Floor", parent, Floor, false).rectTransform;
             floor.anchorMin = Vector2.zero;
             floor.anchorMax = new Vector2(1f, 0f);
@@ -322,6 +337,49 @@ namespace WelcomeHub.Minigames.Recycling
             var feedback = card.gameObject.AddComponent<FeedbackCard>();
             feedback.Setup(text, _config.FeedbackDuration);
             return feedback;
+        }
+
+        private ComboFeedback BuildComboFeedback(RectTransform canvasRt, RectTransform gameRoot, ComboFeedbackConfig cfg)
+        {
+            var effects = _ui.CreateRect("ComboEffects", gameRoot);
+            UiFactory.Stretch(effects);
+
+            // Counter to the right of the feedback card, above the bins.
+            var counter = _ui.CreateText("ComboCounter", effects, "", 64f, Color.white, TextAlignmentOptions.Center,
+                FontStyles.Bold);
+            counter.textWrappingMode = TextWrappingModes.NoWrap;
+            counter.outlineWidth = 0.2f;
+            counter.outlineColor = new Color32(30, 30, 30, 255);
+            UiFactory.Place(counter.rectTransform, new Vector2(1f, 0f), new Vector2(0.5f, 0.5f),
+                new Vector2(-125f, TargetRowBottom + TargetRowHeight + 90f), new Vector2(230f, 140f));
+
+            // Milestone banner over the middle of the belt.
+            var banner = _ui.CreateText("ComboBanner", effects, "", 96f, Color.white, TextAlignmentOptions.Center,
+                FontStyles.Bold);
+            banner.textWrappingMode = TextWrappingModes.NoWrap;
+            banner.outlineWidth = 0.25f;
+            banner.outlineColor = new Color32(30, 30, 30, 255);
+            UiFactory.Place(banner.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -(ConveyorTop + ConveyorHeight * 0.5f)), new Vector2(1400f, 160f));
+
+            // Edge glow (does not shake): four thin strips around the screen.
+            var glowColor = new Color(1f, 0.45f, 0.1f, 0f);
+            var edges = new Image[4];
+            for (int i = 0; i < 4; i++)
+            {
+                edges[i] = _ui.CreateImage("EdgeGlow" + i, canvasRt, glowColor, false);
+                var rt = edges[i].rectTransform;
+                bool vertical = i >= 2;
+                rt.anchorMin = vertical ? new Vector2(i == 2 ? 0f : 1f, 0f) : new Vector2(0f, i == 0 ? 1f : 0f);
+                rt.anchorMax = vertical ? new Vector2(i == 2 ? 0f : 1f, 1f) : new Vector2(1f, i == 0 ? 1f : 0f);
+                rt.pivot = vertical ? new Vector2(i == 2 ? 0f : 1f, 0.5f) : new Vector2(0.5f, i == 0 ? 1f : 0f);
+                rt.sizeDelta = vertical ? new Vector2(18f, 0f) : new Vector2(0f, 18f);
+                rt.anchoredPosition = Vector2.zero;
+            }
+
+            var combo = effects.gameObject.AddComponent<ComboFeedback>();
+            combo.Setup(cfg, _ui, gameRoot, effects, counter, banner, edges);
+            return combo;
         }
 
         private IntroScreen BuildIntro(RectTransform parent)
