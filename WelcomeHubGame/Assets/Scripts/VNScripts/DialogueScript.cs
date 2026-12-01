@@ -6,18 +6,23 @@ using UnityEngine.InputSystem;
 using UnityEngine.Events;
 public class DialogueScript : MonoBehaviour
 {
-    [SerializeField] private GameObject dialogueCanvas;
+    [Header("Game Objects")]
 
-    [SerializeField] private TextMeshProUGUI textComponent;
+    [SerializeField] private GameObject dialogueCanvas;
 
     [SerializeField] private GameObject answerPanel;
 
     [SerializeField] private Button prefabButton;
 
     [SerializeField] private Image backgroundImage;
+
     [SerializeField] private Image speakerOneImage, speakerTwoImage;
 
+    [Header("Dialogue Components")]
     [SerializeField] private DialogueEvent currentEvent;
+
+    [SerializeField] private TextMeshProUGUI textComponent;
+
     [SerializeField] private float textSpeed;
 
     private int index;
@@ -41,24 +46,6 @@ public class DialogueScript : MonoBehaviour
             textComponent.text = currentEvent.messages[index];
         }
     }
-/*
-    // Update is called once per frame
-    void Update()
-    {
-        if (Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            if (textComponent.text == currentEvent.messages[index])
-            {
-                NextLine();
-            }
-            else
-            {
-                StopAllCoroutines();
-                textComponent.text = currentEvent.messages[index];
-            }
-        }
-        
-    }*/
 
     void StartDialogue()
     {
@@ -109,8 +96,6 @@ public class DialogueScript : MonoBehaviour
             {
                 Button button = Instantiate(prefabButton, answerPanel.transform);
 
-                // for some god forsaken reason the array parsing breaks UNLESS
-                // the value of i is tied to a different integer
                 int tempInt = i;
 
                 button.onClick.AddListener(delegate { NextDialogue(currentEvent.branches[tempInt]); });
