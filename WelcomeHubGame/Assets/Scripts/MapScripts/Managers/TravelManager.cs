@@ -16,8 +16,8 @@ public class TravelManager : MonoBehaviour
     [SerializeField] private float moveSpeed = 500f; // pixels per second
 
     // Static so the position survives the map scene being reloaded
-    private static Vector2 savedPosition;
-    private static bool hasSavedPosition;
+    //private static Vector2 savedPosition;
+    //private static bool hasSavedPosition;
 
     public bool isTraveling;
 
@@ -29,8 +29,18 @@ public class TravelManager : MonoBehaviour
 
     private void Start()
     {
-        if (hasSavedPosition)
-            playerRect.anchoredPosition = savedPosition;
+        if (TryGetSavedPosition(out Vector2 position))
+            playerRect.anchoredPosition = position;
+    }
+
+    public static bool TryGetSavedPosition(out Vector2 position)
+    {
+        var manager = GameManager.Instance;
+        if (manager != null)
+            return manager.TryGetMapPosition(out position);
+
+        position = Vector2.zero;
+        return false;
     }
 
     private void OnDestroy()
@@ -52,42 +62,43 @@ public class TravelManager : MonoBehaviour
             return;
         }
 
-        StartCoroutine(MoveRoutine(destination.position, minigame));
+        Vector3 targetMapPosition = playerRect.parent.InverseTransformPoint(destination.position);
+
+        StartCoroutine(MoveRoutine(targetMapPosition, minigame));
     }
 
-    private IEnumerator MoveRoutine(Vector3 targetWorldPos, MinigameData minigame)
+    private IEnumerator MoveRoutine(Vector3 targetMapPosition, MinigameData minigame)
     {
         isTraveling = true;
         player.sprite = bus;
 
-        // Using world positions means it doesn't matter which parent/anchors
-        // the spawned buttons use, as long as they're on the same canvas.
-        Vector3 start = playerRect.position;
-        float distance = Vector3.Distance(start, targetWorldPos);
+        Vector3 startMapPosition = playerRect.localPosition;
+        float distance = Vector3.Distance(startMapPosition, targetMapPosition);
         float duration = distance / moveSpeed;
         float elapsed = 0f;
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            playerRect.position = Vector3.Lerp(start, targetWorldPos, t);
+            float progress = Mathf.Clamp01(elapsed / duration);
+
+            playerRect.localPosition =
+                Vector3.Lerp(startMapPosition, targetMapPosition, progress);
+
             yield return null;
         }
 
-        playerRect.position = targetWorldPos;
-
-        savedPosition = playerRect.anchoredPosition;
-        hasSavedPosition = true;
+        playerRect.localPosition = targetMapPosition;
+        GameManager.Instance.SaveMapPosition(playerRect.anchoredPosition);
 
         player.sprite = playerIcon;
         isTraveling = false;
 
         GameManager.Instance.LaunchMinigame(minigame);
     }
-    public static bool TryGetSavedPosition(out Vector2 pos)
+    public Vector2 PlacePlayerAt(RectTransform marker)
     {
-        pos = savedPosition;
-        return hasSavedPosition;
+        playerRect.position = marker.position;
+        return playerRect.anchoredPosition;
     }
 }
