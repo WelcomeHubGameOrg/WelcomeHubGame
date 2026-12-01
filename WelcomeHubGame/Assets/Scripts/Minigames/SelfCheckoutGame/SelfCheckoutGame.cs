@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class SelfCheckoutGame : MinigameController
 {
@@ -9,15 +8,26 @@ public class SelfCheckoutGame : MinigameController
     private decimal _totalPrice = 0.0m;
     private int _score;
     private bool _timerRunning = false;
+    private bool _winGame = false;
 
-    [SerializeField] private SpawnManager spawnManager;
+    [Header("Scanner UI components")]
     [SerializeField] TextMeshProUGUI timerText;
     [SerializeField] private TextMeshProUGUI totalPriceText;
     [SerializeField] private GameObject startButton;
     [SerializeField] private GameObject payButton;
     
-    public int ScannedCount = 0;
-    public int TotalCount = 10;
+    [Header("Game components")]
+    [SerializeField] private SpawnManager spawnManager;
+    [SerializeField] private GameObject scannerObject;
+
+    [Header("UI components")]
+    [SerializeField] private GameObject losePanel;
+    [SerializeField] private GameObject winPanel;
+    [SerializeField] private TextMeshProUGUI scoreText;
+    
+    
+    private int ScannedCount = 0;
+    private int TotalCount = 10;
     public event Action<int, string> ScannedItem;
 
     private void Update()
@@ -31,7 +41,7 @@ public class SelfCheckoutGame : MinigameController
                 _timerRunning = false;
                 _timer = 0f;
                 timerText.SetText("Timer: {0:0}", _timer);
-                Debug.Log("Game Over");
+                EndGame();
             }
         }
     }
@@ -58,6 +68,22 @@ public class SelfCheckoutGame : MinigameController
         payButton.SetActive(true);
     }
     
+    public void EndGame()
+    {
+        scannerObject.SetActive(false);
+        gameObject.GetComponent<DragObject>().enabled = false;
+        
+        if (_winGame)
+        {
+            scoreText.SetText("Score: " + _score);
+            winPanel.SetActive(true);
+        }
+        else
+        {
+            losePanel.SetActive(true);
+        }
+    }
+    
     public void CheckWinCondition()
     {
         if (!_timerRunning) return;
@@ -65,9 +91,9 @@ public class SelfCheckoutGame : MinigameController
         if (ScannedCount >= TotalCount)
         {
             _timerRunning = false;
-            Debug.Log("All items scanned, win game");
-            Debug.Log($"Timer : {_timer}");
+            _winGame = true;
             CalculateScore();
+            EndGame();
         }
     }
 }
