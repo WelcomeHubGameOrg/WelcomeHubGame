@@ -178,5 +178,6 @@ public class UI : MonoBehaviour
     public void ClearGameSave()
     {
         OrientationSave.DeleteCookie();
+        BrowserCookies.ReloadPage();
     }
 }

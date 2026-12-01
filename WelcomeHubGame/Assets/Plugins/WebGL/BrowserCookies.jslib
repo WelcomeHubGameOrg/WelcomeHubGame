@@ -1,4 +1,7 @@
 mergeInto(LibraryManager.library, {
+BrowserCookies_ReloadPage: function () {
+    window.location.reload();
+  },
   BrowserCookies_Set: function (keyPtr, valuePtr, days, pathPtr) {
     var key = UTF8ToString(keyPtr);
     var value = UTF8ToString(valuePtr);
