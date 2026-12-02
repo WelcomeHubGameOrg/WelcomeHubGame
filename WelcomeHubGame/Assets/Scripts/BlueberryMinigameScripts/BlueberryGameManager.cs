@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro; // used instead of UnityEngine.UI.Text for nicer text rendering
+using System.Collections.Generic;
 
 public class BlueberryGameManager : MonoBehaviour
 {
@@ -21,6 +22,10 @@ public class BlueberryGameManager : MonoBehaviour
     [Header("Penalty")]
     public int badBerryScorePenalty = 5; // each bad berry eaten takes this many berries away from the ones already collected
 
+    [Header("Highscore (same 0-1000 scale as the Hiking minigame)")]
+    [Tooltip("Points for the whole game. Each level gets an equal share: half for berries, half for time left.")]
+    public int maxRunPoints = 1000;
+
     [Header("Player")]
     [SerializeField] private Rigidbody2D playerRb; // teleported to each level's spawn point, velocity reset on (re)load
 
@@ -39,6 +44,21 @@ public class BlueberryGameManager : MonoBehaviour
     private bool isGameOver;
     private bool gameWon;
     private int penaltyCount;
+
+    // Highscore run state. A "run" starts at Level 1 and ends when the time runs out or the last level is cleared.
+    // "Try Again" continues the same run from the failed level (cleared levels keep their points);
+    // "Play Again" starts a new run.
+    private float clearedLevelPoints;
+    private System.DateTime runStartedAt;
+
+    // Read by EndScreen.cs
+    public int RunScore { get; private set; }
+    public enum SubmitStatus { None, Sending, Sent, Failed }
+    public SubmitStatus ScoreSubmitStatus { get; private set; }
+    public List<BlueberryHighscores.Entry> TopScores { get; private set; } // null while loading / on error
+    public bool TopScoresLoaded { get; private set; } // true once the top-list request finished (TopScores may still be null on error)
+    public int SubmitVersion { get; private set; } // increments when status or top list changes
+    private int submitToken; // ignores answers from an older submit if a new run ended meanwhile
 
     // Read-only state for the HUD / pause menu (GameHud.cs, PauseMenu.cs)
     public float TimeRemaining => currentTime;
@@ -68,6 +88,7 @@ public class BlueberryGameManager : MonoBehaviour
             return;
         }
 
+        StartNewRun();
         LoadLevel(0);
     }
 
@@ -105,6 +126,8 @@ public class BlueberryGameManager : MonoBehaviour
     private void CheckWin()
     {
         if (currentScore < currentTargetScore) return;
+
+        clearedLevelPoints += LevelPoints(1f, currentTime / Mathf.Max(0.01f, TimeTotal));
 
         if (currentLevelIndex >= levels.Length - 1)
             EndGameComplete();
@@ -159,10 +182,49 @@ public class BlueberryGameManager : MonoBehaviour
             levelText.text = $"Level {currentLevelIndex + 1} / {levels.Length}";
     }
 
+    // ------------------------------------------------------------------ highscore
+
+    private void StartNewRun()
+    {
+        clearedLevelPoints = 0f;
+        runStartedAt = System.DateTime.UtcNow;
+    }
+
+    // Share of maxRunPoints for one level: half for berry progress (0..1), half for time left (0..1).
+    private float LevelPoints(float berryProgress, float timeLeftFraction)
+    {
+        float perLevel = (float)maxRunPoints / Mathf.Max(1, LevelCount);
+        return perLevel * 0.5f * Mathf.Clamp01(berryProgress) + perLevel * 0.5f * Mathf.Clamp01(timeLeftFraction);
+    }
+
+    private async void SubmitRun(int score)
+    {
+        int token = ++submitToken;
+        RunScore = score;
+        ScoreSubmitStatus = SubmitStatus.Sending;
+        TopScores = null;
+        TopScoresLoaded = false;
+        SubmitVersion++;
+
+        bool ok = await BlueberryHighscores.SubmitAsync(score, runStartedAt, System.DateTime.UtcNow);
+        if (this == null || token != submitToken) return; // scene was left / a newer run ended while waiting
+        ScoreSubmitStatus = ok ? SubmitStatus.Sent : SubmitStatus.Failed;
+        SubmitVersion++;
+
+        List<BlueberryHighscores.Entry> top = await BlueberryHighscores.GetTopAsync(5);
+        if (this == null || token != submitToken) return;
+        TopScores = top;
+        TopScoresLoaded = true;
+        SubmitVersion++;
+    }
+
     private void EndLevelFail(string message)
     {
         isGameOver = true;
         gameWon = false;
+        // Run ends here: cleared levels + berry progress on the failed one (no time bonus)
+        float progress = currentTargetScore > 0 ? (float)currentScore / currentTargetScore : 0f;
+        SubmitRun(Mathf.RoundToInt(clearedLevelPoints + LevelPoints(progress, 0f)));
         if (EndScreen.Instance != null) return; // the styled end screen takes over (EndScreen.cs)
         if (resultPanel)
         {
@@ -175,6 +237,7 @@ public class BlueberryGameManager : MonoBehaviour
     {
         isGameOver = true;
         gameWon = true;
+        SubmitRun(Mathf.RoundToInt(clearedLevelPoints));
         if (EndScreen.Instance != null) return; // the styled end screen takes over (EndScreen.cs)
         if (gameCompletePanel) gameCompletePanel.SetActive(true);
     }
@@ -188,6 +251,7 @@ public class BlueberryGameManager : MonoBehaviour
     // Optional: wire to a "Play Again" button on gameCompletePanel to replay from Level 1.
     public void RestartFullGame()
     {
+        StartNewRun();
         LoadLevel(0);
     }
 }
