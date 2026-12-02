@@ -15,27 +15,79 @@ public class GameManager : MonoBehaviour
     public int completedMinigames = 0;
     public int failedMinigames = 0;
 
+    public ScenePathSO mainMapScene;
     public MinigameData currentMinigame { get; private set; }
-    
-    // this should be changed into an enum probably
-    [SerializeField] string mainMapScene = "MainMap";
 
+    [Header("Bus Zones where ticket is active")]
+    public bool A = false;
+    public bool B = false;
+    public bool C = false;
+    public bool D = false;
+
+    public float PlayerMoney;
+
+    [Header("Cookie saving")]
+    private OrientationSave orientationSave = new OrientationSave();
+
+    public PlayMode SelectedMode => orientationSave.mode;
+
+    public void SetPlayMode(PlayMode mode)
+    {
+        orientationSave.mode = mode;
+        orientationSave.Write();
+    }
+    public void BeginStory(
+    string playerName,
+    StoryGender gender,
+    StudentType studentType,
+    Vector2 startPosition)
+    {
+        orientationSave.storyName = playerName;
+        orientationSave.storyGender = gender;
+        orientationSave.studentType = studentType;
+        orientationSave.mapPosition = startPosition;
+        orientationSave.hasMapPosition = true;
+        orientationSave.mode = PlayMode.Story;
+        orientationSave.Write();
+    }
+    public void SaveMapPosition(Vector2 position)
+    {
+        orientationSave.mapPosition = position;
+        orientationSave.hasMapPosition = true;
+        orientationSave.Write();
+    }
+
+    public bool TryGetMapPosition(out Vector2 position)
+    {
+        position = orientationSave.mapPosition;
+        return orientationSave.hasMapPosition;
+    }
     private void Awake()
     {
         if (!Instance) {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            orientationSave = OrientationSave.Load();
         }
         else
         {
             Destroy(gameObject);
+            return;
         }
     }
 
     public void LaunchMinigame(MinigameData minigame)
     {
+        // note, might need to add an AudioManager StopMusic line here.
+        // AudioManager.Instance.StopMusic();
         currentMinigame = minigame;
-        SceneManager.LoadScene(minigame.sceneName);
+
+        if (!minigame.scene)
+        {
+            Debug.LogError($"{minigame.displayName} has no scene assigned!");
+            return;
+        }
+        SceneManager.LoadScene(minigame.scene.Path);
     }
 
     public void ReturnToMap(bool isWon)
@@ -47,8 +99,18 @@ public class GameManager : MonoBehaviour
             else
                 failedMinigames++;
         }
+        
+        ResetTicket();
 
         currentMinigame = null;
-        SceneManager.LoadScene(mainMapScene);
+        SceneManager.LoadScene(mainMapScene.Path);
+    }
+
+    public void ResetTicket()
+    {
+        A = false;
+        B = false;
+        C = false;
+        D = false;
     }
 }
