@@ -149,7 +149,7 @@ public class StairsPlayerController : MonoBehaviour
 
     void UpdatePlayerPosition()
     {
-        targetPosition = new Vector3(currentColumn - 1, -2f, -1f);
+        targetPosition = new Vector3(currentColumn - 1, -2.2f, -1f);
         transform.position = targetPosition;
     }
 

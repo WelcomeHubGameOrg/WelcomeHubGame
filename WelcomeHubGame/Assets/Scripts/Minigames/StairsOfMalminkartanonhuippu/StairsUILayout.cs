@@ -81,10 +81,6 @@ public class StairsUiLayout : MonoBehaviour
         texture.SetPixel(0, 0, Color.white);
         texture.Apply();
         Sprite white = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
-
-        // thin light border, then a thin dark margin between the border and the board
-        CreateFrameRect("FrameBorder", white, new Vector2(FrameWidth, FrameHeight), new Color(1f, 1f, 1f, 0.9f), -10, 2f);
-        CreateFrameRect("FramePanel", white, new Vector2(FrameWidth - 0.12f, FrameHeight - 0.12f), new Color(0.05f, 0.07f, 0.08f, 1f), -9, 1.5f);
     }
 
     void FitBackground()

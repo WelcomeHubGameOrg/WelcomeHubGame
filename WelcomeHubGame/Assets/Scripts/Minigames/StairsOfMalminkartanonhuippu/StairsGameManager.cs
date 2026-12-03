@@ -7,7 +7,7 @@ public class StairsGameManager : MonoBehaviour
     private const string MutedKey = "StairsMuted";
     private const string AutoAdvanceKey = "StairsAutoAdvance";
 
-    private StairsRow[] rows = new StairsRow[5];
+    private StairsRow[] rows = new StairsRow[10];
     private int score = 0;
     private int emptyRowStreak = 0;
     private int obstacleRowStreak = 0;
@@ -28,11 +28,11 @@ public class StairsGameManager : MonoBehaviour
     public bool IsCountingDown => CountdownValue > 0;
     private float countdownTimer;
     public int MaxScoreValue => MaxScore;
-    [SerializeField] private GameObject obstaclePrefab;
-    [Tooltip("Optional: more obstacle types. Every new obstacle uses a random prefab out of this list plus the Obstacle Prefab above.")]
-    [SerializeField] private GameObject[] extraObstaclePrefabs;
+
+    [SerializeField] private GameObject[] obstaclePrefabs;
     [SerializeField] private GameObject gameOverScreen;
     [SerializeField] private TMP_Text scoreText;
+    [SerializeField] private GameObject stairPrefab;
 
     [Header("Win screen (optional, reuses the game over screen if empty)")]
     [SerializeField] private GameObject winScreen;
@@ -211,7 +211,7 @@ public class StairsGameManager : MonoBehaviour
 
     void CreateBoard()
     {
-        for (int row = 0; row < 5; row++)
+        for (int row = 0; row < 10; row++)
         {
             CreateRow(row);
         }
@@ -221,22 +221,12 @@ public class StairsGameManager : MonoBehaviour
     {
         GameObject rowObject = new GameObject("Row " + rowNumber);
         StairsRow row = rowObject.AddComponent<StairsRow>();
-        rowObject.transform.position = new Vector3(0, 2 - rowNumber, 0);
+        rowObject.transform.position = new Vector3(0, 2 - (rowNumber * 0.5f), 0);
 
-        for (int column = 0; column < 3; column++)
-        {
-            GameObject cell = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            cell.transform.SetParent(rowObject.transform);
-            cell.transform.localPosition = new Vector3(column - 1, 0, 0);
+        GameObject stairs = Instantiate(stairPrefab, rowObject.transform);
+        stairs.transform.localPosition = Vector3.zero;
 
-            Collider cellCollider = cell.GetComponent<Collider>();
-            if (cellCollider != null)
-            {
-                Destroy(cellCollider);
-            }
-        }
-
-        if (rowNumber != 4)
+        if (rowNumber != 9)
         {
             bool mustHaveObstacle = emptyRowStreak >= maxEmptyRowsInARow;
             bool mustBeEmpty = obstacleRowStreak >= maxObstacleRowsInARow;
@@ -265,15 +255,15 @@ public class StairsGameManager : MonoBehaviour
 
     GameObject PickObstaclePrefab()
     {
-        int extraCount = extraObstaclePrefabs != null ? extraObstaclePrefabs.Length : 0;
-        int index = Random.Range(0, extraCount + 1);
+        int count = obstaclePrefabs != null ? obstaclePrefabs.Length : 0;
+        int index = Random.Range(0, count + 1);
 
-        if (index == 0 || extraObstaclePrefabs[index - 1] == null)
+        if (index == 0 || obstaclePrefabs[index - 1] == null)
         {
-            return obstaclePrefab;
+            return obstaclePrefabs[0];
         }
 
-        return extraObstaclePrefabs[index - 1];
+        return obstaclePrefabs[index - 1];
     }
 
     float GetObstacleChance()
@@ -300,20 +290,20 @@ public class StairsGameManager : MonoBehaviour
 
     public void MoveBoard()
     {
-        rows[4].DestroyRow();
+        rows[9].DestroyRow();
 
-        for (int row = 4; row > 0; row--)
+        for (int row = 9; row > 0; row--)
         {
             rows[row] = rows[row - 1];
 
-            rows[row].transform.position = new Vector3(0, 2 - row, 0);
+            rows[row].transform.position = new Vector3(0, 2 - (row * 0.5f), 0);
         }
         CreateRow(0);
     }
 
     public bool BottomRowHasObstacle(int column)
     {
-        return rows[4].obstacle != null && Mathf.RoundToInt(rows[4].obstacle.transform.localPosition.x + 1) == column;
+        return rows[9].obstacle != null && Mathf.RoundToInt(rows[9].obstacle.transform.localPosition.x + 1) == column;
     }
 
     // Seconds between automatic steps
