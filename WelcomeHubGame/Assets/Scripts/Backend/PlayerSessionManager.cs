@@ -2,24 +2,34 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>Stores the player session across scenes and launches.</summary>
-[DefaultExecutionOrder(-100)]
 public class PlayerSessionManager : MonoBehaviour
 {
-    /// <summary>The single instance, set in <c>Awake</c>.</summary>
-    public static PlayerSessionManager Instance { get; private set; }
+    private static PlayerSessionManager instance;
+
+    /// <summary>The single instance. Created on first access, so no scene needs to contain one.</summary>
+    public static PlayerSessionManager Instance
+    {
+        get
+        {
+            if (!instance)
+                new GameObject(nameof(PlayerSessionManager)).AddComponent<PlayerSessionManager>();
+            return instance;
+        }
+    }
 
     private const string PlayerNameKey = "session.playerName";
     private const string PlayerGuidKey = "session.playerGuid";
-    
+
+    // AddComponent runs Awake immediately, so the getter above gets the instance set here.
     private void Awake()
     {
-        if (Instance && Instance != this)
+        if (instance && instance != this)
         {
             Destroy(gameObject);
             return;
         }
 
-        Instance = this;
+        instance = this;
         DontDestroyOnLoad(gameObject);
     }
 
@@ -60,5 +70,14 @@ public class PlayerSessionManager : MonoBehaviour
         PlayerPrefs.Save();
         
         return player;
+    }
+
+    /// <summary>Forgets the saved player, so the next session registers a new one.</summary>
+    public static void ClearSession()
+    {
+        PlayerPrefs.DeleteKey(PlayerGuidKey);
+        PlayerPrefs.DeleteKey(PlayerNameKey);
+        // On WebGL PlayerPrefs are written to IndexedDB only on Save, and the caller may reload the page right after.
+        PlayerPrefs.Save();
     }
 }
