@@ -6,6 +6,7 @@ using UnityEngine.UI;
 // the pause menu. Created together with GameHud (see GameHud.Ensure); it watches BlueberryGameManager and shows
 //   - "TIME'S UP!"     when a level attempt runs out of time  (Try Again / Main Menu)
 //   - "GAME COMPLETE!" after the last level is cleared        (Play Again / Main Menu)
+// Both cards also show the run score and the online top-5 (BlueberryHighscores.cs).
 // While it exists, BlueberryGameManager no longer switches on the old ResultPanel / GameCompletePanel.
 public class EndScreen : MonoBehaviour
 {
@@ -18,6 +19,9 @@ public class EndScreen : MonoBehaviour
     private RectTransform failBarFill;
     private TextMeshProUGUI winSub;
     private RectTransform medalsRow;
+    // Highscore block (BlueberryHighscores.cs): run score + top-5 list, one per card
+    private TextMeshProUGUI failScore, failBoard, winScore, winBoard;
+    private int shownSubmitVersion = -1;
 
     private bool shown;
     private float fade;
@@ -77,7 +81,7 @@ public class EndScreen : MonoBehaviour
 
     private void BuildFailCard()
     {
-        UiKit.PanelParts card = NewCard("FailCard", new Vector2(640f, 590f));
+        UiKit.PanelParts card = NewCard("FailCard", new Vector2(640f, 800f));
         failCard = card.root;
         Transform c = card.content;
 
@@ -97,18 +101,20 @@ public class EndScreen : MonoBehaviour
         fill.rectTransform.anchorMax = new Vector2(0f, 1f);
         failBarFill = fill.rectTransform;
 
+        BuildScoreBlock(c, -330f, out failScore, out failBoard);
+
         Button again = UiKit.MakeButton(c, "TryAgainButton", "TRY AGAIN", new Vector2(420f, 96f),
             UiKit.Mint, UiKit.MintDark, Hex("#0B2E22"), 38f, OnTryAgain);
-        Top((RectTransform)again.transform, -356f, new Vector2(420f, 96f));
+        Top((RectTransform)again.transform, -566f, new Vector2(420f, 96f));
 
         Button menu = UiKit.MakeButton(c, "MainMenuButton", "MAIN MENU", new Vector2(420f, 76f),
             UiKit.NavyLight, UiKit.NavyMid, UiKit.Cream, 32f, OnMainMenu);
-        Top((RectTransform)menu.transform, -470f, new Vector2(420f, 76f));
+        Top((RectTransform)menu.transform, -680f, new Vector2(420f, 76f));
     }
 
     private void BuildWinCard()
     {
-        UiKit.PanelParts card = NewCard("WinCard", new Vector2(640f, 570f));
+        UiKit.PanelParts card = NewCard("WinCard", new Vector2(640f, 760f));
         winCard = card.root;
         Transform c = card.content;
 
@@ -120,13 +126,68 @@ public class EndScreen : MonoBehaviour
         winSub = UiKit.Txt("Sub", c, "", 30f, UiKit.BerryLight);
         Top(winSub.rectTransform, -236f, new Vector2(560f, 42f));
 
+        BuildScoreBlock(c, -290f, out winScore, out winBoard);
+
         Button again = UiKit.MakeButton(c, "PlayAgainButton", "PLAY AGAIN", new Vector2(420f, 96f),
             UiKit.Mint, UiKit.MintDark, Hex("#0B2E22"), 38f, OnPlayAgain);
-        Top((RectTransform)again.transform, -318f, new Vector2(420f, 96f));
+        Top((RectTransform)again.transform, -526f, new Vector2(420f, 96f));
 
         Button menu = UiKit.MakeButton(c, "MainMenuButton", "MAIN MENU", new Vector2(420f, 76f),
             UiKit.NavyLight, UiKit.NavyMid, UiKit.Cream, 32f, OnMainMenu);
-        Top((RectTransform)menu.transform, -432f, new Vector2(420f, 76f));
+        Top((RectTransform)menu.transform, -640f, new Vector2(420f, 76f));
+    }
+
+    // "SCORE 742" line + a small top-5 table under it
+    private void BuildScoreBlock(Transform parent, float y, out TextMeshProUGUI score, out TextMeshProUGUI board)
+    {
+        score = UiKit.Txt("RunScore", parent, "", 34f, UiKit.Gold, FontStyles.Bold);
+        score.richText = true;
+        Top(score.rectTransform, y, new Vector2(560f, 46f));
+
+        board = UiKit.Txt("Leaderboard", parent, "", 24f, UiKit.Cream);
+        board.richText = true;
+        board.textWrappingMode = TextWrappingModes.Normal;
+        board.alignment = TextAlignmentOptions.Top;
+        Top(board.rectTransform, y - 54f, new Vector2(500f, 170f));
+    }
+
+    private void RefreshScoreBlock()
+    {
+        BlueberryGameManager gm = BlueberryGameManager.Instance;
+        if (gm == null) return;
+        shownSubmitVersion = gm.SubmitVersion;
+
+        TextMeshProUGUI score = gm.GameWon ? winScore : failScore;
+        TextMeshProUGUI board = gm.GameWon ? winBoard : failBoard;
+
+        string status;
+        switch (gm.ScoreSubmitStatus)
+        {
+            case BlueberryGameManager.SubmitStatus.Sending: status = "  <size=70%><color=#A9BBFF>saving...</color></size>"; break;
+            case BlueberryGameManager.SubmitStatus.Failed:  status = "  <size=70%><color=#FF5C7A>not saved</color></size>"; break;
+            default: status = ""; break;
+        }
+        score.text = "SCORE " + gm.RunScore + status;
+
+        if (gm.ScoreSubmitStatus == BlueberryGameManager.SubmitStatus.Failed) { board.text = ""; return; }
+        if (gm.TopScores == null)
+        {
+            board.text = gm.TopScoresLoaded ? "<color=#A9BBFF>Top list unavailable</color>" : "<color=#A9BBFF>Loading top pickers...</color>";
+            return;
+        }
+        if (gm.TopScores.Count == 0) { board.text = "<color=#A9BBFF>No scores yet</color>"; return; }
+
+        var sb = new System.Text.StringBuilder("<color=#A9BBFF>TOP PICKERS</color>\n");
+        for (int i = 0; i < gm.TopScores.Count; i++)
+        {
+            BlueberryHighscores.Entry e = gm.TopScores[i];
+            string name = e.PlayerName ?? "?";
+            if (name.Length > 18) name = name.Substring(0, 16) + "...";
+            string line = (i + 1) + ". " + name + "   " + e.Score;
+            sb.Append(e.IsCurrentPlayer ? "<color=#38D39F>" + line + "</color>" : line);
+            if (i < gm.TopScores.Count - 1) sb.Append('\n');
+        }
+        board.text = sb.ToString();
     }
 
     private static Color Hex(string h) { return UiKit.Hex(h); }
@@ -158,6 +219,7 @@ public class EndScreen : MonoBehaviour
             failBarFill.anchorMax = new Vector2(f, 1f);
         }
 
+        RefreshScoreBlock();
         overlay.SetActive(true);
         fade = 0f;
         ApplyFade();
@@ -204,6 +266,8 @@ public class EndScreen : MonoBehaviour
 
         if (gm.IsGameOver && !shown) Show(gm.GameWon);
         else if (!gm.IsGameOver && shown) Hide();
+
+        if (shown && gm.SubmitVersion != shownSubmitVersion) RefreshScoreBlock();
 
         if (shown && fade < 1f)
         {
