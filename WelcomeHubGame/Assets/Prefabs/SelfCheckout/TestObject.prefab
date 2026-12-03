@@ -180,8 +180,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22706b61ce05a94cb6cdd89ec01b9cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Scannable
-  price: 6767
-  productName: the 67 product
+  price: 2000
+  productName: Karjalanpiirakka, 10000kg
   game: {fileID: 0}
 --- !u!1 &6477183171873432662
 GameObject:

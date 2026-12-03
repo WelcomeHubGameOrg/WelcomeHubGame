@@ -10,11 +10,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1016004862403293831, guid: 13370e58b8316da47b529fec7a5c4ea1, type: 3}
       propertyPath: price
-      value: 90
+      value: 666
       objectReference: {fileID: 0}
     - target: {fileID: 1016004862403293831, guid: 13370e58b8316da47b529fec7a5c4ea1, type: 3}
       propertyPath: productName
-      value: gorp
+      value: the evil red product
       objectReference: {fileID: 0}
     - target: {fileID: 4058949603979629870, guid: 13370e58b8316da47b529fec7a5c4ea1, type: 3}
       propertyPath: m_Name

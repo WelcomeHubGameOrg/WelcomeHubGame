@@ -570,7 +570,7 @@ MonoBehaviour:
   rankText: {fileID: 4126972783500343762}
   nameText: {fileID: 6725687298817832830}
   scoreText: {fileID: 54214415006233122}
-  background: {fileID: 0}
+  background: {fileID: 8466264537145400289}
   normalColor: {r: 1, g: 1, b: 1, a: 0.08}
   highlightedColor: {r: 1, g: 0.85, b: 0.2, a: 0.45}
 --- !u!114 &4987438845351558304
