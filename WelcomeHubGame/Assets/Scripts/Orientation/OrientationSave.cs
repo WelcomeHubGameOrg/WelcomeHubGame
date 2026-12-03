@@ -49,4 +49,8 @@ public sealed class OrientationSave
     {
         BrowserCookies.Set(CookieKey, JsonUtility.ToJson(this), expirationDays: 30);
     }
+    public static void DeleteCookie()
+    {
+        BrowserCookies.Delete(CookieKey);
+    }
 }
