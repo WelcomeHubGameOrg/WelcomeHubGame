@@ -6,7 +6,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 // Connects the blueberry minigame to the shared highscore backend (Backend/MinigameApiClient.cs).
-// It only CALLS the existing team code — MinigameApiClient, Player and (if present) PlayerSessionManager
+// It only CALLS the existing team code — MinigameApiClient, Player and PlayerSessionManager
 // are used as they are and never modified.
 //
 // Flow (same idea as the Hiking minigame's HikeHighscores):
@@ -16,8 +16,7 @@ using Random = UnityEngine.Random;
 //   3. Submit the run score with this minigame's id, then fetch the top list for the end screen.
 public static class BlueberryHighscores
 {
-    // Database id of the blueberry minigame on the backend. Hiking uses 1.
-    // TODO: confirm with the backend owner that 2 is reserved for Blueberry.
+    // Database id of the blueberry minigame on the backend ("Blueberry"). Hiking uses 1.
     public const int MinigameId = 2;
 
     private const string TesterNamePrefix = "BlueberryTester_";
@@ -59,24 +58,12 @@ public static class BlueberryHighscores
         return testerGuid;
     }
 
-    // PlayerSessionManager lives on main (shared code, not ours). It is looked up by name so this file
-    // also compiles on branches that don't have it yet.
+    // Player saved by the shared PlayerSessionManager (registered on the main map).
+    // Null when there is no session, e.g. when the scene is started on its own in the Editor.
     private static string GetSessionPlayerGuid()
     {
-        try
-        {
-            Type type = Type.GetType("PlayerSessionManager");
-            if (type == null) return null;
-            object instance = type.GetProperty("Instance")?.GetValue(null);
-            if (instance == null) return null;
-            Player player = type.GetMethod("GetPlayer")?.Invoke(instance, null) as Player;
-            return player != null && !string.IsNullOrEmpty(player.guid) ? player.guid : null;
-        }
-        catch (Exception e)
-        {
-            Debug.LogWarning($"[BlueberryHighscores] Could not read PlayerSessionManager: {e.Message}");
-            return null;
-        }
+        Player player = PlayerSessionManager.Instance != null ? PlayerSessionManager.Instance.GetPlayer() : null;
+        return player != null && !string.IsNullOrEmpty(player.guid) ? player.guid : null;
     }
 
     // ------------------------------------------------------------------ submit / fetch
