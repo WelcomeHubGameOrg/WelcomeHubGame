@@ -2,17 +2,11 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// Lays out the existing Stairs UI when the scene loads: it scales with the screen size,
-// keeps the texts inside their boxes and stops the start / game over elements from overlapping.
-// It also puts the dimmed stairs photo behind the board and draws a frame around the playing field.
-// StairsGameManager adds this component to the Canvas automatically.
 public class StairsUiLayout : MonoBehaviour
 {
-    // size of the frame around the board in world units (the board itself is 3 x 5)
     public const float FrameWidth = 3.28f;
     public const float FrameHeight = 5.28f;
 
-    // zoom: smaller camera size = bigger board on screen (it was 5 with the camera at y = 1)
     const float CameraSize = 3.4f;
     const float CameraCenterY = 0.35f;
 
@@ -48,7 +42,6 @@ public class StairsUiLayout : MonoBehaviour
             return;
         }
 
-        // zoom in on the board (same cubes, just bigger); the camera is centered on board + score
         if (mainCamera.orthographic)
         {
             mainCamera.orthographicSize = CameraSize;
@@ -72,7 +65,7 @@ public class StairsUiLayout : MonoBehaviour
             GameObject photoObject = new GameObject("GameBackground");
             backgroundRenderer = photoObject.AddComponent<SpriteRenderer>();
             backgroundRenderer.sprite = photo;
-            backgroundRenderer.color = new Color(0.4f, 0.4f, 0.4f, 1f); // dimmed
+            backgroundRenderer.color = new Color(0.4f, 0.4f, 0.4f, 1f);
             backgroundRenderer.sortingOrder = -20;
             FitBackground();
         }
@@ -81,10 +74,6 @@ public class StairsUiLayout : MonoBehaviour
         texture.SetPixel(0, 0, Color.white);
         texture.Apply();
         Sprite white = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
-
-        // thin light border, then a thin dark margin between the border and the board
-        CreateFrameRect("FrameBorder", white, new Vector2(FrameWidth, FrameHeight), new Color(1f, 1f, 1f, 0.9f), -10, 2f);
-        CreateFrameRect("FramePanel", white, new Vector2(FrameWidth - 0.12f, FrameHeight - 0.12f), new Color(0.05f, 0.07f, 0.08f, 1f), -9, 1.5f);
     }
 
     void FitBackground()
@@ -151,7 +140,6 @@ public class StairsUiLayout : MonoBehaviour
             background.SetAsFirstSibling();
         }
 
-        // dark panel behind the texts so they are readable on top of the photo
         RectTransform panel = GetOrCreatePanel(start, "TextPanel", new Color(0f, 0f, 0f, 0.6f));
         Place(panel, new Vector2(0.08f, 0.55f), new Vector2(0.92f, 0.95f));
         panel.SetSiblingIndex(1);
@@ -178,7 +166,6 @@ public class StairsUiLayout : MonoBehaviour
 
         Stretch(over);
 
-        // dims the whole game behind the card
         Transform dim = over.Find("Background");
         if (dim != null)
         {
@@ -206,8 +193,8 @@ public class StairsUiLayout : MonoBehaviour
         Transform retry = over.Find("TryAgainButton");
         if (retry != null)
         {
-            PlaceFixed(retry, new Vector2(0.5f, 0.5f), new Vector2(0f, -100f), new Vector2(300f, 70f));
-            SetButtonLabelSize(retry, 32f);
+            PlaceFixed(retry, new Vector2(0.5f, 0.5f), new Vector2(-130f, -100f), new Vector2(230f, 64f));
+            SetButtonLabelSize(retry, 30f);
             retry.SetAsLastSibling();
         }
     }

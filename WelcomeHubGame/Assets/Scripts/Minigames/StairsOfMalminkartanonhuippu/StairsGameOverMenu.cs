@@ -8,4 +8,13 @@ public class StairsGameOverMenu : MonoBehaviour
         Time.timeScale = 1;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
+
+    public void BackToMap()
+    {
+        StairsGameManager gameManager = FindAnyObjectByType<StairsGameManager>();
+        if (gameManager != null)
+        {
+            gameManager.QuitToMap();
+        }
+    }
 }

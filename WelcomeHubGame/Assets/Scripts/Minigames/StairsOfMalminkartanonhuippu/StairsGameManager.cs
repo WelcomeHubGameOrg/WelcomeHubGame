@@ -1,13 +1,18 @@
+using System;
+using System.Threading.Tasks;
+using StairsOfMalminkartanonhuippu;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
+using Random = UnityEngine.Random;
 
-public class StairsGameManager : MonoBehaviour
+public class StairsGameManager : MinigameController
 {
     private const string MutedKey = "StairsMuted";
     private const string AutoAdvanceKey = "StairsAutoAdvance";
 
-    private StairsRow[] rows = new StairsRow[5];
+    private StairsRow[] rows = new StairsRow[10];
     private int score = 0;
     private int emptyRowStreak = 0;
     private int obstacleRowStreak = 0;
@@ -18,6 +23,11 @@ public class StairsGameManager : MonoBehaviour
     private RectTransform hudTextRect;
     private Camera hudCamera;
     private const int MaxScore = 347;
+    private StairsApiReporter apiReporter;
+    private Task pendingSubmit = Task.CompletedTask;
+    private bool isReturningToMap;
+    public DateTime RunStartedAt { get; private set; }
+    public DateTime RunEndedAt { get; private set; }
     public bool GameStarted { get; private set; }
     public bool GameEnded { get; private set; }
     public bool IsPaused { get; private set; }
@@ -28,11 +38,11 @@ public class StairsGameManager : MonoBehaviour
     public bool IsCountingDown => CountdownValue > 0;
     private float countdownTimer;
     public int MaxScoreValue => MaxScore;
-    [SerializeField] private GameObject obstaclePrefab;
-    [Tooltip("Optional: more obstacle types. Every new obstacle uses a random prefab out of this list plus the Obstacle Prefab above.")]
-    [SerializeField] private GameObject[] extraObstaclePrefabs;
+
+    [SerializeField] private GameObject[] obstaclePrefabs;
     [SerializeField] private GameObject gameOverScreen;
     [SerializeField] private TMP_Text scoreText;
+    [SerializeField] private GameObject stairPrefab;
 
     [Header("Win screen (optional, reuses the game over screen if empty)")]
     [SerializeField] private GameObject winScreen;
@@ -73,10 +83,15 @@ public class StairsGameManager : MonoBehaviour
     [Tooltip("Played on every number of the 3-2-1 after Resume (Auto Climb).")]
     [SerializeField] private AudioClip countdownClip;
 
+    [Header("Backend API")]
+    [Tooltip("Database ID for this minigame in the backend API. Leave 0 until assigned.")]
+    [SerializeField] private int minigameId = 0;
+
     public bool AutoAdvance => autoAdvance;
 
     void Awake()
     {
+        apiReporter = new StairsApiReporter(minigameId);
         autoAdvance = PlayerPrefs.GetInt(AutoAdvanceKey, autoAdvance ? 1 : 0) == 1; // last chosen mode
         IsMuted = PlayerPrefs.GetInt(MutedKey, 0) == 1;
         AudioListener.volume = IsMuted ? 0f : 1f;
@@ -124,6 +139,11 @@ public class StairsGameManager : MonoBehaviour
     public void StartGame()
     {
         GameStarted = true;
+        RunStartedAt = DateTime.UtcNow;
+        if (minigameId > 0 && apiReporter != null)
+        {
+            _ = apiReporter.EnsurePlayerGuidAsync();
+        }
         CreateBoard();
         CreateHudIfMissing();
         UpdateHud();
@@ -211,7 +231,7 @@ public class StairsGameManager : MonoBehaviour
 
     void CreateBoard()
     {
-        for (int row = 0; row < 5; row++)
+        for (int row = 0; row < 10; row++)
         {
             CreateRow(row);
         }
@@ -221,22 +241,12 @@ public class StairsGameManager : MonoBehaviour
     {
         GameObject rowObject = new GameObject("Row " + rowNumber);
         StairsRow row = rowObject.AddComponent<StairsRow>();
-        rowObject.transform.position = new Vector3(0, 2 - rowNumber, 0);
+        rowObject.transform.position = new Vector3(0, 2 - (rowNumber * 0.5f), 0);
 
-        for (int column = 0; column < 3; column++)
-        {
-            GameObject cell = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            cell.transform.SetParent(rowObject.transform);
-            cell.transform.localPosition = new Vector3(column - 1, 0, 0);
+        GameObject stairs = Instantiate(stairPrefab, rowObject.transform);
+        stairs.transform.localPosition = Vector3.zero;
 
-            Collider cellCollider = cell.GetComponent<Collider>();
-            if (cellCollider != null)
-            {
-                Destroy(cellCollider);
-            }
-        }
-
-        if (rowNumber != 4)
+        if (rowNumber != 9)
         {
             bool mustHaveObstacle = emptyRowStreak >= maxEmptyRowsInARow;
             bool mustBeEmpty = obstacleRowStreak >= maxObstacleRowsInARow;
@@ -265,15 +275,15 @@ public class StairsGameManager : MonoBehaviour
 
     GameObject PickObstaclePrefab()
     {
-        int extraCount = extraObstaclePrefabs != null ? extraObstaclePrefabs.Length : 0;
-        int index = Random.Range(0, extraCount + 1);
+        int count = obstaclePrefabs != null ? obstaclePrefabs.Length : 0;
+        int index = Random.Range(0, count + 1);
 
-        if (index == 0 || extraObstaclePrefabs[index - 1] == null)
+        if (index == 0 || obstaclePrefabs[index - 1] == null)
         {
-            return obstaclePrefab;
+            return obstaclePrefabs[0];
         }
 
-        return extraObstaclePrefabs[index - 1];
+        return obstaclePrefabs[index - 1];
     }
 
     float GetObstacleChance()
@@ -300,20 +310,20 @@ public class StairsGameManager : MonoBehaviour
 
     public void MoveBoard()
     {
-        rows[4].DestroyRow();
+        rows[9].DestroyRow();
 
-        for (int row = 4; row > 0; row--)
+        for (int row = 9; row > 0; row--)
         {
             rows[row] = rows[row - 1];
 
-            rows[row].transform.position = new Vector3(0, 2 - row, 0);
+            rows[row].transform.position = new Vector3(0, 2 - (row * 0.5f), 0);
         }
         CreateRow(0);
     }
 
     public bool BottomRowHasObstacle(int column)
     {
-        return rows[4].obstacle != null && Mathf.RoundToInt(rows[4].obstacle.transform.localPosition.x + 1) == column;
+        return rows[9].obstacle != null && Mathf.RoundToInt(rows[9].obstacle.transform.localPosition.x + 1) == column;
     }
 
     // Seconds between automatic steps
@@ -418,7 +428,7 @@ public class StairsGameManager : MonoBehaviour
             barImage.color = new Color(1f, 1f, 1f, 0.25f); // light track so it is visible on the dark photo
             barImage.raycastTarget = false; // must not block clicks on the game
             RectTransform barRect = bar.GetComponent<RectTransform>();
-            hudBarRect = barRect; // positioned just above the frame in LateUpdate
+            hudBarRect = barRect;
             bar.transform.SetAsFirstSibling(); // behind the start / game over screens
 
             GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
@@ -448,7 +458,7 @@ public class StairsGameManager : MonoBehaviour
             liveScoreText.fontSizeMin = 18f;
             liveScoreText.fontSizeMax = 40f;
             liveScoreText.raycastTarget = false; // must not block clicks on the game
-            hudTextRect = liveScoreText.rectTransform; // positioned just above the bar in LateUpdate
+            hudTextRect = liveScoreText.rectTransform;
             textObject.transform.SetAsFirstSibling(); // behind the start / game over screens
         }
     }
@@ -563,6 +573,9 @@ public class StairsGameManager : MonoBehaviour
             }
 
             GameEnded = true;
+            RunEndedAt = DateTime.UtcNow;
+            StairsSession.RecordWin();
+            SubmitRunResult(true);
             StopMusic();
             PlaySfx(winClip);
             Time.timeScale = 0;
@@ -589,9 +602,61 @@ public class StairsGameManager : MonoBehaviour
         }
 
         GameEnded = true;
+        RunEndedAt = DateTime.UtcNow;
+        SubmitRunResult(false);
         StopMusic();
         PlaySfx(loseClip);
         ShowEndScreen(gameOverScreen, "Game Over\nScore: " + score + " / " + MaxScore + TimeLine());
         Time.timeScale = 0;
+    }
+
+    void SubmitRunResult(bool won)
+    {
+        if (apiReporter == null)
+        {
+            return;
+        }
+
+        if (RunStartedAt == default)
+        {
+            RunStartedAt = RunEndedAt;
+        }
+
+        pendingSubmit = apiReporter.SubmitResultAsync(won, score, RunStartedAt, RunEndedAt);
+    }
+
+    public async void QuitToMap()
+    {
+        if (isReturningToMap)
+        {
+            return;
+        }
+
+        isReturningToMap = true;
+        await pendingSubmit;
+        if (this == null)
+        {
+            return;
+        }
+
+        bool wonAny = HasWon || StairsSession.HasWonAnyRun;
+
+        if (GameManager.Instance != null)
+        {
+            StairsSession.End();
+            Finish(wonAny);
+        }
+        else
+        {
+            OnFinished(wonAny);
+            StairsSession.End();
+            SceneManager.LoadScene("MainMap");
+        }
+    }
+
+    protected override void OnFinished(bool won)
+    {
+        Time.timeScale = 1f;
+        base.OnFinished(won);
     }
 }

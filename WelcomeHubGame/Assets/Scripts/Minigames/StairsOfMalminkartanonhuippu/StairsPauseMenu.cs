@@ -4,8 +4,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
-// Builds the pause button, the pause menu and the info page in code, so nothing has to be wired up in the editor.
-// StairsGameManager adds this component to the Canvas automatically.
 public class StairsPauseMenu : MonoBehaviour
 {
     [Header("Info page")]
@@ -50,6 +48,7 @@ public class StairsPauseMenu : MonoBehaviour
         BuildCountdown();
         BuildWinPanel();
         BuildStartScreenButtons();
+        BuildGameOverBackButton();
     }
 
     void Start()
@@ -133,6 +132,14 @@ public class StairsPauseMenu : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
+    void OnBackToMap()
+    {
+        if (manager != null)
+        {
+            manager.QuitToMap();
+        }
+    }
+
     void OnToggleSound()
     {
         manager.SetMuted(!manager.IsMuted);
@@ -180,20 +187,21 @@ public class StairsPauseMenu : MonoBehaviour
     void BuildPausePanel()
     {
         pausePanel = CreateOverlay("PausePanel");
-        CreateCard(pausePanel.transform, new Vector2(520f, 480f));
+        CreateCard(pausePanel.transform, new Vector2(520f, 560f));
 
-        CreateText(pausePanel.transform, "Paused", 56f, 24f, new Vector2(0.5f, 0.5f), new Vector2(0f, 165f), new Vector2(420f, 80f));
+        CreateText(pausePanel.transform, "Paused", 56f, 24f, new Vector2(0.5f, 0.5f), new Vector2(0f, 205f), new Vector2(420f, 80f));
 
-        Vector2 size = new Vector2(320f, 60f);
+        Vector2 size = new Vector2(320f, 56f);
         Vector2 center = new Vector2(0.5f, 0.5f);
 
-        CreateButton(pausePanel.transform, "Resume", center, new Vector2(0f, 70f), size, OnResume);
-        CreateButton(pausePanel.transform, "Info", center, new Vector2(0f, -10f), size, OpenInfo);
+        CreateButton(pausePanel.transform, "Resume", center, new Vector2(0f, 105f), size, OnResume);
+        CreateButton(pausePanel.transform, "Info", center, new Vector2(0f, 30f), size, OpenInfo);
 
-        GameObject soundButton = CreateButton(pausePanel.transform, "Sound: On", center, new Vector2(0f, -90f), size, OnToggleSound);
+        GameObject soundButton = CreateButton(pausePanel.transform, "Sound: On", center, new Vector2(0f, -45f), size, OnToggleSound);
         soundLabel = soundButton.GetComponentInChildren<TMP_Text>();
 
-        CreateButton(pausePanel.transform, "Restart", center, new Vector2(0f, -170f), size, OnRestart);
+        CreateButton(pausePanel.transform, "Restart", center, new Vector2(0f, -120f), size, OnRestart);
+        CreateButton(pausePanel.transform, "Back to Map", center, new Vector2(0f, -195f), size, OnBackToMap);
 
         pausePanel.SetActive(false);
     }
@@ -230,7 +238,8 @@ public class StairsPauseMenu : MonoBehaviour
         autoModeImage = autoButton.GetComponent<Image>();
         stepModeImage = stepButton.GetComponent<Image>();
 
-        CreateButton(start, "Info", anchor, new Vector2(0f, -85f), new Vector2(220f, 56f), OpenInfo);
+        CreateButton(start, "Info", anchor, new Vector2(-120f, -85f), new Vector2(220f, 56f), OpenInfo);
+        CreateButton(start, "Back to Map", anchor, new Vector2(120f, -85f), new Vector2(220f, 56f), OnBackToMap);
     }
 
     void SelectMode(bool auto)
@@ -260,10 +269,23 @@ public class StairsPauseMenu : MonoBehaviour
         CreateText(winPanel.transform, "You reached the top!", 56f, 28f, center, new Vector2(0f, 110f), new Vector2(500f, 90f));
         winStatsText = CreateText(winPanel.transform, "", 40f, 22f, center, new Vector2(0f, 10f), new Vector2(500f, 110f));
 
-        // reloads the scene, so the start screen (mode selection) comes back
-        CreateButton(winPanel.transform, "Menu", center, new Vector2(0f, -110f), new Vector2(320f, 60f), OnRestart);
+        // reloads the scene, or returns to the main map
+        CreateButton(winPanel.transform, "Menu", center, new Vector2(-130f, -110f), new Vector2(230f, 60f), OnRestart);
+        CreateButton(winPanel.transform, "Back to Map", center, new Vector2(130f, -110f), new Vector2(230f, 60f), OnBackToMap);
 
         winPanel.SetActive(false);
+    }
+
+    void BuildGameOverBackButton()
+    {
+        Transform over = transform.Find("GameOverScreen");
+        if (over == null)
+        {
+            return;
+        }
+
+        GameObject backButton = CreateButton(over, "Back to Map", new Vector2(0.5f, 0.5f), new Vector2(130f, -100f), new Vector2(230f, 64f), OnBackToMap);
+        backButton.transform.SetAsLastSibling();
     }
 
     // big 3-2-1 in the middle of the screen
