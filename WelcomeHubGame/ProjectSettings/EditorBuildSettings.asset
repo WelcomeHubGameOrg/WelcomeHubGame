@@ -26,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SaunaMiniGame.unity
     guid: 9d175b6076cf99c498f5a54966724a70
+  - enabled: 1
+    path: Assets/Scenes/Minigames/BottleReturn.unity
+    guid: 6739f0fcfb1d799408e84f9d8b27ad73
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
