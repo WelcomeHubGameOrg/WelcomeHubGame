@@ -175,4 +175,10 @@ public class UI : MonoBehaviour
         GameManager.Instance.PlayerMoney -= price;
         PlayerMoneyDisplay.text = GameManager.Instance.PlayerMoney.ToString() + " €";
     }
+    public void ClearGameSave()
+    {
+        OrientationSave.DeleteCookie();
+        PlayerSessionManager.ClearSession();
+        BrowserCookies.ReloadPage();
+    }
 }
