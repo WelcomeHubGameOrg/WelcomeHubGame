@@ -933,6 +933,7 @@ MonoBehaviour:
   moveClip: {fileID: 0}
   clickClip: {fileID: 0}
   countdownClip: {fileID: 0}
+  minigameId: 5
 --- !u!4 &818792081
 Transform:
   m_ObjectHideFlags: 0
