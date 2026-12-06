@@ -83,8 +83,8 @@ public class BottleReturnGame : MinigameController
     [SerializeField] private Sprite roundedSprite;
 
     [Header("Backend API")]
-    [Tooltip("Backend database ID for Bottle Return. Leave 0 until it is registered.")]
-    [SerializeField] private int minigameId = 0;
+    [Tooltip("Backend database ID for Bottle Return.")]
+    [SerializeField] private int minigameId = 4;
 
     // ---- state ----
     private State state = State.Intro;
@@ -695,18 +695,18 @@ public class BottleReturnGame : MinigameController
 
     void SubmitRunResult(bool won)
     {
-        if (resultSubmissionStarted || runStartedAt == default || apiReporter == null)
+        if (resultSubmissionStarted || apiReporter == null)
         {
             return;
         }
-
-        resultSubmissionStarted = true;
-        hasWon = won;
 
         if (runStartedAt == default)
         {
             runStartedAt = System.DateTime.UtcNow;
         }
+
+        resultSubmissionStarted = true;
+        hasWon = won;
 
         System.DateTime endedAt = System.DateTime.UtcNow;
         int score = won ? 1 : 0;

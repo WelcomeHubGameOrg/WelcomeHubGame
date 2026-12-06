@@ -413,6 +413,7 @@ MonoBehaviour:
   machineSprite: {fileID: 0}
   trashSprite: {fileID: 0}
   roundedSprite: {fileID: 0}
+  minigameId: 4
 --- !u!4 &992997247
 Transform:
   m_ObjectHideFlags: 0
