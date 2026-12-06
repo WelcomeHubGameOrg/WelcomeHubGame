@@ -7509,6 +7509,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dce64952452f0e74c982a004835879ba, type: 2}
   - {fileID: 11400000, guid: c149d58f6a5b0a2428320d0f01ef96aa, type: 2}
   - {fileID: 11400000, guid: bec0296342f20c19988f46bc75e5ad1b, type: 2}
+  - {fileID: 11400000, guid: 275f0cc15b28489db5ccb31ec84e6dab, type: 2}
   - {fileID: 11400000, guid: bbc04ff156cdf4a449347c7808827153, type: 2}
   completedMinigames: 0
   failedMinigames: 0
