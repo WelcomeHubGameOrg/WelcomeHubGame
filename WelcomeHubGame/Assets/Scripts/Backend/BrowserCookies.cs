@@ -8,13 +8,16 @@ using UnityEngine;
 
         [DllImport("__Internal")]
         private static extern string BrowserCookies_Get(string key);
+
+        [DllImport("__Internal")]
+        private static extern void BrowserCookies_ReloadPage();
 #endif
 
-        /// <summary>
-        /// Writes a value to a browser cookie.
-        /// expirationDays > 0: expires in the given number of days | 0: session cookie (cleared when the browser closes)
-        /// </summary>
-        public static void Set(string key, string value, int expirationDays = 30, string path = "/")
+    /// <summary>
+    /// Writes a value to a browser cookie.
+    /// expirationDays > 0: expires in the given number of days | 0: session cookie (cleared when the browser closes)
+    /// </summary>
+    public static void Set(string key, string value, int expirationDays = 30, string path = "/")
         {
             if (string.IsNullOrEmpty(key)) return;
 
@@ -64,4 +67,11 @@ using UnityEngine;
             PlayerPrefs.Save();
 #endif
         }
+    public static void ReloadPage()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+    BrowserCookies_ReloadPage();
+#endif
     }
+}
+
