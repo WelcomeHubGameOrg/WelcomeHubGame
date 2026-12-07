@@ -128,7 +128,7 @@ public class StairsPlayerController : MonoBehaviour
 
         if (currentColumn != previousColumn)
         {
-            gameManager.PlayMoveSound();
+            //gameManager.PlayMoveSound();
             squash = Mathf.Max(squash, 0.5f);
         }
 
@@ -163,7 +163,7 @@ public class StairsPlayerController : MonoBehaviour
         }
         else
         {
-            gameManager.PlayStepSound();
+            //gameManager.PlayStepSound();
             squash = 1f;
             gameManager.AddScore();
         }

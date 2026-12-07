@@ -9,7 +9,6 @@ using Random = UnityEngine.Random;
 
 public class StairsGameManager : MinigameController
 {
-    private const string MutedKey = "StairsMuted";
     private const string AutoAdvanceKey = "StairsAutoAdvance";
 
     private StairsRow[] rows = new StairsRow[10];
@@ -31,7 +30,6 @@ public class StairsGameManager : MinigameController
     public bool GameStarted { get; private set; }
     public bool GameEnded { get; private set; }
     public bool IsPaused { get; private set; }
-    public bool IsMuted { get; private set; }
     public bool HasWon { get; private set; }
     public string WinMessage { get; private set; }
     public int CountdownValue { get; private set; } // 3, 2, 1 while counting down after Resume, otherwise 0
@@ -70,18 +68,18 @@ public class StairsGameManager : MinigameController
     [Tooltip("At most this many rows in a row can have a cat, so there is always room to breathe (breaks long diagonal chains).")]
     [SerializeField] private int maxObstacleRowsInARow = 2;
 
-    [Header("Audio (all optional)")]
-    [Tooltip("Set the music clip and tick Loop on this AudioSource. Play On Awake should be OFF.")]
-    [SerializeField] private AudioSource musicSource;
-    [Tooltip("If empty, an AudioSource is created automatically.")]
-    [SerializeField] private AudioSource sfxSource;
-    [SerializeField] private AudioClip loseClip;
-    [SerializeField] private AudioClip winClip;
-    [SerializeField] private AudioClip stepClip;
-    [SerializeField] private AudioClip moveClip;
-    [SerializeField] private AudioClip clickClip;
-    [Tooltip("Played on every number of the 3-2-1 after Resume (Auto Climb).")]
-    [SerializeField] private AudioClip countdownClip;
+    // [Header("Audio (all optional)")]
+    // [Tooltip("Set the music clip and tick Loop on this AudioSource. Play On Awake should be OFF.")]
+    // [SerializeField] private AudioSource musicSource;
+    // [Tooltip("If empty, an AudioSource is created automatically.")]
+    // [SerializeField] private AudioSource sfxSource;
+    // [SerializeField] private AudioClip loseClip;
+    // [SerializeField] private AudioClip winClip;
+    // [SerializeField] private AudioClip stepClip;
+    // [SerializeField] private AudioClip moveClip;
+    // [SerializeField] private AudioClip clickClip;
+    // [Tooltip("Played on every number of the 3-2-1 after Resume (Auto Climb).")]
+    // [SerializeField] private AudioClip countdownClip;
 
     [Header("Backend API")]
     [Tooltip("Database ID for this minigame in the backend API. Leave 0 until assigned.")]
@@ -93,14 +91,6 @@ public class StairsGameManager : MinigameController
     {
         apiReporter = new StairsApiReporter(minigameId);
         autoAdvance = PlayerPrefs.GetInt(AutoAdvanceKey, autoAdvance ? 1 : 0) == 1; // last chosen mode
-        IsMuted = PlayerPrefs.GetInt(MutedKey, 0) == 1;
-        AudioListener.volume = IsMuted ? 0f : 1f;
-
-        if (sfxSource == null)
-        {
-            sfxSource = gameObject.AddComponent<AudioSource>();
-            sfxSource.playOnAwake = false;
-        }
 
         Canvas canvas = FindAnyObjectByType<Canvas>();
         if (canvas != null)
@@ -147,11 +137,6 @@ public class StairsGameManager : MinigameController
         CreateBoard();
         CreateHudIfMissing();
         UpdateHud();
-
-        if (musicSource != null)
-        {
-            musicSource.Play();
-        }
     }
 
     // ---- pause / sound ----
@@ -165,11 +150,6 @@ public class StairsGameManager : MinigameController
 
         IsPaused = true;
         Time.timeScale = 0f;
-
-        if (musicSource != null)
-        {
-            musicSource.Pause();
-        }
     }
 
     public void Resume()
@@ -184,7 +164,6 @@ public class StairsGameManager : MinigameController
             // Auto Climb: 3-2-1 first, the game stays frozen until it is over
             CountdownValue = 3;
             countdownTimer = 1f;
-            PlaySfx(countdownClip);
             return;
         }
 
@@ -195,11 +174,6 @@ public class StairsGameManager : MinigameController
     {
         IsPaused = false;
         Time.timeScale = 1f;
-
-        if (musicSource != null)
-        {
-            musicSource.UnPause();
-        }
     }
 
     // Mode choice on the start screen
@@ -215,17 +189,10 @@ public class StairsGameManager : MinigameController
         PlayerPrefs.Save();
     }
 
-    public void SetMuted(bool muted)
-    {
-        IsMuted = muted;
-        AudioListener.volume = muted ? 0f : 1f;
-        PlayerPrefs.SetInt(MutedKey, muted ? 1 : 0);
-        PlayerPrefs.Save();
-    }
 
-    public void PlayStepSound() { PlaySfx(stepClip); }
-    public void PlayMoveSound() { PlaySfx(moveClip); }
-    public void PlayClick() { PlaySfx(clickClip); }
+    //public void PlayStepSound() { PlaySfx(stepClip); }
+    //public void PlayMoveSound() { PlaySfx(moveClip); }
+    //public void PlayClick() { PlaySfx(clickClip); }
 
     // ---- board ----
 
@@ -349,10 +316,6 @@ public class StairsGameManager : MinigameController
                 if (CountdownValue == 0)
                 {
                     FinishResume();
-                }
-                else
-                {
-                    PlaySfx(countdownClip);
                 }
             }
 
@@ -531,22 +494,6 @@ public class StairsGameManager : MinigameController
         }
     }
 
-    void StopMusic()
-    {
-        if (musicSource != null)
-        {
-            musicSource.Stop();
-        }
-    }
-
-    void PlaySfx(AudioClip clip)
-    {
-        if (sfxSource != null && clip != null)
-        {
-            sfxSource.PlayOneShot(clip);
-        }
-    }
-
     void ShowEndScreen(GameObject screen, string message)
     {
         if (scoreText != null)
@@ -576,8 +523,6 @@ public class StairsGameManager : MinigameController
             RunEndedAt = DateTime.UtcNow;
             StairsSession.RecordWin();
             SubmitRunResult(true);
-            StopMusic();
-            PlaySfx(winClip);
             Time.timeScale = 0;
 
             if (winScreen != null)
@@ -604,8 +549,6 @@ public class StairsGameManager : MinigameController
         GameEnded = true;
         RunEndedAt = DateTime.UtcNow;
         SubmitRunResult(false);
-        StopMusic();
-        PlaySfx(loseClip);
         ShowEndScreen(gameOverScreen, "Game Over\nScore: " + score + " / " + MaxScore + TimeLine());
         Time.timeScale = 0;
     }

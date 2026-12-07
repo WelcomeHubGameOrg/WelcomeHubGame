@@ -25,7 +25,6 @@ public class StairsPauseMenu : MonoBehaviour
     private GameObject pauseButton;
     private GameObject pausePanel;
     private GameObject infoPanel;
-    private TMP_Text soundLabel;
     private TMP_Text infoBodyText;
     private Image autoModeImage;
     private Image stepModeImage;
@@ -54,7 +53,6 @@ public class StairsPauseMenu : MonoBehaviour
     void Start()
     {
         manager = FindAnyObjectByType<StairsGameManager>();
-        RefreshSoundLabel();
         RefreshModeButtons();
     }
 
@@ -140,12 +138,6 @@ public class StairsPauseMenu : MonoBehaviour
         }
     }
 
-    void OnToggleSound()
-    {
-        manager.SetMuted(!manager.IsMuted);
-        RefreshSoundLabel();
-    }
-
     void OpenInfo()
     {
         int max = manager != null ? manager.MaxScoreValue : 0;
@@ -157,14 +149,6 @@ public class StairsPauseMenu : MonoBehaviour
     void CloseInfo()
     {
         infoPanel.SetActive(false);
-    }
-
-    void RefreshSoundLabel()
-    {
-        if (soundLabel != null && manager != null)
-        {
-            soundLabel.text = manager.IsMuted ? "Sound: Off" : "Sound: On";
-        }
     }
 
     // ---- UI building ----
@@ -196,12 +180,8 @@ public class StairsPauseMenu : MonoBehaviour
 
         CreateButton(pausePanel.transform, "Resume", center, new Vector2(0f, 105f), size, OnResume);
         CreateButton(pausePanel.transform, "Info", center, new Vector2(0f, 30f), size, OpenInfo);
-
-        GameObject soundButton = CreateButton(pausePanel.transform, "Sound: On", center, new Vector2(0f, -45f), size, OnToggleSound);
-        soundLabel = soundButton.GetComponentInChildren<TMP_Text>();
-
-        CreateButton(pausePanel.transform, "Restart", center, new Vector2(0f, -120f), size, OnRestart);
-        CreateButton(pausePanel.transform, "Back to Map", center, new Vector2(0f, -195f), size, OnBackToMap);
+        CreateButton(pausePanel.transform, "Restart", center, new Vector2(0f, -45f), size, OnRestart);
+        CreateButton(pausePanel.transform, "Back to Map", center, new Vector2(0f, -120), size, OnBackToMap);
 
         pausePanel.SetActive(false);
     }
@@ -364,11 +344,6 @@ public class StairsPauseMenu : MonoBehaviour
         button.targetGraphic = image;
         button.onClick.AddListener(() =>
         {
-            if (manager != null)
-            {
-                manager.PlayClick();
-            }
-
             onClick();
         });
 
