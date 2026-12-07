@@ -25,6 +25,11 @@ public class DialogueScript : MonoBehaviour
 
     [SerializeField] private float textSpeed;
 
+    private string currentLine;
+
+    [Header("Player Data")]
+    [SerializeField] private string playerName;
+
     private int index;
 
     public void StartEvent(DialogueEvent startEvent)
@@ -36,14 +41,16 @@ public class DialogueScript : MonoBehaviour
 
     public void Interact()
     {
-        if (textComponent.text == currentEvent.messages[index])
+        //if (textComponent.text == currentEvent.messages[index])
+        if (textComponent.text == currentLine)
         {
             NextLine();
         }
         else
         {
             StopAllCoroutines();
-            textComponent.text = currentEvent.messages[index];
+            //textComponent.text = currentEvent.messages[index];
+            textComponent.text = currentLine;
         }
     }
 
@@ -56,14 +63,23 @@ public class DialogueScript : MonoBehaviour
             speakerOneImage.gameObject.SetActive(true);
             speakerOneImage.sprite = currentEvent.speakerOneSprite;
         }
+        else
+        {
+            speakerOneImage.gameObject.SetActive(false);
+        }
 
         if (currentEvent.speakerTwoSprite != null)
         {
             speakerTwoImage.gameObject.SetActive(true);
             speakerTwoImage.sprite = currentEvent.speakerTwoSprite;
         }
+        else
+        {
+            speakerTwoImage.gameObject.SetActive(false);
+        }
 
         backgroundImage.sprite = currentEvent.dialogueBackground;
+            
         index = 0;
         StartCoroutine(TypeLine());
         
@@ -71,7 +87,13 @@ public class DialogueScript : MonoBehaviour
 
     IEnumerator TypeLine()
     {
-        foreach (char c in currentEvent.messages[index].ToCharArray())
+        // Find instances of names in text and replace them with player's stored name
+        currentLine = currentEvent.messages[index];
+        currentLine = currentLine.Replace("[name]", playerName);
+
+
+        //foreach (char c in currentEvent.messages[index].ToCharArray())
+        foreach (char c in currentLine.ToCharArray())
         {
             textComponent.text += c;
             yield return new WaitForSeconds(textSpeed);
