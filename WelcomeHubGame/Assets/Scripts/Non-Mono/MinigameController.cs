@@ -13,6 +13,10 @@ public abstract class MinigameController : MonoBehaviour
         _finished = true;
         
         // AudioManager.Instance.StopMusic();
+        
+        // this one is to reset any possible "pause" state the AudioManager may be left in.
+        // AudioManager.Instance.Resume();
+        
         OnFinished(won);
     }
 

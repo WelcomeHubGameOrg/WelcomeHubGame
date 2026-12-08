@@ -3,11 +3,34 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Audio;
 
-// this part is just so that it runs Awake() before most other scripts
-[DefaultExecutionOrder(-100)]
+public enum AudioBus
+{
+    Master,
+    Music,
+    SFX,
+    UI
+}
+
 public class AudioManager : MonoBehaviour
 {
-    public static AudioManager Instance { get; private set; }
+    public static AudioManager Instance
+    {
+        get
+        {
+            if (!_instance)
+            {
+                var prefab = Resources.Load<AudioManager>("AudioManager");
+                if (!prefab)
+                {
+                    Debug.LogError("AudioManager prefab missing from Resources folder");
+                    return null;
+                }
+                _instance = Instantiate(prefab);
+            }
+            return _instance;
+        }
+    }
+    private static AudioManager _instance;
 
     [Header("Mixer")] 
     public AudioMixer mixer;
@@ -45,25 +68,42 @@ public class AudioManager : MonoBehaviour
     private AudioSource _sfxSource;
     private AudioSource _uiSource;
 
-    private const string MasterVolumeKey = "AudioManager_MasterVolume";
-    private const string MusicVolumeKey = "AudioManager_MusicVolume";
-    private const string SFXVolumeKey = "AudioManager_SFXVolume";
-    private const string UIVolumeKey = "AudioManager_UIVolume";
+    private static string VolumeKeyFor(AudioBus bus) => $"AudioManager_{bus}Volume";
+    private static string MuteKeyFor(AudioBus bus) => $"AudioManager_{bus}Muted";
 
+    private bool _prefsDirty;
+    private readonly bool[] _muted = new bool[Enum.GetValues(typeof(AudioBus)).Length];
+    
+    public bool IsPaused { get; private set; }
+    public bool IsMuted(AudioBus bus) => _muted[(int)bus];
+    public static bool HasInstance => _instance;
+
+    /// <summary>
+    /// Raised when an audio bus is muted or unmuted, passes the bus and its new state
+    /// </summary>
+    public event Action<AudioBus, bool> MuteChanged;
+    
     private void Awake()
     {
-        if (!Instance) {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
+        if (_instance && _instance != this)
         {
             Destroy(gameObject);
             return;
         }
 
+        _instance = this;
+        DontDestroyOnLoad(gameObject);
+
         SetupAudioSources();
         LoadVolumes();
+    }
+
+    // just a dirty check whenever we use sliders to adjust volume, so that .Save() isn't called too many times
+    private void LateUpdate()
+    {
+        if (!_prefsDirty) return;
+        _prefsDirty = false;
+        PlayerPrefs.Save();
     }
 
     private void SetupAudioSources()
@@ -74,6 +114,7 @@ public class AudioManager : MonoBehaviour
         
         _sfxSource = CreateSource("SFXSource", sfxGroup, loop: false);
         _uiSource = CreateSource("UISource", uiGroup, loop: false);
+        _uiSource.ignoreListenerPause = true;
     }
 
     private AudioSource CreateSource(string name, AudioMixerGroup group, bool loop)
@@ -87,7 +128,7 @@ public class AudioManager : MonoBehaviour
         return src;
     }
 
-    public void PlayMusic(AudioClip clip, float fadeDuration = -1f)
+    private void PlayMusic(AudioClip clip, float fadeDuration = -1f)
     {
         if (!clip) return;
         if (_activeMusicSource.clip == clip && _activeMusicSource.isPlaying) return;
@@ -98,7 +139,7 @@ public class AudioManager : MonoBehaviour
         _musicFadeRoutine = StartCoroutine(CrossfadeMusic(clip, duration));
     }
 
-    private void PlayMusic(MusicID musicID, float fadeDuration = -1f)
+    public void PlayMusic(MusicID musicID, float fadeDuration = -1f)
     {
         if (musicID == MusicID.None)
         {
@@ -121,9 +162,37 @@ public class AudioManager : MonoBehaviour
         _musicFadeRoutine = StartCoroutine(FadeOut(_activeMusicSource, duration));
     }
 
+    /// <summary>
+    /// Pauses gameplay audio, while keeping UI sounds working as intended.
+    /// Additional note: pause state is global and survives scene loads.
+    /// If you pause a game, and leave a game while its paused, the pause state will carry over.
+    /// Best practice is probably to include a .Resume() in any "quit" functions.
+    /// (For the WelcomeHub project, this is included in the MinigameController contract.)
+    /// </summary>
+    /// <param name="keepMusic">If set to true, music will keep playing.</param>
+    public void Pause(bool keepMusic = false)
+    {
+        if (IsPaused) return;
+        IsPaused = true;
+        
+        AudioListener.pause = true;
+        _musicSourceA.ignoreListenerPause = keepMusic;
+        _musicSourceB.ignoreListenerPause = keepMusic;
+    }
+
+    public void Resume()
+    {
+        if (!IsPaused) return;
+        IsPaused = false;
+        
+        AudioListener.pause = false;
+        _musicSourceA.ignoreListenerPause = false;
+        _musicSourceB.ignoreListenerPause = false;
+    }
+    
     private IEnumerator CrossfadeMusic(AudioClip newClip, float duration)
     {
-        AudioSource fadeIn = (_activeMusicSource == _musicSourceA) ? _musicSourceB : _activeMusicSource;
+        AudioSource fadeIn = (_activeMusicSource == _musicSourceA) ? _musicSourceB : _musicSourceA;
         AudioSource fadeOut = _activeMusicSource;
         
         fadeIn.clip = newClip;
@@ -134,7 +203,7 @@ public class AudioManager : MonoBehaviour
         float t = 0f;
         while (t < duration)
         {
-            t += Time.deltaTime;
+            t += Time.unscaledDeltaTime;
             float p = duration <= 0f ? 1f : t / duration;
             fadeIn.volume = Mathf.Lerp(0f, 1f, p);
             fadeOut.volume = Mathf.Lerp(startVolOut, 0f, p);
@@ -148,40 +217,42 @@ public class AudioManager : MonoBehaviour
         _activeMusicSource = fadeIn;
         _musicFadeRoutine = null;
     }
-
+    
     private IEnumerator FadeOut(AudioSource source, float duration)
     {
         float startVol = source.volume;
-        float t = 0f;
-        while (t < duration)
+        if (duration > 0f)
         {
-            t += Time.deltaTime;
-            source.volume = Mathf.Lerp(startVol, 0f, t / duration);
-            yield return null;
+            float t = 0f;
+            while (t < duration)
+            {
+                t += Time.unscaledDeltaTime;
+                source.volume = Mathf.Lerp(startVol, 0f, t / duration);
+                yield return null;
+            }
         }
         source.Stop();
         source.volume = 1f;
         _musicFadeRoutine = null;
     }
 
-    public void PlaySFX(AudioClip clip, float volume = 1f, float pitch = 1f)
+    private void PlaySFX(AudioClip clip, float volume = 1f)
     {
         if (!clip) return;
-        _sfxSource.pitch = pitch;
         _sfxSource.PlayOneShot(clip, volume);
     }
 
-    public void PlaySFX(SoundID soundID, float volume = 1f, float pitch = 1f)
+    public void PlaySFX(SoundID soundID, float volume = 1f)
     {
         if (!soundLibrary)
         {
             Debug.LogWarning("AudioManager: no SoundLibrary assigned");
             return;
         }
-        PlaySFX(soundLibrary.Get(soundID), volume, pitch);
+        PlaySFX(soundLibrary.Get(soundID), volume);
     }
 
-    public void PlayUISound(AudioClip clip, float volume = 1f)
+    private void PlayUISound(AudioClip clip, float volume = 1f)
     {
         if (!clip) return;
         _uiSource.PlayOneShot(clip, volume);
@@ -197,33 +268,70 @@ public class AudioManager : MonoBehaviour
         PlayUISound(soundLibrary.Get(soundID), volume);
     }
 
-    public void SetMasterVolume01(float value01) => SetVolume(masterVolumeParam, MasterVolumeKey, value01);
-    public void SetMusicVolume01(float value01) => SetVolume(musicVolumeParam, MusicVolumeKey, value01);
-    public void SetSFXVolume01(float value01) => SetVolume(sfxVolumeParam, SFXVolumeKey, value01);
-    public void SetUIVolume01(float value01) => SetVolume(uiVolumeParam, UIVolumeKey, value01);
-    
-    public float GetMasterVolume01() => PlayerPrefs.GetFloat(MasterVolumeKey, 1f);
-    public float GetMusicVolume01() => PlayerPrefs.GetFloat(MusicVolumeKey, 1f);
-    public float GetSFXVolume01() => PlayerPrefs.GetFloat(SFXVolumeKey, 1f);
-    public float GetUIVolume01() => PlayerPrefs.GetFloat(UIVolumeKey, 1f);
-
-    private void SetVolume(string exposedParam, string prefsKey, float value01)
+    public void SetMute(AudioBus bus, bool muted)
     {
-        ApplyMixerVolume(exposedParam, value01);
-        PlayerPrefs.SetFloat(prefsKey, value01);
+        if (_muted[(int)bus] == muted) return;
+        _muted[(int)bus] = muted;
+
+        PlayerPrefs.SetInt(MuteKeyFor(bus), muted ? 1 : 0);
+        PlayerPrefs.Save();
+
+        ApplyBus(bus);
+        MuteChanged?.Invoke(bus, muted);
     }
+    
+    public void ToggleMute(AudioBus bus) => SetMute(bus, !_muted[(int)bus]);
+    
+    public void SetVolume01(AudioBus bus, float value01)
+    {
+        PlayerPrefs.SetFloat(VolumeKeyFor(bus), value01);
+        ApplyBus(bus);
+        _prefsDirty = true;
+    }
+    public float GetVolume01(AudioBus bus) => PlayerPrefs.GetFloat(VolumeKeyFor(bus), 1f);
+    
+    
+    // --------------------------------
+    // These shouldn't be necessary, but leaving in these thin wrappers just in case someone
+    // has already used them in their sliders. If no-one has used these, can safely delete this section.
+    public void SetMasterVolume01(float v) => SetVolume01(AudioBus.Master, v);
+    public void SetMusicVolume01(float v)  => SetVolume01(AudioBus.Music, v);
+    public void SetSFXVolume01(float v)    => SetVolume01(AudioBus.SFX, v);
+    public void SetUIVolume01(float v)     => SetVolume01(AudioBus.UI, v);
+
+    public float GetMasterVolume01() => GetVolume01(AudioBus.Master);
+    public float GetMusicVolume01()  => GetVolume01(AudioBus.Music);
+    public float GetSFXVolume01()    => GetVolume01(AudioBus.SFX);
+    public float GetUIVolume01()     => GetVolume01(AudioBus.UI);
+    // --------------------------------------
     
     private void ApplyMixerVolume(string exposedParam, float value01)
     {
         float dB = value01 <= 0.0001f ? -80f : Mathf.Log10(value01) * 20f;
         mixer.SetFloat(exposedParam, dB);
     }
+    
+    private void ApplyBus(AudioBus bus)
+    {
+        float value = _muted[(int)bus] ? 0f : GetVolume01(bus);
+        ApplyMixerVolume(ParamFor(bus), value);
+    }
 
     private void LoadVolumes()
     {
-        ApplyMixerVolume(masterVolumeParam, PlayerPrefs.GetFloat(MasterVolumeKey, 1f));
-        ApplyMixerVolume(musicVolumeParam, PlayerPrefs.GetFloat(MusicVolumeKey, 1f));
-        ApplyMixerVolume(sfxVolumeParam, PlayerPrefs.GetFloat(SFXVolumeKey, 1f));
-        ApplyMixerVolume(uiVolumeParam, PlayerPrefs.GetFloat(UIVolumeKey, 1f));
+        foreach (AudioBus bus in Enum.GetValues(typeof(AudioBus)))
+        {
+            _muted[(int)bus] = PlayerPrefs.GetInt(MuteKeyFor(bus), 0) == 1;
+            ApplyBus(bus);
+        }
     }
+
+    private string ParamFor(AudioBus bus) => bus switch
+    {
+        AudioBus.Master => masterVolumeParam,
+        AudioBus.Music => musicVolumeParam,
+        AudioBus.SFX => sfxVolumeParam,
+        AudioBus.UI => uiVolumeParam,
+        _ => throw new ArgumentOutOfRangeException(nameof(bus))
+    };
 }
