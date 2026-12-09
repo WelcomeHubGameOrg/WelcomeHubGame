@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 278b19b5e27bae94098b46460e8bb083, type: 3}
   m_Name: SP_RecyclingMinigame
   m_EditorClassIdentifier: Assembly-CSharp::ScenePathSO
-  _path: 
-  _sceneAsset: {fileID: 0}
+  _path: Assets/Scenes/Recycling.unity
+  _sceneAsset: {fileID: 102900000, guid: 53b111bc3896676478a62f29794874ba, type: 3}
