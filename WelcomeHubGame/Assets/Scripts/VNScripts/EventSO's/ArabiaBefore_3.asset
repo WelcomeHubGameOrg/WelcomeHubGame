@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
+  m_Name: ArabiaBefore_3
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
+  playerPresent: 0
+  speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
+  dialogueBackground: {fileID: 426040024, guid: 46db17c54e32fb14e989988e766b358d, type: 3}
+  messages:
+  - It was! This building is called Luova. It's where a lot of the arts and design
+    students work now.
+  - The music building next door is called Soiva.
+  answers: []
+  branches:
+  - {fileID: 11400000, guid: 51cf04d605ef3ac4a9b58f94a993d877, type: 2}

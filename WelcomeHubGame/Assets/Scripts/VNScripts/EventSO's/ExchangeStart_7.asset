@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ExchangeStart_7
   m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
   playerPresent: 1
-  speakerTwoSprite: {fileID: 21300000, guid: 775c6d2dbf168c2439845c5fea92de84, type: 3}
+  speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
   dialogueBackground: {fileID: 1057470448, guid: b3d3c6609bfecd843b5f396bf9ecb16e, type: 3}
   messages:
   - '[Map Intro Here]'

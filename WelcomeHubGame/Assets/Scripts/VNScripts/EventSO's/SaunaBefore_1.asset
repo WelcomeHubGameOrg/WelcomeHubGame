@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
+  m_Name: SaunaBefore_1
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
+  playerPresent: 0
+  speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
+  dialogueBackground: {fileID: 0}
+  messages:
+  - Let's go try the sauna!
+  - Click on the ladle when it passes over the heater to pour water into the pot.
+  - But make sure it's inside the pot!
+  - We need to get the temperature in there just right.
+  answers: []
+  branches: []

@@ -82,7 +82,6 @@ public class DialogueScript : MonoBehaviour
 
     public void Interact()
     {
-        //if (textComponent.text == currentEvent.messages[index])
         if (textComponent.text == currentLine)
         {
             NextLine();
@@ -90,7 +89,6 @@ public class DialogueScript : MonoBehaviour
         else
         {
             StopAllCoroutines();
-            //textComponent.text = currentEvent.messages[index];
             textComponent.text = currentLine;
         }
     }

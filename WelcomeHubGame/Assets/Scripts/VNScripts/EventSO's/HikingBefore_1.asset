@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
+  m_Name: HikingBefore_1
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
+  playerPresent: 0
+  speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
+  dialogueBackground: {fileID: -1018831006, guid: d3b3a1aca850f264780e294b2a208ffd, type: 3}
+  messages:
+  - Fancy some fresh air?
+  - How about you take this trail? Keep an eye on your stamina as you go!
+  answers: []
+  branches:
+  - {fileID: 11400000, guid: 0355cf12eeaccd04bbad77d872897292, type: 2}
