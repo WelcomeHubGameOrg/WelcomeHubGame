@@ -28,7 +28,12 @@ public class DialogueScript : MonoBehaviour
     private string currentLine;
 
     [Header("Player Data")]
-    [SerializeField] private string playerName;
+    [SerializeField] private string playerName, playerTheyPronoun, playerThemPronoun;
+
+    [SerializeField] private Sprite playerSprite;
+
+    [SerializeField] private Sprite[] playerSprites;
+
 
     private int index;
 
@@ -58,10 +63,10 @@ public class DialogueScript : MonoBehaviour
     {
         textComponent.text = string.Empty;
 
-        if (currentEvent.speakerOneSprite != null)
+        if (currentEvent.playerPresent)
         {
             speakerOneImage.gameObject.SetActive(true);
-            speakerOneImage.sprite = currentEvent.speakerOneSprite;
+            speakerOneImage.sprite = playerSprite;
         }
         else
         {
@@ -90,7 +95,8 @@ public class DialogueScript : MonoBehaviour
         // Find instances of names in text and replace them with player's stored name
         currentLine = currentEvent.messages[index];
         currentLine = currentLine.Replace("[name]", playerName);
-
+        currentLine = currentLine.Replace("[they]", playerTheyPronoun);
+        currentLine = currentLine.Replace("[them]", playerThemPronoun);
 
         //foreach (char c in currentEvent.messages[index].ToCharArray())
         foreach (char c in currentLine.ToCharArray())

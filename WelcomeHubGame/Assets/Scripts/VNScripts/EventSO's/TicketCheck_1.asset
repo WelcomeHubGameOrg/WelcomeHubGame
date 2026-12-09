@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
   m_Name: TicketCheck_1
   m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
-  speakerOneSprite: {fileID: 21300000, guid: ecc0f2feceedbe14483ec8d0e414c368, type: 3}
+  playerPresent: 0
   speakerTwoSprite: {fileID: 21300000, guid: ecc0f2feceedbe14483ec8d0e414c368, type: 3}
+  dialogueBackground: {fileID: 21300000, guid: 8be5f0b42448ca0409497ccd1253ff25, type: 3}
   messages:
-  - '"Thank you, have a nice day"'
+  - '"Thank [they] [them], have a nice day"'
   - It is good you had that ticket!
   answers: []
   branches: []
-  dialogueBackground: {fileID: 21300000, guid: 8be5f0b42448ca0409497ccd1253ff25, type: 3}

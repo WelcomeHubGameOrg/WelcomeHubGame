@@ -6,7 +6,7 @@ public class DialogueEvent : ScriptableObject
 {
     [Header("Dialogue Sprites")]
 
-    public Sprite speakerOneSprite;
+    public bool playerPresent;
 
     public Sprite speakerTwoSprite;
 
