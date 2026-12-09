@@ -39,13 +39,6 @@ public class StairsWinScreen : MonoBehaviour
             return;
         }
 
-        // Keep the panel itself and its background Image,
-        // but remove its old child objects.
-        foreach (Transform child in winPanel.transform)
-        {
-            Destroy(child.gameObject);
-        }
-
         BuildContents();
         winPanel.SetActive(false);
     }
