@@ -270,7 +270,7 @@ Goal: the longer the streak, the stronger the feedback, so the player wants to k
 - A small line **always** explains the price: "(One student lunch costs €2.95, €X more to go!)" when N is 0, otherwise "(…, €X left over)". Changed 2026-11-30 at the user's request (it used to show only when N was 0).
 - "You learned" list: the feedback sentences of the items the player got wrong (max 5, no duplicates).
 - **Online top scores (user decision 2026-12-09):** like Hiking, Blueberry, Self Check-out and Bottle Return, a finished round sends its score to the team backend (`MinigameApiClient.SubmitScoreAsync`) and the end screen shows the top `leaderboardCount` (5) to the right of the "You learned" list, with the current player marked "(you)". Leaving before the round ends sends nothing. A failed inspection still sends its score. If no player is saved on the device (scene started without the main menu) nothing is sent, but the list is still shown. Backend errors never block the game: the list says "Not available right now."
-  - **Switched off until the backend knows this minigame:** `RoundConfig.minigameId` is 0, so nothing is sent and the list is not built. On 2026-12-09 the backend listed ids 1 Hiking, 2 Blueberry, 3 SelfCheckout, 4 BottleReturn, 5 StairsOfMalmin; "Recycling" must be added by the backend owner, then the id goes into `RoundConfig_Default` (§12).
+  - **Switched on 2026-12-09 with backend id 6** (`RoundConfig.minigameId`; 0 would switch it off: nothing sent, list not built). History: On 2026-12-09 the backend listed ids 1 Hiking, 2 Blueberry, 3 SelfCheckout, 4 BottleReturn, 5 StairsOfMalmin; "Recycling" must be added by the backend owner, then the id goes into `RoundConfig_Default` (§12).
 - Buttons: **Play again**, **Back to map** (uses the team's scene-return method from §9.6).
 
 ### 7.4 Pause
@@ -441,7 +441,8 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - [ ] Pizza box with grease stains: Kartonki or Bio/Seka per HSY?
 - [ ] Are bin colours standardised in HOAS buildings? Get a photo if possible.
 - [x] Minigame results: the map gets `Finish(bool won)`; the score goes to the backend via `MinigameApiClient.SubmitScoreAsync` like the other minigames (§7.3, §14 updated 2026-12-09).
-- [ ] **Ask the backend owner to register "Recycling"** and put the returned id into `RoundConfig_Default.minigameId` (0 = online highscores off). Then test submit + top list in the editor and in WebGL.
+- [x] Backend id: **6** ("Recycling" registered on 2026-12-09; `RoundConfig_Default.minigameId` = 6).
+- [ ] Test score submit + top list in the editor (via the main menu, so a player exists) and in WebGL; check the two-column end screen fits.
 - [ ] What counts as "won" for `MinigameController.Finish(bool)`? Implemented as ≥ 1 star (`minStarsToWin`) — confirm with the team.
 - [x] Minigame folder → `Assets/Minigames/Recycling/`; scene stays `Assets/Scenes/Recycling.unity` (user, 2026-11-29).
 - [x] Bin icons: Canva AI photos of Finnish courtyard bins + reverse vending machine (2026-11-29, §10).
@@ -505,3 +506,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-12-09 | **23 new non-pantti items (user request: more variety, incl. cat litter):** 4 Bio, 4 Kartonki, 3 Paperi, 3 Metalli, 2 Muovi, 7 Seka (§6), checked against HSY sorting pages; chip bag question answered → Muovi (§5, §12). Pool is 52 random items + the can bag. Pantti counts and money balance unchanged. No pictures yet: they show a paper name card (§10, `PROMPTS.md`). | Claude |
 | 2026-12-09 | Pictures for the 23 new items: Canva AI photos with the shared prompt style, cut into stickers with `Tools~/sticker.py` and assigned to the item assets (§10). | Claude |
 | 2026-12-09 | **Online highscores (user decision):** `RecyclingHighscores` sends the score of a finished round to the team backend and the end screen shows the top 5 (§7.3, §9.4, §14). Switched off (`minigameId` 0) until the backend owner registers "Recycling" (§12). Compiles clean; not testable until the id exists. | Claude |
+| 2026-12-09 | Online highscores switched on: backend id 6 for "Recycling" (§7.3, §12). Not yet play-tested. | Claude |
