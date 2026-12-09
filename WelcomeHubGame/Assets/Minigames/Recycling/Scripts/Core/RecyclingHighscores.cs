@@ -33,6 +33,11 @@ namespace WelcomeHub.Minigames.Recycling
             if (!Enabled) return false;
 
             string guid = CurrentPlayerGuid();
+#if UNITY_EDITOR
+            // In the editor the scene is usually started on its own, without the main menu that creates the
+            // player. Register a test player once (same as the Self Check-out minigame) so scores can be tested.
+            if (string.IsNullOrEmpty(guid)) guid = await RegisterEditorTesterAsync();
+#endif
             if (string.IsNullOrEmpty(guid))
             {
                 Debug.Log("[Recycling] No saved player (scene started without the main menu): score not submitted.");
@@ -76,6 +81,17 @@ namespace WelcomeHub.Minigames.Recycling
                 return null;
             }
         }
+
+#if UNITY_EDITOR
+        private static async Task<string> RegisterEditorTesterAsync()
+        {
+            var session = PlayerSessionManager.Instance;
+            if (session == null) return null;
+            var player = await session.RegisterNewPlayerAsync($"EditorTester_{UnityEngine.Random.Range(1000, 10000)}");
+            if (player != null) Debug.Log($"[Recycling] Registered editor test player '{player.username}'.");
+            return player?.guid;
+        }
+#endif
 
         private static string CurrentPlayerGuid()
         {
