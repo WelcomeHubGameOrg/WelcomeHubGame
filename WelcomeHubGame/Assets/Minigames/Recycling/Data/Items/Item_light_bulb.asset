@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8e30099879a4437b89ceee5193fb643, type: 3}
+  m_Name: Item_light_bulb
+  m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
+  id: light_bulb
+  displayName: "Old light bulb"
+  sprite: {fileID: 21300000, guid: 9e371b6537004bd5a2975ecc31090935, type: 3}
+  correctTarget: 6
+  depositValue: 0
+  isTrap: 1
+  feedbackText: "Incandescent and halogen bulbs are mixed waste. LEDs go to e-waste."
+  material: 0

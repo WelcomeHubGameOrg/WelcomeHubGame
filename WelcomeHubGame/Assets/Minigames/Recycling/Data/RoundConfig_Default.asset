@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d5315595c9440f4838be81a1fe21401, type: 3}
+  m_Name: RoundConfig_Default
+  m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.RoundConfig
+  itemPool:
+  - {fileID: 11400000, guid: cec8b4a7118346a2baa10b69e9d8bc94, type: 2}
+  - {fileID: 11400000, guid: 1048b6629d694721bdbec42dcfd6be1a, type: 2}
+  - {fileID: 11400000, guid: 2645a19db3bf4ab5ae9bfea074c1dc25, type: 2}
+  - {fileID: 11400000, guid: 91183661cc7c406aa8700538a3e1402b, type: 2}
+  - {fileID: 11400000, guid: 0987992b680048bbb3035cf3d3f5baf1, type: 2}
+  - {fileID: 11400000, guid: a0dc867c1e5b4aceaa13e1bdb42d4ce4, type: 2}
+  - {fileID: 11400000, guid: 0251372a13d44a95b6e93f51b50965a1, type: 2}
+  - {fileID: 11400000, guid: 3dee6b800e8d46408332330dd791c269, type: 2}
+  - {fileID: 11400000, guid: 23508f8a7dc344998fad23eb9a0ab84a, type: 2}
+  - {fileID: 11400000, guid: 6dea259e804f49ab8a8074ac38644dc3, type: 2}
+  - {fileID: 11400000, guid: 2ee572ce488b4dea8fc0ec0f2f651f1d, type: 2}
+  - {fileID: 11400000, guid: 14337b31a73d4e09bada115a88bdc660, type: 2}
+  - {fileID: 11400000, guid: 6471edddac894f0a897e91a8ef8f0734, type: 2}
+  - {fileID: 11400000, guid: 9520b58824df4daa86c779fed94c5773, type: 2}
+  - {fileID: 11400000, guid: 181bc09cd6984a4a87326021e5ef32ce, type: 2}
+  - {fileID: 11400000, guid: 4dec438f62fd4c0abb26f7d8630a17e8, type: 2}
+  - {fileID: 11400000, guid: 068d2292808d4322a6eed801cb8bd020, type: 2}
+  - {fileID: 11400000, guid: ec36a032e1a2489cb54cb03602692b5f, type: 2}
+  - {fileID: 11400000, guid: 1df63c82618545f785ff802e23f5689f, type: 2}
+  - {fileID: 11400000, guid: 68880a2642b04044bc743909b9dd2e26, type: 2}
+  - {fileID: 11400000, guid: 222c30664c08498ea815b10eab5b4910, type: 2}
+  - {fileID: 11400000, guid: 9eb34e87bdc343218c37ffe5418d4e94, type: 2}
+  - {fileID: 11400000, guid: d504bc93cb7b4b02bb63354704947d15, type: 2}
+  - {fileID: 11400000, guid: 34e49e2778ee49a8ad6739bd8f0183b4, type: 2}
+  - {fileID: 11400000, guid: c99b8553b008410d8b0c8d75cd50a93a, type: 2}
+  - {fileID: 11400000, guid: a7745be7f66241549071d8e845fed0dd, type: 2}
+  - {fileID: 11400000, guid: 6511421b2abd4d4a84b1e0a1db0ae577, type: 2}
+  - {fileID: 11400000, guid: 5d946f18349e4a98b4acefd1ac39891f, type: 2}
+  - {fileID: 11400000, guid: 0d71eae1f0b841fd8347e281e3193f2e, type: 2}
+  - {fileID: 11400000, guid: 39a0d640005447e88d0d11182fec4827, type: 2}
+  - {fileID: 11400000, guid: 963c0da802134a23b38a8ca88df0b236, type: 2}
+  - {fileID: 11400000, guid: 13325c797a58457c9d307bd03cc50841, type: 2}
+  - {fileID: 11400000, guid: db8e327d6b664188862ebedae18a949e, type: 2}
+  - {fileID: 11400000, guid: 5961cb8625e04df88c871a232450133b, type: 2}
+  - {fileID: 11400000, guid: 7f845d6a2d4d48209e401e0dcf6f3ba9, type: 2}
+  - {fileID: 11400000, guid: 937e1a70c62a406a874c40ecc3523749, type: 2}
+  - {fileID: 11400000, guid: b4519f0b456743a99eaa612c77939ca5, type: 2}
+  - {fileID: 11400000, guid: 7e7c7c31dfb848b1b24898976e9f12f5, type: 2}
+  - {fileID: 11400000, guid: 98c06ab50e494110843b24403e7053a8, type: 2}
+  - {fileID: 11400000, guid: 92be5594b24e46a890b1e64c74be1e3d, type: 2}
+  - {fileID: 11400000, guid: 5fa651e39d9c4515a9492ca392399a7f, type: 2}
+  - {fileID: 11400000, guid: 93b9bdd9e5d6492ca1bd26310cd067da, type: 2}
+  - {fileID: 11400000, guid: 2a833267b6f84ca0a1cf326c12ae17e4, type: 2}
+  - {fileID: 11400000, guid: ae6960ce0e0f4bd18f116a008af21d6f, type: 2}
+  - {fileID: 11400000, guid: 197bc2c7ba09481da1dc864cf24f7fd5, type: 2}
+  - {fileID: 11400000, guid: 2c068369b0ef4c7f98a0a7bd7f8ec889, type: 2}
+  - {fileID: 11400000, guid: 84097dc0687c40b2990b655cd2b82f01, type: 2}
+  - {fileID: 11400000, guid: d0fb7e214216414dafc43b2c2b1dc47d, type: 2}
+  - {fileID: 11400000, guid: b73392bd5f0f415c983eb2d74bbce64f, type: 2}
+  - {fileID: 11400000, guid: e528e4da3522446e8014c6203e7adeda, type: 2}
+  - {fileID: 11400000, guid: baf9c81982b24da19849bd3b5f2aa9f7, type: 2}
+  - {fileID: 11400000, guid: aa31426c989645b38a44e6b8cf62244c, type: 2}
+  guaranteedItems:
+  - {fileID: 11400000, guid: a1c4523b58c94da4b3f0bd7f5def9c90, type: 2}
+  targets:
+  - {fileID: 11400000, guid: fee20399c7614af29f1bb5dacb9fa072, type: 2}
+  - {fileID: 11400000, guid: 39508b9cbe0041bcac0a477b09a6f289, type: 2}
+  - {fileID: 11400000, guid: 4f9ac5f3b6504fc3897c37a20a245a75, type: 2}
+  - {fileID: 11400000, guid: bda2f3cc611c43348cd61afcb164cb96, type: 2}
+  - {fileID: 11400000, guid: 3cd175915f724344b3b9381d888aef93, type: 2}
+  - {fileID: 11400000, guid: a91872e2212a45bb858e5ab1488289d9, type: 2}
+  - {fileID: 11400000, guid: 2b40ad3bb983474884f65313f16eb4d9, type: 2}
+  - {fileID: 11400000, guid: 349e96c44e984de39bfe5e8bd8b56024, type: 2}
+  roundDuration: 90
+  itemsPerRound: 45
+  minPanttiItems: 11
+  minTrapItems: 3
+  minGapBetweenPantti: 1
+  refillBatchSize: 20
+  refillMinPantti: 4
+  beltSpeedStart: 120
+  beltSpeedEnd: 170
+  itemGap: 20
+  rushDuration: 20
+  rushSpeedMultiplier: 1.5
+  pointsCorrect: 100
+  comboBonusStep: 20
+  comboBonusCap: 200
+  wrongPenalty: 50
+  missPenalty: 50
+  threeStarRatio: 0.9
+  twoStarRatio: 0.7
+  oneStarRatio: 0.4
+  minStarsToWin: 1
+  messMax: 10
+  messPerMiss: 1
+  messPerWrong: 1
+  messCleanPerCorrect: 0.25
+  comboFeedback: {fileID: 11400000, guid: 2a61ed2b788147e09ea32113d5f2504c, type: 2}
+  minigameId: 6
+  leaderboardCount: 5
+  headingFont: {fileID: 12800000, guid: 030f5891c24e4dc99ef7d6f9ea16e07f, type: 3}
+  bodyFont: {fileID: 12800000, guid: f985b779885d488782ea432bf4707d9c, type: 3}
+  panttiBadge: {fileID: 21300000, guid: 464174121d924e9da849d3cc077904c2, type: 3}
+  studentLunchPrice: 2.95
+  panttiWrongBins:
+  - 4
+  - 5
+  - 3
+  panttiInBinFeedback: "This has a deposit — return it to the store machine and get money back!"
+  feedbackDuration: 2.5
+  maxLearnedEntries: 5
+  missedPrefix: "Missed! "
+  introTitle: "The Morning After — Recycling at HOAS"
+  introStory: "Last night's party was legendary. This morning the housing inspection is coming! Sort the mess into the right bins before time runs out, and return the pantti bottles and cans for some lunch money."
+  tutorialText: "• Drag each item from the conveyor onto the correct bin.\n• Bottles and cans with the pantti mark go to the Pantti machine. You get money back!\n• Wrong bin? A short tip explains the rule.\n• Sort every item before it reaches the end of the conveyor.\n• Misses and wrong bins fill the Mess bar. If it fills up, the inspection fails!"
+  gameHint: "Drag each item into the right bin. Pantti bottles and cans go to the machine!"
+  endTitle: "Inspection time!"
+  inspectionFailedTitle: "Inspection failed!"
+  useFixedSeed: 0
+  seed: 12345

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e760c04b2f9242e4bc5872dde9b024ba, type: 3}
+  m_Name: RecyclingAudioSet_Default
+  m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.RecyclingAudioSet
+  correct: 630
+  combo: 630
+  wrong: 631
+  cueVolume: 0.6
+  materialSounds:
+  - material: 0
+    sounds: 58020000590200005a0200005b0200005c020000
+  - material: 1
+    sounds: 5d0200005e0200005f0200006002000061020000
+  - material: 2
+    sounds: 6202000063020000640200006502000066020000
+  - material: 3
+    sounds: 670200006802000069020000
+  - material: 4
+    sounds: 6a0200006b0200006c020000
+  - material: 5
+    sounds: 6d0200006e0200006f0200007002000071020000
+  - material: 6
+    sounds: 72020000
+  pickup: 627
+  panttiCoins: 628
+  click: 632
+  knock: 629
+  knockRepeatDelay: 0.25
+  comboMilestone: 629
+  comboMilestonePaper: 619
+  comboMilestoneDelay: 0.12
+  comboLost: 633
+  jingleWin: 634
+  jingleLose: 635
+  musicLoop: 600
+  loseMusic: 601
+  comboSoundFrom: 3
+  comboPitchStep: 0.05
+  comboPitchMax: 1.5
+  sfxVolume: 1

@@ -23,14 +23,57 @@ public class GameManager : MonoBehaviour
     public bool B = false;
     public bool C = false;
     public bool D = false;
+    //public bool E = false;
 
-    public float PlayerMoney;
+    [SerializeField] private float startingBudget = 100f;
+    public float PlayerMoney => orientationSave.hasPlayerMoney
+    ? orientationSave.playerMoney
+    : startingBudget;
 
+    [Header("Cookie saving")]
+    private OrientationSave orientationSave = new OrientationSave();
+    public PlayMode SelectedMode => orientationSave.mode;
+    public string StoryName => orientationSave.storyName;
+    public StoryGender SelectedStoryGender => orientationSave.storyGender;
+    public StudentType SelectedStudentType => orientationSave.studentType;
+
+    public void SetPlayMode(PlayMode mode)
+    {
+        orientationSave.mode = mode;
+        orientationSave.Write();
+    }
+    public void BeginStory(
+    string playerName,
+    StoryGender gender,
+    StudentType studentType,
+    Vector2 startPosition)
+    {
+        orientationSave.storyName = playerName;
+        orientationSave.storyGender = gender;
+        orientationSave.studentType = studentType;
+        orientationSave.mapPosition = startPosition;
+        orientationSave.hasMapPosition = true;
+        orientationSave.mode = PlayMode.Story;
+        orientationSave.Write();
+    }
+    public void SaveMapPosition(Vector2 position)
+    {
+        orientationSave.mapPosition = position;
+        orientationSave.hasMapPosition = true;
+        orientationSave.Write();
+    }
+
+    public bool TryGetMapPosition(out Vector2 position)
+    {
+        position = orientationSave.mapPosition;
+        return orientationSave.hasMapPosition;
+    }
     private void Awake()
     {
         if (!Instance) {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            orientationSave = OrientationSave.Load();
         }
         else
         {
@@ -75,5 +118,12 @@ public class GameManager : MonoBehaviour
         B = false;
         C = false;
         D = false;
+    }
+    public void SpendMoney(float amount)
+    {
+        float remaining = PlayerMoney - amount;
+        orientationSave.playerMoney = Mathf.Round(remaining * 100f) / 100f;
+        orientationSave.hasPlayerMoney = true;
+        orientationSave.Write();
     }
 }

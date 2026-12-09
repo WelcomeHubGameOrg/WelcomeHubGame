@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class UI : MonoBehaviour
@@ -13,17 +14,102 @@ public class UI : MonoBehaviour
     public TMP_Text TicketZoneText;
     public TMP_Text PlayerMoneyDisplay;
 
+    [Header("Story-Related")]
+    public GameObject StoryPanelStart;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [SerializeField] private MoveMap moveMap;
+
+    [Header("Story setup")]
+    [SerializeField] private GameObject modeChoiceStep;
+    [SerializeField] private GameObject nameStep;
+    [SerializeField] private GameObject genderStep;
+    [SerializeField] private GameObject studentTypeStep;
+    [SerializeField] private TMP_InputField storyNameInput;
+    [SerializeField] private TMP_Text storyNameError;
+    [SerializeField] private RectTransform airportStart;
+    [SerializeField] private RectTransform homeStart;
+
+    private string pendingStoryName;
+    private StoryGender pendingStoryGender;
+    [SerializeField] private TMP_Text phoneTitle;
+    
+    [Header("Player portrate")]
+    [SerializeField] private Image playerPortrait;
+    [SerializeField] private Sprite malePortrait;
+    [SerializeField] private Sprite femalePortrait;
+    [SerializeField] private Sprite nonBinaryPortrait;
+    [SerializeField] private Sprite defaultPortrait;
+
+    private void Start()
     {
-        
+        SetWelcomeVisible(GameManager.Instance.SelectedMode == PlayMode.Unselected);
+        RefreshMoneyDisplay();
+        RefreshPlayerPortrait();
+    }
+    public void ChooseStory()
+    {
+        ShowStoryStep(nameStep);
+        storyNameInput.ActivateInputField();
     }
 
-    // Update is called once per frame
-    void Update()
+    public void ConfirmStoryName()
     {
+        string enteredName = storyNameInput.text.Trim();
+        if (string.IsNullOrEmpty(enteredName))
+        {
+            storyNameError.text = "Enter a name to continue.";
+            return;
+        }
+
+        pendingStoryName = enteredName;
+        storyNameError.text = string.Empty;
+        ShowStoryStep(genderStep);
+    }
+
+    public void ChooseMale() => ChooseGender(StoryGender.Male);
+    public void ChooseFemale() => ChooseGender(StoryGender.Female);
+    public void ChooseNonBinary() => ChooseGender(StoryGender.NonBinary);
+
+    private void ChooseGender(StoryGender gender)
+    {
+        pendingStoryGender = gender;
+        ShowStoryStep(studentTypeStep);
+    }
+
+    public void ChooseExchangeStudent() => FinishStory(StudentType.Exchange, airportStart);
+    public void ChooseFinnishStudent() => FinishStory(StudentType.Finnish, homeStart);
+
+    private void FinishStory(StudentType studentType, RectTransform startPoint)
+    {
+        Vector2 startPosition = TravelManager.instance.PlacePlayerAt(startPoint);
+        GameManager.Instance.BeginStory(
+            pendingStoryName, pendingStoryGender, studentType, startPosition);
         
+        RefreshPlayerPortrait();
+        SetWelcomeVisible(false);
+    }
+
+    private void ShowStoryStep(GameObject step)
+    {
+        modeChoiceStep.SetActive(step == modeChoiceStep);
+        nameStep.SetActive(step == nameStep);
+        genderStep.SetActive(step == genderStep);
+        studentTypeStep.SetActive(step == studentTypeStep);
+    }
+    
+    public void ChooseSandbox()
+    {
+        GameManager.Instance.SetPlayMode(PlayMode.Sandbox);
+        RefreshPlayerPortrait();
+        SetWelcomeVisible(false);
+    }
+
+    private void SetWelcomeVisible(bool visible)
+    {
+        StoryPanelStart.SetActive(visible);
+
+        if (moveMap != null)
+            moveMap.enabled = !visible;
     }
 
     // Opening HSL Related Panels
@@ -100,7 +186,60 @@ public class UI : MonoBehaviour
     }
     public void PayTicketPrice(float price)
     {
-        GameManager.Instance.PlayerMoney -= price;
-        PlayerMoneyDisplay.text = GameManager.Instance.PlayerMoney.ToString() + " €";
+        GameManager.Instance.SpendMoney(price);
+        RefreshMoneyDisplay();
+    }
+    private void RefreshMoneyDisplay()
+    {
+        if (PlayerMoneyDisplay != null)
+            PlayerMoneyDisplay.text = $"{GameManager.Instance.PlayerMoney:0.00} €";
+    }
+    public void ClearGameSave()
+    {
+        OrientationSave.DeleteCookie();
+        PlayerSessionManager.ClearSession();
+        BrowserCookies.ReloadPage();
+    }
+
+    public void RefreshPhoneTitle()
+    {
+        if (phoneTitle == null)
+            return;
+
+        GameManager gameManager = GameManager.Instance;
+
+        if (gameManager == null ||
+            gameManager.SelectedMode != PlayMode.Story ||
+            string.IsNullOrWhiteSpace(gameManager.StoryName))
+        {
+            phoneTitle.text = "Phone";
+            return;
+        }
+
+        phoneTitle.text = $"{gameManager.StoryName}'s Phone";
+    }
+    private void RefreshPlayerPortrait()
+    {
+        if (playerPortrait == null)
+            return;
+
+        GameManager gameManager = GameManager.Instance;
+        StoryGender gender = gameManager.SelectedMode == PlayMode.Story
+            ? gameManager.SelectedStoryGender
+            : StoryGender.Unselected;
+
+        Sprite portrait = gender switch
+        {
+            StoryGender.Male => malePortrait,
+            StoryGender.Female => femalePortrait,
+            StoryGender.NonBinary => nonBinaryPortrait,
+            _ => defaultPortrait
+        };
+
+        if (portrait == null)
+            portrait = defaultPortrait;
+
+        playerPortrait.sprite = portrait;
+        playerPortrait.enabled = portrait != null;
     }
 }
