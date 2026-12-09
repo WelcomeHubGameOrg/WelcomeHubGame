@@ -44,6 +44,9 @@ namespace WelcomeHub.Minigames.Recycling
         private const float TargetRowBottom = 24f;
         private const float FloorHeight = 150f;
         private const float SignHeight = 96f;
+        private const string BeltSurfaceName = "BeltSurface";
+        // Distance between two ribs of the belt texture (PH_Belt): the surface repeats after this many px.
+        private const float BeltRibSpacing = 32f;
         private static readonly Vector2 ItemSize = new Vector2(230f, 230f);
 
         private static readonly Color TopBar = new Color(0.12f, 0.14f, 0.14f);
@@ -108,6 +111,7 @@ namespace WelcomeHub.Minigames.Recycling
             UiFactory.Stretch(dragLayer);
             view.Spawner = canvasGo.AddComponent<ItemSpawner>();
             view.Spawner.Setup(lane, dragLayer, _ui, ItemSize, 24f, _config.PanttiBadge);
+            view.Spawner.SetBeltSurface((RectTransform)lane.Find(BeltSurfaceName), BeltRibSpacing);
 
             if (_config.ComboFeedback != null)
                 view.Combo = BuildComboFeedback(canvasRt, gameRoot, _config.ComboFeedback);
@@ -221,8 +225,10 @@ namespace WelcomeHub.Minigames.Recycling
 
         private RectTransform BuildConveyor(RectTransform parent)
         {
-            var belt = _ui.CreateTiled("Conveyor", parent, _ui.BeltSprite).rectTransform;
+            var belt = _ui.CreateRect("Conveyor", parent);
             TopStrip(belt, ConveyorTop, ConveyorHeight);
+            // The rubber surface is a child, so ItemSpawner can scroll it with the items.
+            UiFactory.Stretch(_ui.CreateTiled(BeltSurfaceName, belt, _ui.BeltSprite).rectTransform);
 
             // Steel side rails, each with a shadow line on the belt side.
             TopStrip(_ui.CreateImage("RailTop", belt, Rail, false).rectTransform, 0f, 14f);
@@ -285,6 +291,7 @@ namespace WelcomeHub.Minigames.Recycling
             var rt = card.rectTransform;
             var textColor = UiFactory.ReadableTextOn(data.Color);
             bool hasPicture = data.Icon != null;
+            RectTransform pictureRect = null;
 
             var highlight = _ui.CreateImage("Highlight", rt, new Color(1f, 1f, 1f, 0.25f));
             UiFactory.Stretch(highlight.rectTransform);
@@ -313,7 +320,14 @@ namespace WelcomeHub.Minigames.Recycling
                 var picture = _ui.CreateImage("Picture", rt, Color.white, false);
                 picture.sprite = data.Icon;
                 picture.preserveAspect = true;
-                UiFactory.Stretch(picture.rectTransform, 6f, 6f, SignHeight + 8f, 0f);
+                // Pivot at the bottom: the bin squashes onto the floor, not around its middle.
+                var prt = picture.rectTransform;
+                prt.anchorMin = Vector2.zero;
+                prt.anchorMax = Vector2.one;
+                prt.pivot = new Vector2(0.5f, 0f);
+                prt.offsetMin = new Vector2(6f, 0f);
+                prt.offsetMax = new Vector2(-6f, -(SignHeight + 8f));
+                pictureRect = prt;
                 var pictureShadow = picture.gameObject.AddComponent<Shadow>();
                 pictureShadow.effectColor = new Color(0f, 0f, 0f, 0.4f);
                 pictureShadow.effectDistance = new Vector2(3f, -4f);
@@ -337,7 +351,7 @@ namespace WelcomeHub.Minigames.Recycling
             UiFactory.Stretch(flash.rectTransform);
 
             var target = card.gameObject.AddComponent<SortTarget>();
-            target.Setup(data, highlight, flash);
+            target.Setup(data, highlight, flash, pictureRect, sign);
             return target;
         }
 

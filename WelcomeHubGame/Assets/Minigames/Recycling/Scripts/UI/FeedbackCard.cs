@@ -3,16 +3,21 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Short explanation shown after a wrong sort or a miss; fades out on its own. The game keeps running.</summary>
+    /// <summary>
+    /// Short explanation shown after a wrong sort or a miss: slaps in, then fades out on its own.
+    /// The game keeps running.
+    /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class FeedbackCard : MonoBehaviour
     {
         private const float FadeTime = 0.3f;
+        private const float PopTime = 0.28f;
 
         private CanvasGroup _group;
         private TextMeshProUGUI _text;
         private float _duration = 2.5f;
         private float _timer;
+        private float _shown;
         private RecyclingGameManager _manager;
 
         /// <summary>Assigns the label and how long the card stays visible.</summary>
@@ -40,6 +45,7 @@ namespace WelcomeHub.Minigames.Recycling
         {
             _text.text = message;
             _timer = _duration;
+            _shown = 0f;
             _group.alpha = 1f;
         }
 
@@ -53,8 +59,15 @@ namespace WelcomeHub.Minigames.Recycling
         private void Update()
         {
             if (_timer <= 0f) return;
-            _timer -= Time.deltaTime;
+            float dt = Time.deltaTime;
+            _timer -= dt;
+            _shown += dt;
             _group.alpha = Mathf.Clamp01(_timer / FadeTime);
+
+            // Slaps onto the wall: pops in a little too big and settles, with a short sideways rattle.
+            float t = Mathf.Clamp01(_shown / PopTime);
+            transform.localScale = Vector3.one * Mathf.LerpUnclamped(0.86f, 1f, Ease.OutBack(t));
+            transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(_shown * 40f) * 2.2f * (1f - t));
         }
 
         private void HandleRoundEnded(RoundResult _) => Hide();

@@ -285,7 +285,7 @@ namespace WelcomeHub.Minigames.Recycling
                 RaiseComboLost(comboBefore);
             }
 
-            _view.Spawner.Remove(item);
+            _view.Spawner.Remove(item, isCorrect ? ItemExit.IntoBin : ItemExit.Rejected, target.DropPoint);
             OnItemSorted?.Invoke(data, isCorrect);
             OnScoreChanged?.Invoke(_score.Score);
             OnComboChanged?.Invoke(_score.Combo);
@@ -320,7 +320,7 @@ namespace WelcomeHub.Minigames.Recycling
             RecordLearned(data.FeedbackText);
             OnFeedback?.Invoke(config.MissedPrefix + data.FeedbackText);
             _audio.PlayWrong();
-            _view.Spawner.Remove(item);
+            _view.Spawner.Remove(item, ItemExit.FellOff);
 
             OnItemMissed?.Invoke(data);
             OnScoreChanged?.Invoke(_score.Score);
@@ -347,6 +347,7 @@ namespace WelcomeHub.Minigames.Recycling
             _pendingMisses.Clear();
             _view.Spawner.SetInteractable(false);
             _view.Spawner.Clear();
+            _view.Spawner.BeltSpeed = 0f;
 
             int stars = _score.CalculateStars();
             _lastResult = new RoundResult(_score.Score, _score.Correct, _score.Wrong, _score.Missed, stars,

@@ -130,6 +130,8 @@ namespace WelcomeHub.Minigames.Recycling
             var face = CreateImage("Face", edge.transform, background);
             Stretch(face.rectTransform, 0f, 0f, 0f, ButtonEdge);
 
+            edge.gameObject.AddComponent<PressButton>().Setup(face.rectTransform, ButtonEdge, ButtonEdge - 2f);
+
             var button = edge.gameObject.AddComponent<Button>();
             button.targetGraphic = face;
             if (onClick != null) button.onClick.AddListener(onClick);

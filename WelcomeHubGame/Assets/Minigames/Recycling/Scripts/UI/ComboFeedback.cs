@@ -6,8 +6,9 @@ using UnityEngine.UI;
 namespace WelcomeHub.Minigames.Recycling
 {
     /// <summary>
-    /// Combo juice (§7.2.1): counter "xN" that pops and grows with the streak, floating points, sparkles from the bin,
-    /// milestone banners with screen shake, a pulsing edge glow at high combos, and a "Combo lost" break effect.
+    /// Combo juice (§7.2.1, §7.2.2): counter "xN" that springs and grows with the streak, floating points, paper
+    /// confetti thrown out of the bin, milestone banners with screen shake, a pulsing edge glow at high combos, and
+    /// a "Combo lost" break effect.
     /// Listens to manager events only.
     /// </summary>
     public sealed class ComboFeedback : MonoBehaviour
@@ -22,9 +23,19 @@ namespace WelcomeHub.Minigames.Recycling
             public float Life;
             public float Age;
             public Color Color;
+            // Air resistance (per second); 0 = none.
+            public float Drag;
+            // Seconds of the scale-in pop at the start; 0 = none.
+            public float PopTime;
         }
 
-        private const float SparkleGravity = 900f;
+        private const float ConfettiGravity = 1500f;
+        // Confetti waits until the item has dropped into the bin (see ItemVisual).
+        private const float ConfettiDelay = 0.2f;
+        private const float CounterTilt = -6f;
+        private const float BannerTilt = -3f;
+        private static readonly Color PaperCream = new Color(0.97f, 0.95f, 0.89f);
+        private static readonly Color HazardYellow = new Color(0.98f, 0.78f, 0.16f);
 
         private readonly List<Fx> _fx = new List<Fx>();
         private ComboFeedbackConfig _cfg;
@@ -90,9 +101,8 @@ namespace WelcomeHub.Minigames.Recycling
             _counter.color = color;
             _popTimer = _cfg.PopDuration;
 
-            Vector2 at = TopCenterOf(target);
-            SpawnPopup("+" + points, at, color, Mathf.Max(36f, size * 0.55f));
-            SpawnSparkles(at, _cfg.SparklesOf(combo), color);
+            SpawnPopup("+" + points, TopCenterOf(target), color, Mathf.Max(36f, size * 0.55f));
+            SpawnConfetti(LocalOf(target.DropPoint), _cfg.SparklesOf(combo), target.Data.Color, color);
 
             if (!_cfg.IsMilestone(combo)) return;
             _shakeAmplitude = _cfg.ShakeOf(combo);
@@ -143,6 +153,8 @@ namespace WelcomeHub.Minigames.Recycling
             if (_counter != null) _counter.gameObject.SetActive(false);
             if (_banner != null) _banner.gameObject.SetActive(false);
             if (_shakeRoot != null) _shakeRoot.anchoredPosition = Vector2.zero;
+            if (_counter != null) _counter.rectTransform.localRotation = Quaternion.Euler(0f, 0f, CounterTilt);
+            if (_banner != null) _banner.rectTransform.localRotation = Quaternion.Euler(0f, 0f, BannerTilt);
             SetEdgeAlpha(0f);
         }
 
@@ -168,7 +180,9 @@ namespace WelcomeHub.Minigames.Recycling
             if (_popTimer > 0f)
             {
                 _popTimer -= dt;
-                scale = Mathf.Lerp(1f, _cfg.PopScale, Mathf.Clamp01(_popTimer / _cfg.PopDuration));
+                // Starts big and springs back to its size instead of shrinking evenly.
+                float t = 1f - Mathf.Clamp01(_popTimer / _cfg.PopDuration);
+                scale = Mathf.LerpUnclamped(_cfg.PopScale, 1f, Ease.OutBack(t));
             }
 
             if (_combo >= _cfg.Tier3From)
@@ -184,7 +198,7 @@ namespace WelcomeHub.Minigames.Recycling
             if (_bannerTimer <= 0f) return;
             _bannerTimer -= dt;
             float t = 1f - Mathf.Clamp01(_bannerTimer / _cfg.BannerDuration); // 0 → 1
-            float scale = t < 0.15f ? Mathf.Lerp(0.4f, 1.15f, t / 0.15f) : Mathf.Lerp(1.15f, 1f, (t - 0.15f) / 0.2f);
+            float scale = Mathf.LerpUnclamped(0.3f, 1f, Ease.OutElastic(t / 0.45f));
             _banner.rectTransform.localScale = Vector3.one * scale;
             var c = _banner.color;
             c.a = t > 0.75f ? Mathf.Clamp01((1f - t) / 0.25f) : 1f;
@@ -197,7 +211,10 @@ namespace WelcomeHub.Minigames.Recycling
             if (_shakeTimer <= 0f) return;
             _shakeTimer -= dt;
             float strength = _shakeAmplitude * Mathf.Clamp01(_shakeTimer / _cfg.ShakeDuration);
-            _shakeRoot.anchoredPosition = _shakeTimer > 0f ? Random.insideUnitCircle * strength : Vector2.zero;
+            // Two sine waves instead of random jumps: a rattle, not a flicker.
+            _shakeRoot.anchoredPosition = _shakeTimer > 0f
+                ? new Vector2(Mathf.Sin(_time * 61f), Mathf.Cos(_time * 47f)) * strength
+                : Vector2.zero;
         }
 
         private void UpdateFx(float dt)
@@ -205,7 +222,14 @@ namespace WelcomeHub.Minigames.Recycling
             for (int i = _fx.Count - 1; i >= 0; i--)
             {
                 var fx = _fx[i];
+                bool waiting = fx.Age < 0f;
                 fx.Age += dt;
+                if (waiting && fx.Rect != null)
+                {
+                    if (fx.Age < 0f) continue;
+                    fx.Rect.gameObject.SetActive(true);
+                }
+
                 if (fx.Rect == null || fx.Age >= fx.Life)
                 {
                     if (fx.Rect != null) Destroy(fx.Rect.gameObject);
@@ -213,7 +237,10 @@ namespace WelcomeHub.Minigames.Recycling
                     continue;
                 }
 
+                if (fx.Drag > 0f) fx.Velocity *= Mathf.Exp(-fx.Drag * dt);
                 fx.Velocity.y -= fx.Gravity * dt;
+                if (fx.PopTime > 0f)
+                    fx.Rect.localScale = Vector3.one * Mathf.LerpUnclamped(0.4f, 1f, Ease.OutBack(fx.Age / fx.PopTime));
                 fx.Rect.anchoredPosition += fx.Velocity * dt;
                 fx.Rect.localEulerAngles += new Vector3(0f, 0f, fx.Spin * dt);
                 var c = fx.Color;
@@ -229,7 +256,10 @@ namespace WelcomeHub.Minigames.Recycling
             label.textWrappingMode = TextWrappingModes.NoWrap;
             var rt = label.rectTransform;
             UiFactory.Place(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), localPos, new Vector2(320f, size * 1.4f));
-            AddFx(rt, label, new Vector2(0f, _cfg.PopupRise / _cfg.PopupDuration), 0f, 0f, _cfg.PopupDuration);
+            rt.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-7f, 7f));
+            rt.localScale = Vector3.one * 0.4f;
+            AddFx(rt, label, new Vector2(0f, _cfg.PopupRise / _cfg.PopupDuration), 0f, 0f, _cfg.PopupDuration)
+                .PopTime = 0.2f;
         }
 
         private void SpawnPopupAt(Vector3 worldPos, string text, Color color, float size)
@@ -239,32 +269,56 @@ namespace WelcomeHub.Minigames.Recycling
             SpawnPopup(text, local, color, size);
         }
 
-        private void SpawnSparkles(Vector2 localPos, int count, Color color)
+        // Scraps of paper in the bin's own colour, thrown up out of the bin, tumbling as they fall.
+        private void SpawnConfetti(Vector2 localPos, int count, Color binColor, Color comboColor)
         {
             for (int i = 0; i < count; i++)
             {
-                var dot = _ui.CreateImage("Sparkle", _effects, color, false);
-                dot.sprite = _ui.CircleSprite;
-                float s = Random.Range(10f, 22f);
-                UiFactory.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), localPos,
-                    new Vector2(s, s));
-                float angle = Random.Range(20f, 160f) * Mathf.Deg2Rad;
-                float speed = Random.Range(220f, 520f);
-                var tint = Color.Lerp(color, Color.white, Random.Range(0f, 0.5f));
-                AddFx(dot.rectTransform, dot, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed, SparkleGravity,
-                    0f, Random.Range(0.45f, 0.75f), tint);
+                Color tint;
+                switch (Random.Range(0, 5))
+                {
+                    case 0: tint = PaperCream; break;
+                    case 1: tint = HazardYellow; break;
+                    case 2: tint = comboColor; break;
+                    case 3: tint = Color.Lerp(binColor, Color.white, 0.45f); break;
+                    default: tint = binColor; break;
+                }
+
+                var scrap = _ui.CreateImage("Confetti", _effects, tint, false);
+                var rt = scrap.rectTransform;
+                UiFactory.Place(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), localPos,
+                    new Vector2(Random.Range(10f, 20f), Random.Range(6f, 11f)));
+                rt.localEulerAngles = new Vector3(0f, 0f, Random.Range(0f, 360f));
+
+                float angle = Random.Range(35f, 145f) * Mathf.Deg2Rad;
+                float speed = Random.Range(380f, 760f);
+                float spin = (Random.value < 0.5f ? -1f : 1f) * Random.Range(300f, 900f);
+                var fx = AddFx(rt, scrap, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed, ConfettiGravity,
+                    spin, Random.Range(0.7f, 1.1f));
+                fx.Drag = 1.2f;
+                fx.Age = -ConfettiDelay;
+                rt.gameObject.SetActive(false);
             }
         }
 
-        private void AddFx(RectTransform rt, Graphic graphic, Vector2 velocity, float gravity, float spin, float life,
+        private Fx AddFx(RectTransform rt, Graphic graphic, Vector2 velocity, float gravity, float spin, float life,
             Color? color = null)
         {
-            _fx.Add(new Fx
+            var fx = new Fx
             {
                 Rect = rt, Graphic = graphic, Velocity = velocity, Gravity = gravity, Spin = spin, Life = life,
                 Color = color ?? graphic.color
-            });
+            };
+            _fx.Add(fx);
             if (color.HasValue) graphic.color = color.Value;
+            return fx;
+        }
+
+        private Vector2 LocalOf(Vector3 worldPos)
+        {
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, worldPos);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_effects, screen, null, out var local);
+            return local;
         }
 
         private Vector2 TopCenterOf(SortTarget target)

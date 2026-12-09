@@ -17,6 +17,9 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Drag-and-drop handler.</summary>
         public DraggableItem Drag { get; private set; }
 
+        /// <summary>Pop, tilt, lean and leaving animations.</summary>
+        public ItemVisual Visual { get; private set; }
+
         /// <summary>
         /// Builds the item under <paramref name="parent"/>: its photo as a die-cut sticker with a paper name tag,
         /// or a plain paper card with the name when the item has no picture.
@@ -89,6 +92,7 @@ namespace WelcomeHub.Minigames.Recycling
             item.Data = data;
             item.Mover = card.gameObject.AddComponent<ConveyorMover>();
             item.Drag = card.gameObject.AddComponent<DraggableItem>();
+            item.Visual = card.gameObject.AddComponent<ItemVisual>();
             return item;
         }
     }

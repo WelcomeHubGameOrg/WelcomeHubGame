@@ -17,6 +17,11 @@ namespace WelcomeHub.Minigames.Recycling
     {
         private static readonly Color StarOn = new Color(1f, 0.78f, 0.15f);
         private static readonly Color StarOff = new Color(0.80f, 0.80f, 0.80f);
+        private const float StarDelay = 0.35f;
+        private const float StarStep = 0.28f;
+        private const float StarPop = 0.4f;
+        private const float ScoreCountTime = 0.9f;
+        private const float RevealEnd = StarDelay + 3f * StarStep + StarPop + ScoreCountTime;
         private const string BoardTitle = "<b>Top scores</b>";
         private const int MaxNameLength = 16;
 
@@ -29,6 +34,9 @@ namespace WelcomeHub.Minigames.Recycling
         private TextMeshProUGUI _money;
         private TextMeshProUGUI _learned;
         private TextMeshProUGUI _board;
+        private int _starsEarned;
+        private int _finalScore;
+        private float _reveal;
         private float _lunchPrice;
         private RecyclingGameManager _manager;
 
@@ -73,7 +81,11 @@ namespace WelcomeHub.Minigames.Recycling
             for (int i = 0; i < _stars.Length; i++)
                 _stars[i].color = i < result.Stars ? StarOn : StarOff;
 
-            _score.text = $"Score {result.Score}";
+            // Update reveals the stars one by one and counts the score up.
+            _starsEarned = result.Stars;
+            _finalScore = result.Score;
+            _reveal = 0f;
+            ApplyReveal();
 
             _stats.text = $"Correct {result.Correct}   ·   Wrong {result.Wrong}   ·   Missed {result.Missed}" +
                           $"   ·   of {result.Handled} items";
@@ -141,6 +153,27 @@ namespace WelcomeHub.Minigames.Recycling
         }
 
         private void HandleState(GameState state) => gameObject.SetActive(state == GameState.Ended);
+
+        private void Update()
+        {
+            if (_reveal >= RevealEnd) return;
+            _reveal += Time.unscaledDeltaTime;
+            ApplyReveal();
+        }
+
+        private void ApplyReveal()
+        {
+            for (int i = 0; i < _stars.Length; i++)
+            {
+                // Earned stars pop in one after another; the others are simply there, grey.
+                float t = i < _starsEarned ? (_reveal - StarDelay - i * StarStep) / StarPop : 1f;
+                float scale = t <= 0f ? 0f : Mathf.LerpUnclamped(0f, 1f, Ease.OutBack(t));
+                _stars[i].rectTransform.localScale = Vector3.one * scale;
+            }
+
+            int shown = Mathf.RoundToInt(_finalScore * Ease.OutCubic(_reveal / ScoreCountTime));
+            _score.text = $"Score {shown}";
+        }
 
         private void OnDestroy()
         {

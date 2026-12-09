@@ -264,6 +264,23 @@ Goal: the longer the streak, the stronger the feedback, so the player wants to k
 - Pitch of the correct cue keeps rising with the combo (§10). Every milestone (x5, x10, x15…) also plays a short celebration jingle (Kenney Pizzicato, CC0, already in the project).
 - All thresholds, sizes and colours live in `Data/ComboFeedbackConfig_Default.asset` (referenced from `RoundConfig.comboFeedback`). The counter shows from x1. Milestone jingle = `jingles_PIZZI12`, combo lost = Kenney `minimize_003` (both CC0, swappable in `RecyclingAudioSet_Default`). The shake moves `GameRoot` only; the background, top-bar bleed and floor stay still, so no edges are revealed.
 
+### 7.2.2 Physical feel of the effects (user request 2026-12-09, implemented)
+Goal: effects should feel like objects being handled, not like glows on a screen. Looks only; no rule, score or timing of the game changes. The numbers live in the effect scripts (`ItemVisual`, `SortTarget`, `ComboFeedback`, `HUDController`, `EndScreen`, `FeedbackCard`); curves are in `Ease`.
+| Moment | What happens |
+|---|---|
+| Item appears | pops onto the belt (grows past its size and settles) and lies a few degrees crooked, each item differently |
+| Item carried | grows a little and leans against the direction it is moved; squashes briefly when put back on the belt |
+| Correct sort | the item drops into the bin in a short arc and shrinks; as it lands the bin squashes onto the floor and springs back, the sign pulses, and paper confetti in the bin's colour is thrown out and tumbles down. The green flash is only a light tint |
+| Wrong sort | the bin shakes sideways ("no") and throws the item back out: it flies up, spins and falls off the screen; red tint |
+| Missed item | tumbles off the end of the belt instead of vanishing |
+| Belt | the rubber surface scrolls at the real belt speed (also faster in the rush) and stops with the round |
+| Combo | the counter and "+points" spring in and sit slightly tilted; the milestone banner springs in; the shake is a short rattle, not a random flicker. The round "sparkles" of §7.2.1 are replaced by the confetti (same counts per tier) |
+| HUD | score counts up and bumps on a gain; the pantti amount bumps when money comes in; the mess bar flashes when the mess grows; the timer beats once a second during the rush |
+| Feedback card | slaps onto the wall (pops in, short rattle) before fading as before |
+| End screen | earned stars pop in one after another and the score counts up |
+| Buttons | the face sinks onto its edge while pressed |
+- While the game is paused the in-game animations freeze with it.
+
 ### 7.3 End screen
 - Stars, final score, correct/wrong/missed counts.
 - Pantti money total → "That's **N** student lunches!"
@@ -301,10 +318,10 @@ Recycling/
   Scripts/
     Core/      RecyclingGameManager.cs, GameState.cs, RoundController.cs, RoundItemPicker.cs, RoundResult.cs,
                ScoreSystem.cs, PanttiWallet.cs, RecyclingAudioPlayer.cs, RecyclingHighscores.cs
-    Items/     WasteItem.cs, ItemSpawner.cs, ConveyorMover.cs, DraggableItem.cs
+    Items/     WasteItem.cs, ItemSpawner.cs, ConveyorMover.cs, DraggableItem.cs, ItemVisual.cs
     Targets/   SortTarget.cs
     UI/        RecyclingUiBuilder.cs, UiFactory.cs, HUDController.cs, FeedbackCard.cs, EndScreen.cs,
-               IntroScreen.cs, PauseMenu.cs
+               IntroScreen.cs, PauseMenu.cs, ComboFeedback.cs, Ease.cs, PressButton.cs
     Data/      WasteItemData.cs, TargetData.cs, RoundConfig.cs, WasteCategory.cs, RecyclingAudioSet.cs
   Data/
     Items/     Item_<id>.asset (one per item)
@@ -508,3 +525,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-12-09 | **Online highscores (user decision):** `RecyclingHighscores` sends the score of a finished round to the team backend and the end screen shows the top 5 (§7.3, §9.4, §14). Switched off (`minigameId` 0) until the backend owner registers "Recycling" (§12). Compiles clean; not testable until the id exists. | Claude |
 | 2026-12-09 | Online highscores switched on: backend id 6 for "Recycling" (§7.3, §12). Not yet play-tested. | Claude |
 | 2026-12-09 | Highscores: in the editor a test player is registered when none is saved, because the scene started on its own had no player and sent nothing (§7.3). | Claude |
+| 2026-12-09 | **Physical feel of the effects (user request):** items pop, tilt, lean and leave with an animation (into the bin, thrown back, off the belt); bins squash/shake; confetti replaces the round sparkles; scrolling belt; counting, bumping HUD; springy counter/banner; star reveal; pressable buttons (§7.2.2). Compiles clean; **not yet play-tested**. | Claude |
