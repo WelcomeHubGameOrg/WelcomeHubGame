@@ -14,11 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
   playerPresent: 0
   speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
-  dialogueBackground: {fileID: 0}
+  dialogueBackground: {fileID: 2110099117, guid: 8a1cac6a32bb87547bd898bc362f7120, type: 3}
   messages:
   - Let's go try the sauna!
   - Click on the ladle when it passes over the heater to pour water into the pot.
   - But make sure it's inside the pot!
   - We need to get the temperature in there just right.
   answers: []
-  branches: []
+  branches:
+  - {fileID: 11400000, guid: 9d37ccfd983b24145838fbbe9657019a, type: 2}
