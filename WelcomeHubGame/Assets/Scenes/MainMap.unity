@@ -8066,69 +8066,70 @@ MonoBehaviour:
     Phone, profile and settings UI - Diana Sandu
 
     Browser saves
-    and progress - Diana Sandu
+    and progress - Diana Sandu, Manuel Hiller
 
-    Backend and leaderboards - Diana Sandu
+    Backend and leaderboards - Diana
+    Sandu, Manuel Hiller
 
     
 
-    UNITY
-    SYSTEMS AND TOOLS
+    UNITY SYSTEMS AND TOOLS
 
-    Unity API client and WebGL cookie library - Manuel Hiller
+    Unity API client
+    and WebGL cookie library - Manuel Hiller
 
-    Minigame
-    framework and scene transitions - Ramon Vanker
+    Minigame framework and scene transitions
+    - Ramon Vanker
 
-    Minigame spawning, map zones
-    and zone editing tool - Ramon Vanker
+    Minigame spawning, map zones and zone editing tool - Ramon
+    Vanker
 
-    Audio system, sound and music libraries,
-    and volume controls - Ramon Vanker
+    Audio system, sound and music libraries, and volume controls - Ramon
+    Vanker
 
     
 
     STORY AND DIALOGUE
 
-    Story
-    writing and tutor dialogue - Diana Sandu
+    Story writing and tutor dialogue
+    - Diana Sandu
 
-    Dialogue system and integration
-    - Evan Kohler, Diana Sandu [?]
+    Dialogue system and integration - Evan Kohler, Diana Sandu
+    [?]
 
     
 
     MINIGAMES
 
-    Hiking - Manuel Hiller,
-    Robert Stauss
+    Hiking - Manuel Hiller, Robert Stauss
 
-    Blueberry Picking - Nikita Staroseltsev
+    Blueberry
+    Picking - Nikita Staroseltsev
 
-    Sauna - Fadak
-    al-Rubaiawi
+    Sauna - Fadak al-Rubaiawi
 
-    Self-Checkout - Ramon Vanker
+    Self-Checkout
+    - Ramon Vanker
 
     Bottle Return - Kerem Coskun
 
-    Climbing
-    Stairs - Kim Van Schagen, Kerem Coskun
+    Climbing Stairs - Kim
+    Van Schagen, Kerem Coskun
 
     Recycling - Huy Truong
 
     
 
-    WEBSITE
-    AND TESTING
+    WEBSITE AND
+    TESTING
 
     Landing page design and development - Diana Sandu
 
-    WebGL
-    build and GitHub Pages deployment - Diana Sandu, Manuel Hiller
+    WebGL build
+    and GitHub Pages deployment - Diana Sandu, Manuel Hiller
 
-    Automated
-    WebGL builds - Manuel Hiller
+    Automated WebGL
+    builds - Manuel Hiller
 
     Playtesting and feedback - Diana Sandu
 
@@ -8148,10 +8149,10 @@ MonoBehaviour:
     PROJECT SETUP AND COORDINATION
 
     GitHub organization,
-    repository and team workflow - Manuel Hiller
+    repository and team workflow - Manuel Hiller, Robert Stauss
 
-    Meeting coordination, code
-    reviews and asset licence checks - Ramon Vanker
+    Meeting coordination,
+    code reviews and asset licence checks - Ramon Vanker
 
     
 
