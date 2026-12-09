@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using global::Minigames.Backend;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace WelcomeHub.Minigames.Recycling
 {
@@ -14,6 +15,8 @@ namespace WelcomeHub.Minigames.Recycling
     public sealed class RecyclingGameManager : MinigameController
     {
         private const string TutorialSeenKey = "recycling.tutorialSeen";
+        // The team's map scene, opened directly when the scene runs without the GameManager.
+        private const string MapSceneName = "MainMap";
 
         [SerializeField] private RoundConfig config = null;
         [SerializeField] private RecyclingAudioSet audioSet = null;
@@ -219,9 +222,16 @@ namespace WelcomeHub.Minigames.Recycling
             bool won = _lastResult != null && _lastResult.Won;
             Finish(won);
 
-            // Scene tested on its own: there is no map to go to and the scene stays open. Go back to the intro
-            // screen instead of leaving a dead pause menu behind (Resume there had no music and a stopped belt).
+            // Scene started on its own: no GameManager took us back, so open the map scene ourselves (the same
+            // fallback as Bottle Return). If the map is not in the build, return to the intro screen instead of
+            // leaving a dead pause menu behind.
             if (GameManager.Instance != null) return;
+            if (Application.CanStreamedLevelBeLoaded(MapSceneName))
+            {
+                SceneManager.LoadScene(MapSceneName);
+                return;
+            }
+
             _view.Spawner.Clear();
             SetState(GameState.Intro);
         }
