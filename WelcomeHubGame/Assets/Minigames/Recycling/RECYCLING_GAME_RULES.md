@@ -155,13 +155,13 @@ Purpose: stop the "only grab the pantti, ignore the rest" strategy; the room mus
 
 | ID | Display name | English subtitle | Accepts (summary) |
 |---|---|---|---|
-| `Bio` | Biojäte | Biowaste | food leftovers, fruit/veg peels, coffee grounds + filter, tea bags, paper towels, napkins |
-| `Kartonki` | Kartonki | Cardboard | milk/juice cartons (empty, flattened), pizza boxes (no food leftovers), cereal boxes, paper bags, toilet-roll tubes |
-| `Paperi` | Paperi | Paper | newspapers, magazines, flyers, envelopes, printer paper |
+| `Bio` | Biojäte | Biowaste | food leftovers, fruit/veg peels, fish bones, coffee grounds + filter, tea bags, paper towels, napkins, tissues, plant parts and wilted flowers |
+| `Kartonki` | Kartonki | Cardboard | milk/juice cartons (empty, flattened), pizza boxes (no food leftovers), cereal boxes, paper bags, toilet-roll tubes, egg cartons, corrugated cardboard |
+| `Paperi` | Paperi | Paper | newspapers, magazines, flyers, envelopes (also with windows), printer paper. Not paper bags, receipts or gift wrap |
 | `Lasi` | Lasi | Glass packaging | non-deposit glass bottles and jars (empty) |
-| `Metalli` | Metalli | Metal | food tins, aluminium foil, tealight cups, metal lids, non-deposit cans |
-| `Muovi` | Muovipakkaukset | Plastic packaging | clean plastic packaging: yoghurt cups, plastic bags, food trays, shampoo bottles |
-| `Seka` | Sekajäte | Mixed waste | drinking glass, broken ceramics, receipts, dirty packaging, cigarette butts, toothbrush, chip bags (multi-layer) — `TODO verify chip bag rule` |
+| `Metalli` | Metalli | Metal | food tins, aluminium foil, tealight cups, metal lids and caps, non-deposit cans, empty aerosol cans, small metal objects |
+| `Muovi` | Muovipakkaukset | Plastic packaging | clean plastic packaging: yoghurt cups, plastic bags, food trays, shampoo bottles, coffee bags, chip bags |
+| `Seka` | Sekajäte | Mixed waste | drinking glass, porcelain and ceramics, receipts, dirty packaging, cigarette butts, clay cat litter, gift wrap, vacuum cleaner bags, incandescent/halogen bulbs, candle leftovers, hygiene products |
 | `Pantti` | Pantti machine | Deposit return | cans and bottles with the pantti mark |
 
 Out of MVP but may appear as "special" items later: batteries, small electronics, medicine → feedback "take to special collection point" (separate target or auto-explain).
@@ -170,7 +170,7 @@ Source of bin set: HOAS sorting guide lists 7 bins: Sekajäte, Biojäte, Muovipa
 
 ---
 
-## 6. Item database (MVP: ≥ 24 items)
+## 6. Item database (MVP: ≥ 24 items; now 53)
 
 Each item = one `WasteItemData` asset. Columns map 1:1 to fields.
 
@@ -206,8 +206,33 @@ Each item = one `WasteItemData` asset. Columns map 1:1 to fields.
 | water_bottle_05 | Water bottle 0.5 l | Pantti | 0.20 `TODO verify` | no | Plastic deposit bottles go to the return machine, not Muovi. |
 | beer_bottle_glass | Glass beer bottle | Pantti | 0.10 `TODO verify` | yes | Glass bottles with the pantti mark go back to the store, not to Lasi. |
 | can_bag | Bag of 10 empty cans | Pantti | 1.50 (10 × 0.15) `TODO verify` | no | Every can in the bag has a deposit — return the whole bag! |
+| orange_peel | Orange peel | Bio | – | no | Fruit and vegetable peels go to Biojäte. |
+| fish_bones | Fish bones | Bio | – | no | Fish bones are biowaste. |
+| wilted_flowers | Wilted flowers | Bio | – | no | Plant parts and wilted flowers go to Biojäte. |
+| used_tissue | Used tissues | Bio | – | yes | Tissues and napkins are soft paper: Biojäte, not Paperi. |
+| egg_carton | Egg carton | Kartonki | – | no | Egg cartons go to Kartonki. |
+| paper_bag | Paper bag | Kartonki | – | yes | Paper bags go to Kartonki, not Paperi. |
+| cardboard_box | Delivery box | Kartonki | – | no | Corrugated cardboard boxes go to Kartonki. Flatten them first. |
+| juice_carton | Juice carton | Kartonki | – | yes | Juice cartons go to Kartonki, even with an aluminium lining. |
+| envelope | Window envelope | Paperi | – | yes | Envelopes go to Paperi, even with a plastic window. |
+| magazine | Magazine | Paperi | – | no | Newspapers and magazines go to Paperi. |
+| lecture_notes | Printed lecture notes | Paperi | – | no | Copy paper and printouts go to Paperi. |
+| bottle_caps | Metal bottle caps | Metalli | – | no | Metal lids and caps go to Metalli. |
+| aerosol_can | Empty deodorant spray | Metalli | – | yes | An empty aerosol can (no sloshing, no hissing) goes to Metalli. |
+| frying_pan | Old frying pan | Metalli | – | yes | Small metal objects like a frying pan go to Metalli. |
+| coffee_bag | Empty coffee bag | Muovi | – | yes | Coffee bags look like metal but go to Muovipakkaukset. |
+| chip_bag | Empty chip bag | Muovi | – | yes | Chip bags are plastic packaging, even with the shiny inside. |
+| cat_litter | Clay cat litter | Seka | – | yes | Clay cat litter does not compost: it goes to Sekajäte. |
+| gift_wrap | Gift wrapping paper | Seka | – | yes | Strongly coloured gift wrap is mixed waste, not Paperi. |
+| broken_mug | Broken coffee mug | Seka | – | yes | Porcelain and ceramics are mixed waste, never Lasi. |
+| light_bulb | Old light bulb | Seka | – | yes | Incandescent and halogen bulbs are mixed waste. LEDs go to e-waste. |
+| vacuum_bag | Vacuum cleaner bag | Seka | – | no | Vacuum cleaner dust bags go to Sekajäte. |
+| candle_stub | Candle stub | Seka | – | yes | Candle leftovers are mixed waste. Only the tealight cup is Metalli. |
+| cotton_swabs | Cotton swabs | Seka | – | no | Hygiene products like cotton swabs go to Sekajäte. |
 
 `can_bag` is a **guaranteed item** (`RoundConfig.guaranteedItems`): it appears exactly once per round and is **not** in the random `itemPool`. It is a gameplay simplification of returning 10 cans one by one; its value is 10 × the can deposit.
+
+The 23 items from `orange_peel` to `cotton_swabs` were added on 2026-12-09 and checked against the HSY sorting pages (biowaste, carton and cardboard, paper, glass, metal, mixed waste; hsy.fi, read 2026-12-09). Two rest on weaker evidence: `chip_bag` (HOAS sorting info pack as quoted by a search result, plus HSY's metal page sending "plastic and coffee bags" to plastic collection; HSY's plastic page could not be opened) and `frying_pan` (HSY waste guide entry seen only as a search result). Both are listed in §12. They are not pantti items, so the money balance (§4.3) is unchanged; they still have no pictures (§10).
 
 Rules for adding items: verify the rule against HSY/HOAS, add the row here first, then create the asset. Every item must have a feedback sentence (max ~90 characters).
 
@@ -349,7 +374,7 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - Bin colours (suggested, adjust to real HOAS/HSY signs if available): Bio = green, Kartonki = brown, Paperi = blue, Lasi = light blue/teal, Metalli = grey, Muovi = yellow, Seka = dark grey/black, Pantti = Palpa-style blue-green.
 - Only use assets that are self-made or have a licence allowing use (CC0 / team-provided). Record source + licence of every external asset in `Art/CREDITS.md`.
 - **Item art (user decision 2026-11-29):** realistic AI-generated product photos made with **Canva AI** at the user's request (exception to the "self-made or CC0" rule; **confirm with the course teacher that AI images are allowed**). One shared prompt style: single object, centred, plain white background (it blends into the white item card), soft studio light, three-quarter view, **no text, no brand logo**. 200×200 PNG in `Art/Items/<item id>.png`, imported as Sprite (max 256). Items without an image still show the text card.
-  - Status: **30/30 done** (prompts in `Art/Items/PROMPTS.md`). Deposit items show their real object (can, bottle…) plus the pantti badge.
+  - Status: **30/53 done** (prompts in `Art/Items/PROMPTS.md`; the 23 items added on 2026-12-09 are `todo` and show a paper name card). Deposit items show their real object (can, bottle…) plus the pantti badge.
 - **Bin art (user request 2026-11-29):** Canva AI photos in `Art/Bins/<Category>.png`, used as `TargetData.icon`: a dark grey wheeled courtyard container (240 l; 660 l for Sekajäte), as found in Finnish apartment buildings, with a lid in the bin colour (Bio green, Kartonki brown, Paperi blue, Lasi turquoise with a bottle hole, Metalli light grey, Muovi yellow, Seka black). Pantti = supermarket reverse vending machine, plus the pantti badge. Shown on a white plate under the lid strip; the Finnish name and English subtitle stay as text (colour + picture + text).
 - **Pantti mark:** self-made badge `Art/UI/pantti_badge.png` (teal rounded square, circular arrows around "€", "PANTTI" label). It deliberately does **not** copy the Palpa trademark. Shown in the top-right corner of every deposit item card (players must spot the mark, as on real cans) and as the Pantti machine icon. Item names no longer say "(pantti)" / "(no pantti)" (§6), so the text does not give the answer away.
 - Audio: short SFX (< 1 s), one looping music track, master volume control in pause menu.
@@ -367,13 +392,13 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 
   | Material | Items | Clips |
   |---|---|---|
-  | Glass | jam_jar, wine_bottle, drinking_glass, beer_bottle_glass | `impactGlass_light_000–004` |
-  | Metal | tuna_tin, alu_foil, tealight, beer_can, energy_can, lonkero_can, cider_can, can_bag | `impactTin_medium_000–004` |
-  | Plastic | yoghurt_cup, plastic_bag, soda_bottle_small, soda_bottle_15, water_bottle_05 | `impactGeneric_light_000–004` |
-  | Paper | newspaper, flyer, receipt, paper_towel | `bookFlip1–3` |
-  | Cardboard | pizza_box, milk_carton, cereal_box, toilet_roll | `bookPlace1–3` |
-  | Organic | banana_peel, pizza_leftover, coffee_grounds, tea_bag | `impactSoft_medium_000–004` |
-  | Mixed | cig_butt | `dropLeather` |
+  | Glass | jam_jar, wine_bottle, drinking_glass, beer_bottle_glass, broken_mug, light_bulb | `impactGlass_light_000–004` |
+  | Metal | tuna_tin, alu_foil, tealight, beer_can, energy_can, lonkero_can, cider_can, can_bag, bottle_caps, aerosol_can, frying_pan | `impactTin_medium_000–004` |
+  | Plastic | yoghurt_cup, plastic_bag, soda_bottle_small, soda_bottle_15, water_bottle_05, coffee_bag, chip_bag | `impactGeneric_light_000–004` |
+  | Paper | newspaper, flyer, receipt, paper_towel, used_tissue, envelope, magazine, lecture_notes, gift_wrap | `bookFlip1–3` |
+  | Cardboard | pizza_box, milk_carton, cereal_box, toilet_roll, egg_carton, paper_bag, cardboard_box, juice_carton | `bookPlace1–3` |
+  | Organic | banana_peel, pizza_leftover, coffee_grounds, tea_bag, orange_peel, fish_bones, wilted_flowers | `impactSoft_medium_000–004` |
+  | Mixed | cig_butt, cat_litter, vacuum_bag, candle_stub, cotton_swabs | `dropLeather` |
 
   | Action | Clip (replaces the synthesized one) |
   |---|---|
@@ -408,7 +433,9 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 ## 12. Open questions / facts to verify
 - [ ] Current pantti deposit values (palpa.fi), including the new items: lonkero/cider cans 0.15, 0.5 l plastic bottle 0.20, glass beer bottle 0.10.
 - [ ] Current student lunch price at Metropolia restaurants.
-- [ ] Chip bag / multi-layer packaging: Muovi or Seka in HSY area?
+- [x] Chip bag / multi-layer packaging → **Muovi** (HOAS sorting info pack via search result; HSY metal page: "plastic and coffee bags" go to plastic collection). 2026-12-09.
+- [ ] Re-check `chip_bag` and `frying_pan` directly in the HSY waste guide (hsy.fi/jateopas); they were only seen in search results.
+- [ ] Pictures for the 23 items added on 2026-12-09 (prompts in `Art/Items/PROMPTS.md`, status `todo`).
 - [ ] Pizza box with grease stains: Kartonki or Bio/Seka per HSY?
 - [ ] Are bin colours standardised in HOAS buildings? Get a photo if possible.
 - [ ] How does the team want minigame results reported to `PlayerSessionManager`? (Finding: it doesn't take results; map only gets `Finish(bool won)`, backend score via `MinigameApiClient.SubmitScoreAsync` — conflicts with §14 "no network calls".)
@@ -472,3 +499,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-30 | End screen always shows the student lunch price, with the amount still missing or left over (§7.3). | Claude |
 | 2026-11-30 | Bug fixes (verified by code trace + independent review): (1) 'Play again' during the lose jingle no longer switches the new round to the sad theme; (2) the combo counter now hides when a small combo (x1–x2) breaks instead of showing a stale value. | Claude |
 | 2026-12-09 | **Waste-room look (user decision, implemented):** HOAS-style waste shed scene built in code (wood wall, concrete floor, rubber belt, hazard stripes), sorting signs above the bins, photos as die-cut stickers with paper name tags, paper-notice menus, chunky buttons, real stars, Barlow Semi Condensed fonts (OFL, Recycling-only `.ttf` LFS rule). HUD captions: "Inspection in", "Pantti". Gameplay unchanged (§7.2, §9.1, §9.2, §10). Compiles clean; **not yet play-tested in the editor or WebGL** (dynamic font in WebGL to be checked, §13). | Claude |
+| 2026-12-09 | **23 new non-pantti items (user request: more variety, incl. cat litter):** 4 Bio, 4 Kartonki, 3 Paperi, 3 Metalli, 2 Muovi, 7 Seka (§6), checked against HSY sorting pages; chip bag question answered → Muovi (§5, §12). Pool is 52 random items + the can bag. Pantti counts and money balance unchanged. No pictures yet: they show a paper name card (§10, `PROMPTS.md`). | Claude |
