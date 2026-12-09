@@ -114,7 +114,7 @@ namespace WelcomeHub.Minigames.Recycling
             view.Spawner.SetBeltSurface((RectTransform)lane.Find(BeltSurfaceName), BeltRibSpacing);
 
             if (_config.ComboFeedback != null)
-                view.Combo = BuildComboFeedback(canvasRt, gameRoot, _config.ComboFeedback);
+                view.Combo = BuildComboFeedback(gameRoot, _config.ComboFeedback);
 
             view.Intro = BuildIntro(canvasRt);
             view.Pause = BuildPause(canvasRt);
@@ -378,46 +378,65 @@ namespace WelcomeHub.Minigames.Recycling
             return feedback;
         }
 
-        private ComboFeedback BuildComboFeedback(RectTransform canvasRt, RectTransform gameRoot, ComboFeedbackConfig cfg)
+        private ComboFeedback BuildComboFeedback(RectTransform gameRoot, ComboFeedbackConfig cfg)
         {
             var effects = _ui.CreateRect("ComboEffects", gameRoot);
             UiFactory.Stretch(effects);
 
-            // Counter to the right of the feedback card, above the bins.
-            var counter = _ui.CreateText("ComboCounter", effects, "", 64f, Color.white, TextAlignmentOptions.Center,
-                FontStyles.Bold);
+            // Combo sticker to the right of the feedback card, above the bins: caption on top, "xN" below.
+            var tag = _ui.CreateImage("ComboTag", effects, Paper);
+            UiFactory.Place(tag.rectTransform, new Vector2(1f, 0f), new Vector2(0.5f, 0.5f),
+                new Vector2(-125f, TargetRowBottom + TargetRowHeight + 96f), new Vector2(170f, 124f));
+            tag.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(3f, -5f);
+
+            var caption = _ui.CreateText("Caption", tag.rectTransform, "Combo", 28f, TextDark,
+                TextAlignmentOptions.Center);
+            caption.textWrappingMode = TextWrappingModes.NoWrap;
+            UiFactory.Place(caption.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -8f), new Vector2(160f, 36f));
+
+            var counter = _ui.CreateText("Counter", tag.rectTransform, "", 64f, TextDark,
+                TextAlignmentOptions.Center, FontStyles.Bold);
             counter.textWrappingMode = TextWrappingModes.NoWrap;
-            counter.outlineWidth = 0.2f;
-            counter.outlineColor = new Color32(30, 30, 30, 255);
-            UiFactory.Place(counter.rectTransform, new Vector2(1f, 0f), new Vector2(0.5f, 0.5f),
-                new Vector2(-125f, TargetRowBottom + TargetRowHeight + 90f), new Vector2(230f, 140f));
+            UiFactory.Stretch(counter.rectTransform, 0f, 0f, 38f, 4f);
 
-            // Milestone banner over the middle of the belt.
-            var banner = _ui.CreateText("ComboBanner", effects, "", 96f, Color.white, TextAlignmentOptions.Center,
-                FontStyles.Bold);
-            banner.textWrappingMode = TextWrappingModes.NoWrap;
-            banner.outlineWidth = 0.25f;
-            banner.outlineColor = new Color32(30, 30, 30, 255);
-            UiFactory.Place(banner.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -(ConveyorTop + ConveyorHeight * 0.5f)), new Vector2(1400f, 160f));
+            // Milestone stamp: a paper slip slammed onto the wall between the belt and the signs (never over
+            // the items), with a stamped frame and text in ink.
+            const float slipWidth = 780f, slipHeight = 150f, inset = 14f, line = 6f;
+            var slip = _ui.CreateImage("ComboStamp", effects, Paper);
+            UiFactory.Place(slip.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, TargetRowBottom + TargetRowHeight + 134f), new Vector2(slipWidth, slipHeight));
+            slip.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(4f, -7f);
+            slip.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
 
-            // Edge glow (does not shake): four thin strips around the screen.
-            var glowColor = new Color(1f, 0.45f, 0.1f, 0f);
-            var edges = new Image[4];
-            for (int i = 0; i < 4; i++)
+            var ink = new List<Graphic>();
+            float farX = slipWidth - inset - line, farY = slipHeight - inset - line;
+            // Frame of the stamp as four lines: top, bottom, left, right (left, right, top, bottom insets).
+            var frame = new[]
             {
-                edges[i] = _ui.CreateImage("EdgeGlow" + i, canvasRt, glowColor, false);
-                var rt = edges[i].rectTransform;
-                bool vertical = i >= 2;
-                rt.anchorMin = vertical ? new Vector2(i == 2 ? 0f : 1f, 0f) : new Vector2(0f, i == 0 ? 1f : 0f);
-                rt.anchorMax = vertical ? new Vector2(i == 2 ? 0f : 1f, 1f) : new Vector2(1f, i == 0 ? 1f : 0f);
-                rt.pivot = vertical ? new Vector2(i == 2 ? 0f : 1f, 0.5f) : new Vector2(0.5f, i == 0 ? 1f : 0f);
-                rt.sizeDelta = vertical ? new Vector2(18f, 0f) : new Vector2(0f, 18f);
-                rt.anchoredPosition = Vector2.zero;
+                new Vector4(inset, inset, inset, farY), new Vector4(inset, inset, farY, inset),
+                new Vector4(inset, farX, inset, inset), new Vector4(farX, inset, inset, inset)
+            };
+            foreach (var f in frame)
+            {
+                var edge = _ui.CreateImage("Frame", slip.rectTransform, TextDark, false);
+                UiFactory.Stretch(edge.rectTransform, f.x, f.y, f.z, f.w);
+                ink.Add(edge);
             }
 
+            var stampText = _ui.CreateText("Text", slip.rectTransform, "", 76f, TextDark,
+                TextAlignmentOptions.Center, FontStyles.Bold);
+            stampText.textWrappingMode = TextWrappingModes.NoWrap;
+            stampText.enableAutoSizing = true;
+            stampText.fontSizeMin = 40f;
+            stampText.fontSizeMax = 76f;
+            stampText.characterSpacing = 4f;
+            UiFactory.Stretch(stampText.rectTransform, 36f, 36f, 24f, 24f);
+            ink.Add(stampText);
+
             var combo = effects.gameObject.AddComponent<ComboFeedback>();
-            combo.Setup(cfg, _ui, gameRoot, effects, counter, banner, edges);
+            combo.Setup(cfg, _ui, gameRoot, effects, tag, caption, counter, slip.rectTransform, stampText,
+                ink.ToArray());
             return combo;
         }
 

@@ -35,8 +35,12 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField] private AudioClip knock = null;
         [Tooltip("The knock clip plays twice, this many seconds apart.")]
         [SerializeField, Min(0f)] private float knockRepeatDelay = 0.25f;
-        [Tooltip("Short celebration at combo milestones (x5, x10…).")]
+        [Tooltip("The thump of the stamp at combo milestones (x5, x10…).")]
         [SerializeField] private AudioClip comboMilestone = null;
+        [Tooltip("Paper slap played with the thump (optional).")]
+        [SerializeField] private AudioClip comboMilestonePaper = null;
+        [Tooltip("Seconds between the milestone and its sound: the time the stamp needs to hit the wall.")]
+        [SerializeField, Range(0f, 0.5f)] private float comboMilestoneDelay = 0.12f;
         [Tooltip("Played when a combo of x3 or more is broken.")]
         [SerializeField] private AudioClip comboLost = null;
         [SerializeField] private AudioClip jingleWin = null;
@@ -80,6 +84,10 @@ namespace WelcomeHub.Minigames.Recycling
         public float KnockRepeatDelay => knockRepeatDelay;
         /// <summary>Combo milestone celebration.</summary>
         public AudioClip ComboMilestone => comboMilestone;
+        /// <summary>Paper slap layered on the milestone thump; may be null.</summary>
+        public AudioClip ComboMilestonePaper => comboMilestonePaper;
+        /// <summary>Delay of the milestone sound, seconds.</summary>
+        public float ComboMilestoneDelay => comboMilestoneDelay;
         /// <summary>Combo broken.</summary>
         public AudioClip ComboLost => comboLost;
         /// <summary>End screen jingle when won.</summary>

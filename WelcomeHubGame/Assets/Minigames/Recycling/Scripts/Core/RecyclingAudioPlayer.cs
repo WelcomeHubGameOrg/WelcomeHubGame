@@ -91,8 +91,11 @@ namespace WelcomeHub.Minigames.Recycling
             Play(_set.Correct, _set.CueVolume);
         }
 
-        /// <summary>Plays the combo milestone celebration.</summary>
-        public void PlayComboMilestone() => Play(_set != null ? _set.ComboMilestone : null);
+        /// <summary>Plays the combo milestone: the stamp hitting the wall (thump plus paper), timed to the impact.</summary>
+        public void PlayComboMilestone()
+        {
+            if (_set != null && _set.ComboMilestone != null) StartCoroutine(StampAfterDelay());
+        }
 
         /// <summary>Plays the "combo lost" sound.</summary>
         public void PlayComboLost() => Play(_set != null ? _set.ComboLost : null);
@@ -136,6 +139,13 @@ namespace WelcomeHub.Minigames.Recycling
             if (_music.isPlaying && _music.clip == clip) return;
             _music.clip = clip;
             _music.Play();
+        }
+
+        private IEnumerator StampAfterDelay()
+        {
+            if (_set.ComboMilestoneDelay > 0f) yield return new WaitForSeconds(_set.ComboMilestoneDelay);
+            Play(_set.ComboMilestone);
+            Play(_set.ComboMilestonePaper);
         }
 
         private IEnumerator KnockTwice()
