@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using global::Minigames.Backend;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace WelcomeHub.Minigames.Recycling
 {
@@ -13,6 +15,8 @@ namespace WelcomeHub.Minigames.Recycling
     public sealed class RecyclingGameManager : MinigameController
     {
         private const string TutorialSeenKey = "recycling.tutorialSeen";
+        // The team's map scene, opened directly when the scene runs without the GameManager.
+        private const string MapSceneName = "MainMap";
 
         [SerializeField] private RoundConfig config = null;
         [SerializeField] private RecyclingAudioSet audioSet = null;
@@ -29,6 +33,10 @@ namespace WelcomeHub.Minigames.Recycling
         private System.Random _rng;
         private RoundResult _lastResult;
         private bool _rushStarted;
+        private RecyclingHighscores _highscores;
+        private DateTime _roundStartedAt;
+        // Counts rounds, so a late backend answer for an old round is ignored.
+        private int _roundSerial;
 
         /// <summary>Raised on every state change.</summary>
         public event Action<GameState> OnStateChanged;
@@ -58,6 +66,11 @@ namespace WelcomeHub.Minigames.Recycling
         public event Action<string> OnFeedback;
         /// <summary>Raised once when the round is over.</summary>
         public event Action<RoundResult> OnRoundEnded;
+        /// <summary>
+        /// Raised after a finished round when the online top list arrived (null = backend not reachable).
+        /// Never raised while <see cref="RoundConfig.MinigameId"/> is 0.
+        /// </summary>
+        public event Action<IReadOnlyList<HighscoreEntry>> OnHighscoresLoaded;
 
         /// <summary>Current state.</summary>
         public GameState State { get; private set; } = GameState.Intro;
@@ -75,13 +88,15 @@ namespace WelcomeHub.Minigames.Recycling
             }
 
             Time.timeScale = 1f;
-            _view = new RecyclingUiBuilder(new UiFactory(), config).Build(transform);
+            var ui = new UiFactory(config.HeadingFont, config.BodyFont);
+            _view = new RecyclingUiBuilder(ui, config).Build(transform);
             _audio = gameObject.AddComponent<RecyclingAudioPlayer>();
             _audio.Setup(audioSet);
             _round = new RoundController(config);
             _score = new ScoreSystem(config);
             _wallet = new PanttiWallet();
             _mess = new MessMeter(config);
+            _highscores = new RecyclingHighscores(config.MinigameId);
             _rng = config.UseFixedSeed ? new System.Random(config.Seed) : new System.Random();
 
             Wire();
@@ -104,6 +119,7 @@ namespace WelcomeHub.Minigames.Recycling
             _view.Pause.ResumeClicked += Resume;
             _view.Pause.RestartClicked += StartRound;
             _view.Pause.BackToMapClicked += BackToMap;
+            _view.Pause.SetVolume(_audio.MasterVolume);
             _view.Pause.VolumeChanged += _audio.SetMasterVolume;
             _view.End.PlayAgainClicked += StartRound;
             _view.End.BackToMapClicked += BackToMap;
@@ -138,7 +154,6 @@ namespace WelcomeHub.Minigames.Recycling
             {
                 _rushStarted = true;
                 _audio.PlayKnock();
-                _audio.SetMusicRush(true);
             }
 
             _view.Spawner.BeltSpeed = _round.CurrentBeltSpeed;
@@ -153,7 +168,7 @@ namespace WelcomeHub.Minigames.Recycling
         public void StartRound()
         {
             Time.timeScale = 1f;
-            _audio.SetMusicPaused(false);
+            _audio.SetPaused(false);
             _audio.StartMusic();
             _rushStarted = false;
             _pendingMisses.Clear();
@@ -163,6 +178,8 @@ namespace WelcomeHub.Minigames.Recycling
             _wallet.Reset();
             _mess.Reset();
             _lastResult = null;
+            _roundSerial++;
+            _roundStartedAt = DateTime.UtcNow;
             _round.Begin(_rng);
 
             _view.Spawner.SetInteractable(true);
@@ -187,7 +204,7 @@ namespace WelcomeHub.Minigames.Recycling
         {
             if (State != GameState.Paused) return;
             Time.timeScale = 1f;
-            _audio.SetMusicPaused(false);
+            _audio.SetPaused(false);
             _view.Spawner.SetInteractable(true);
             SetState(GameState.Playing);
             ProcessPendingMisses();
@@ -196,16 +213,33 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Leaves the minigame. Counts as won only after a finished round with enough stars.</summary>
         public void BackToMap()
         {
+            // Time runs again for the map, so freeze the belt first: when the scene is tested on its own (no map
+            // to return to) it stays open, and the belt must not start moving under the pause menu.
+            _view.Spawner.BeltSpeed = 0f;
+            _view.Spawner.SetInteractable(false);
             Time.timeScale = 1f;
             _audio.StopMusic();
             bool won = _lastResult != null && _lastResult.Won;
             Finish(won);
+
+            // Scene started on its own: no GameManager took us back, so open the map scene ourselves (the same
+            // fallback as Bottle Return). If the map is not in the build, return to the intro screen instead of
+            // leaving a dead pause menu behind.
+            if (GameManager.Instance != null) return;
+            if (Application.CanStreamedLevelBeLoaded(MapSceneName))
+            {
+                SceneManager.LoadScene(MapSceneName);
+                return;
+            }
+
+            _view.Spawner.Clear();
+            SetState(GameState.Intro);
         }
 
         private void Pause()
         {
             Time.timeScale = 0f;
-            _audio.SetMusicPaused(true);
+            _audio.SetPaused(true);
             _view.Spawner.SetInteractable(false);
             SetState(GameState.Paused);
         }
@@ -271,7 +305,7 @@ namespace WelcomeHub.Minigames.Recycling
                 RaiseComboLost(comboBefore);
             }
 
-            _view.Spawner.Remove(item);
+            _view.Spawner.Remove(item, isCorrect ? ItemExit.IntoBin : ItemExit.Rejected, target.DropPoint);
             OnItemSorted?.Invoke(data, isCorrect);
             OnScoreChanged?.Invoke(_score.Score);
             OnComboChanged?.Invoke(_score.Combo);
@@ -306,7 +340,7 @@ namespace WelcomeHub.Minigames.Recycling
             RecordLearned(data.FeedbackText);
             OnFeedback?.Invoke(config.MissedPrefix + data.FeedbackText);
             _audio.PlayWrong();
-            _view.Spawner.Remove(item);
+            _view.Spawner.Remove(item, ItemExit.FellOff);
 
             OnItemMissed?.Invoke(data);
             OnScoreChanged?.Invoke(_score.Score);
@@ -333,6 +367,7 @@ namespace WelcomeHub.Minigames.Recycling
             _pendingMisses.Clear();
             _view.Spawner.SetInteractable(false);
             _view.Spawner.Clear();
+            _view.Spawner.BeltSpeed = 0f;
 
             int stars = _score.CalculateStars();
             _lastResult = new RoundResult(_score.Score, _score.Correct, _score.Wrong, _score.Missed, stars,
@@ -344,6 +379,26 @@ namespace WelcomeHub.Minigames.Recycling
             OnScoreChanged?.Invoke(_score.Score);
             OnRoundEnded?.Invoke(_lastResult);
             SetState(GameState.Ended);
+            if (_highscores.Enabled) ReportScore(_lastResult.Score, _roundStartedAt, _roundSerial);
+        }
+
+        // Sends the score to the team backend, then loads the top list. Never blocks or breaks the game.
+        private async void ReportScore(int score, DateTime startedAt, int serial)
+        {
+            IReadOnlyList<HighscoreEntry> top = null;
+            try
+            {
+                await _highscores.SubmitAsync(score, startedAt, DateTime.UtcNow);
+                top = await _highscores.GetTopAsync(config.LeaderboardCount);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Recycling] Highscore backend failed: {e.Message}");
+            }
+
+            // The scene may be gone, or a new round may have started, while waiting for the backend.
+            if (this == null || serial != _roundSerial) return;
+            OnHighscoresLoaded?.Invoke(top);
         }
 
         private void RecordLearned(string message)

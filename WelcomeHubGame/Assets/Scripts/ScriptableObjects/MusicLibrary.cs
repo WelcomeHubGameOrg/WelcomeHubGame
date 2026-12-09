@@ -8,6 +8,11 @@ public enum MusicID
     TestMusic1,
     TestMusic2,
     // add more here
+
+    // Recycling minigame, CC0 clips under Assets/Minigames/Recycling/Audio (see its Art/CREDITS.md).
+    // Free for any game to use. Explicit numbers from 600 so other additions never shift these.
+    PartyTheme = 600,
+    PartyThemeSad = 601,
 }
 
 [CreateAssetMenu(fileName = "MusicLibrary", menuName = "Audio/Music Library")]

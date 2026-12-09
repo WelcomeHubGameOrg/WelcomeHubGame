@@ -155,13 +155,13 @@ Purpose: stop the "only grab the pantti, ignore the rest" strategy; the room mus
 
 | ID | Display name | English subtitle | Accepts (summary) |
 |---|---|---|---|
-| `Bio` | Biojäte | Biowaste | food leftovers, fruit/veg peels, coffee grounds + filter, tea bags, paper towels, napkins |
-| `Kartonki` | Kartonki | Cardboard | milk/juice cartons (empty, flattened), pizza boxes (no food leftovers), cereal boxes, paper bags, toilet-roll tubes |
-| `Paperi` | Paperi | Paper | newspapers, magazines, flyers, envelopes, printer paper |
+| `Bio` | Biojäte | Biowaste | food leftovers, fruit/veg peels, fish bones, coffee grounds + filter, tea bags, paper towels, napkins, tissues, plant parts and wilted flowers |
+| `Kartonki` | Kartonki | Cardboard | milk/juice cartons (empty, flattened), pizza boxes (no food leftovers), cereal boxes, paper bags, toilet-roll tubes, egg cartons, corrugated cardboard |
+| `Paperi` | Paperi | Paper | newspapers, magazines, flyers, envelopes (also with windows), printer paper. Not paper bags, receipts or gift wrap |
 | `Lasi` | Lasi | Glass packaging | non-deposit glass bottles and jars (empty) |
-| `Metalli` | Metalli | Metal | food tins, aluminium foil, tealight cups, metal lids, non-deposit cans |
-| `Muovi` | Muovipakkaukset | Plastic packaging | clean plastic packaging: yoghurt cups, plastic bags, food trays, shampoo bottles |
-| `Seka` | Sekajäte | Mixed waste | drinking glass, broken ceramics, receipts, dirty packaging, cigarette butts, toothbrush, chip bags (multi-layer) — `TODO verify chip bag rule` |
+| `Metalli` | Metalli | Metal | food tins, aluminium foil, tealight cups, metal lids and caps, non-deposit cans, empty aerosol cans, small metal objects |
+| `Muovi` | Muovipakkaukset | Plastic packaging | clean plastic packaging: yoghurt cups, plastic bags, food trays, shampoo bottles, coffee bags, chip bags |
+| `Seka` | Sekajäte | Mixed waste | drinking glass, porcelain and ceramics, receipts, dirty packaging, cigarette butts, clay cat litter, gift wrap, vacuum cleaner bags, incandescent/halogen bulbs, candle leftovers, hygiene products |
 | `Pantti` | Pantti machine | Deposit return | cans and bottles with the pantti mark |
 
 Out of MVP but may appear as "special" items later: batteries, small electronics, medicine → feedback "take to special collection point" (separate target or auto-explain).
@@ -170,7 +170,7 @@ Source of bin set: HOAS sorting guide lists 7 bins: Sekajäte, Biojäte, Muovipa
 
 ---
 
-## 6. Item database (MVP: ≥ 24 items)
+## 6. Item database (MVP: ≥ 24 items; now 53)
 
 Each item = one `WasteItemData` asset. Columns map 1:1 to fields.
 
@@ -206,8 +206,33 @@ Each item = one `WasteItemData` asset. Columns map 1:1 to fields.
 | water_bottle_05 | Water bottle 0.5 l | Pantti | 0.20 `TODO verify` | no | Plastic deposit bottles go to the return machine, not Muovi. |
 | beer_bottle_glass | Glass beer bottle | Pantti | 0.10 `TODO verify` | yes | Glass bottles with the pantti mark go back to the store, not to Lasi. |
 | can_bag | Bag of 10 empty cans | Pantti | 1.50 (10 × 0.15) `TODO verify` | no | Every can in the bag has a deposit — return the whole bag! |
+| orange_peel | Orange peel | Bio | – | no | Fruit and vegetable peels go to Biojäte. |
+| fish_bones | Fish bones | Bio | – | no | Fish bones are biowaste. |
+| wilted_flowers | Wilted flowers | Bio | – | no | Plant parts and wilted flowers go to Biojäte. |
+| used_tissue | Used tissues | Bio | – | yes | Tissues and napkins are soft paper: Biojäte, not Paperi. |
+| egg_carton | Egg carton | Kartonki | – | no | Egg cartons go to Kartonki. |
+| paper_bag | Paper bag | Kartonki | – | yes | Paper bags go to Kartonki, not Paperi. |
+| cardboard_box | Delivery box | Kartonki | – | no | Corrugated cardboard boxes go to Kartonki. Flatten them first. |
+| juice_carton | Juice carton | Kartonki | – | yes | Juice cartons go to Kartonki, even with an aluminium lining. |
+| envelope | Window envelope | Paperi | – | yes | Envelopes go to Paperi, even with a plastic window. |
+| magazine | Magazine | Paperi | – | no | Newspapers and magazines go to Paperi. |
+| lecture_notes | Printed lecture notes | Paperi | – | no | Copy paper and printouts go to Paperi. |
+| bottle_caps | Metal bottle caps | Metalli | – | no | Metal lids and caps go to Metalli. |
+| aerosol_can | Empty deodorant spray | Metalli | – | yes | An empty aerosol can (no sloshing, no hissing) goes to Metalli. |
+| frying_pan | Old frying pan | Metalli | – | yes | Small metal objects like a frying pan go to Metalli. |
+| coffee_bag | Empty coffee bag | Muovi | – | yes | Coffee bags look like metal but go to Muovipakkaukset. |
+| chip_bag | Empty chip bag | Muovi | – | yes | Chip bags are plastic packaging, even with the shiny inside. |
+| cat_litter | Clay cat litter | Seka | – | yes | Clay cat litter does not compost: it goes to Sekajäte. |
+| gift_wrap | Gift wrapping paper | Seka | – | yes | Strongly coloured gift wrap is mixed waste, not Paperi. |
+| broken_mug | Broken coffee mug | Seka | – | yes | Porcelain and ceramics are mixed waste, never Lasi. |
+| light_bulb | Old light bulb | Seka | – | yes | Incandescent and halogen bulbs are mixed waste. LEDs go to e-waste. |
+| vacuum_bag | Vacuum cleaner bag | Seka | – | no | Vacuum cleaner dust bags go to Sekajäte. |
+| candle_stub | Candle stub | Seka | – | yes | Candle leftovers are mixed waste. Only the tealight cup is Metalli. |
+| cotton_swabs | Cotton swabs | Seka | – | no | Hygiene products like cotton swabs go to Sekajäte. |
 
 `can_bag` is a **guaranteed item** (`RoundConfig.guaranteedItems`): it appears exactly once per round and is **not** in the random `itemPool`. It is a gameplay simplification of returning 10 cans one by one; its value is 10 × the can deposit.
+
+The 23 items from `orange_peel` to `cotton_swabs` were added on 2026-12-09 and checked against the HSY sorting pages (biowaste, carton and cardboard, paper, glass, metal, mixed waste; hsy.fi, read 2026-12-09). Two rest on weaker evidence: `chip_bag` (HOAS sorting info pack as quoted by a search result, plus HSY's metal page sending "plastic and coffee bags" to plastic collection; HSY's plastic page could not be opened) and `frying_pan` (HSY waste guide entry seen only as a search result). Both are listed in §12. They are not pantti items, so the money balance (§4.3) is unchanged.
 
 Rules for adding items: verify the rule against HSY/HOAS, add the row here first, then create the asset. Every item must have a feedback sentence (max ~90 characters).
 
@@ -221,27 +246,49 @@ Rules for adding items: verify the rule against HSY/HOAS, add the row here first
 - Play again / Restart restart the round in place (no scene reload, intro is skipped).
 
 ### 7.2 Game screen layout (16:9, reference 1920×1080, scales with Canvas Scaler "Scale With Screen Size", screen match mode **Expand** so the whole 1920×1080 layout always fits and other aspect ratios only add space at the edges; changed from "match 0.5" on 2026-11-30 because wide/short windows overlapped the feedback card with the belt)
-- Top bar: timer (left), score + combo (centre), pantti money € (right), pause button.
-- Middle: conveyor / pile area where items appear and move left → right.
-- Bottom: 8 targets in one row, each with colour, icon, Finnish name + English subtitle.
-- Feedback card: appears above the targets, auto-hides.
+- Top bar: timer (left, caption "Inspection in"), score + combo (centre), pantti money € on a paper slip (right), pause button ("II").
+- Under the bar: the Mess bar on a small paper plate (§4.4).
+- Middle: rubber conveyor belt with steel rails where items appear and move left → right; hazard stripes mark the end.
+- Bottom: 8 targets in one row. Each is a sorting sign on the wall (bin colour, Finnish name + English subtitle) with the bin standing under it on the floor. The whole column is the drop area.
+- Feedback card: a paper note above the targets, auto-hides.
+- Look of all of this: §10 "Waste-room look".
 
 ### 7.2.1 Combo feedback (approved by user 2026-11-30, implemented)
 Goal: the longer the streak, the stronger the feedback, so the player wants to keep it going. Visual and audio only; scoring follows §4.2.
 | Combo | Display | Effects |
 |---|---|---|
-| x2–x4 | big combo counter "x2", "x3"… above the bins; white to yellow | counter pops on every increase; floating "+points" rises from the drop point |
-| x5–x9 | orange, bigger; banner "Great!" the first time x5 is reached | more sparkles from the bin; small screen shake (a few px, 0.2 s) at the milestone |
-| x10+ | red, largest, pulsing glow; banner "On fire!" | dense sparkles; shake at every milestone (x10, x15, x20…); HUD border glows |
+| x2–x4 | combo sticker "Combo x2", "x3"… above the bins; the sticker goes from white to yellow | counter pops on every increase; floating "+points" rises from the drop point |
+| x5–x9 | orange, bigger; stamp "NICE SORTING x5" (green ink) the first time x5 is reached | more confetti from the bin; small rattle (a few px, 0.2 s) when the stamp hits |
+| x10+ | red, largest, the sticker swings; stamp "SORTING PRO x10" (red ink) | dense confetti; stamp and rattle at every milestone (x10, x15, x20…) |
 | Combo lost (≥ x3, wrong or missed) | the counter breaks and falls, with "Combo lost" | short "deflate" sound |
-- Pitch of the correct cue keeps rising with the combo (§10). Every milestone (x5, x10, x15…) also plays a short celebration jingle (Kenney Pizzicato, CC0, already in the project).
-- All thresholds, sizes and colours live in `Data/ComboFeedbackConfig_Default.asset` (referenced from `RoundConfig.comboFeedback`). The counter shows from x1. Milestone jingle = `jingles_PIZZI12`, combo lost = Kenney `minimize_003` (both CC0, swappable in `RecyclingAudioSet_Default`). The shake moves `GameRoot` only; the background, top-bar bleed and floor stay still, so no edges are revealed.
+- **Milestone stamp (changed 2026-12-09, user: the red "On fire!" text, the glow and the milestone sound looked and sounded generic):** the milestone is no longer floating text over the belt. A paper slip with a stamped frame and text is slammed onto the wall between the belt and the signs (so it never covers the items), the wall rattles and scraps fly when it hits, and after about 1.5 s it drops off. The counter is a paper sticker with the caption "Combo" (tier = sticker colour **and** size, text always dark or white for contrast). The screen-edge glow and the colour pulse are removed.
+- Pitch of the correct cue keeps rising with the combo (§10). Every milestone (x5, x10, x15…) plays the stamp hitting the wall: a wooden thump plus a paper slap (Kenney `impactWood_medium_000` + `bookPlace2`, CC0, already in the project), timed to the impact. The Pizzicato jingle is no longer used here.
+- All thresholds, sizes and colours live in `Data/ComboFeedbackConfig_Default.asset` (referenced from `RoundConfig.comboFeedback`). The counter shows from x1. Milestone sound = `comboMilestone` + `comboMilestonePaper`, combo lost = Kenney `minimize_003` (both CC0, swappable in `RecyclingAudioSet_Default`). The shake moves `GameRoot` only; the background, top-bar bleed and floor stay still, so no edges are revealed.
+
+### 7.2.2 Physical feel of the effects (user request 2026-12-09, implemented)
+Goal: effects should feel like objects being handled, not like glows on a screen. Looks only; no rule, score or timing of the game changes. The numbers live in the effect scripts (`ItemVisual`, `SortTarget`, `ComboFeedback`, `HUDController`, `EndScreen`, `FeedbackCard`); curves are in `Ease`.
+| Moment | What happens |
+|---|---|
+| Item appears | pops onto the belt (grows past its size and settles) and lies a few degrees crooked, each item differently |
+| Item carried | grows a little and leans against the direction it is moved; squashes briefly when put back on the belt |
+| Correct sort | the item drops into the bin in a short arc and shrinks; as it lands the bin squashes onto the floor and springs back, the sign pulses, and paper confetti in the bin's colour is thrown out and tumbles down. The green flash is only a light tint |
+| Wrong sort | the bin shakes sideways ("no") and throws the item back out: it flies up, spins and falls off the screen; red tint |
+| Missed item | tumbles off the end of the belt instead of vanishing |
+| Belt | the rubber surface scrolls at the real belt speed (also faster in the rush) and stops with the round |
+| Combo | the counter and "+points" spring in and sit slightly tilted; the milestone banner springs in; the shake is a short rattle, not a random flicker. The round "sparkles" of §7.2.1 are replaced by the confetti (same counts per tier) |
+| HUD | score counts up and bumps on a gain; the pantti amount bumps when money comes in; the mess bar flashes when the mess grows; the timer beats once a second during the rush |
+| Feedback card | slaps onto the wall (pops in, short rattle) before fading as before |
+| End screen | earned stars pop in one after another and the score counts up |
+| Buttons | the face sinks onto its edge while pressed |
+- While the game is paused the in-game animations freeze with it.
 
 ### 7.3 End screen
 - Stars, final score, correct/wrong/missed counts.
 - Pantti money total → "That's **N** student lunches!"
 - A small line **always** explains the price: "(One student lunch costs €2.95, €X more to go!)" when N is 0, otherwise "(…, €X left over)". Changed 2026-11-30 at the user's request (it used to show only when N was 0).
 - "You learned" list: the feedback sentences of the items the player got wrong (max 5, no duplicates).
+- **Online top scores (user decision 2026-12-09):** like Hiking, Blueberry, Self Check-out and Bottle Return, a finished round sends its score to the team backend (`MinigameApiClient.SubmitScoreAsync`) and the end screen shows the top `leaderboardCount` (5) to the right of the "You learned" list, with the current player marked "(you)". Leaving before the round ends sends nothing. A failed inspection still sends its score. If no player is saved on the device (scene started without the main menu) nothing is sent, but the list is still shown; in the **Unity editor only**, a test player `EditorTester_<number>` is registered once instead, so the scene can be tested on its own (same as Self Check-out). Backend errors never block the game: the list says "Not available right now."
+  - **Switched on 2026-12-09 with backend id 6** (`RoundConfig.minigameId`; 0 would switch it off: nothing sent, list not built). History: On 2026-12-09 the backend listed ids 1 Hiking, 2 Blueberry, 3 SelfCheckout, 4 BottleReturn, 5 StairsOfMalmin; "Recycling" must be added by the backend owner, then the id goes into `RoundConfig_Default` (§12).
 - Buttons: **Play again**, **Back to map** (uses the team's scene-return method from §9.6).
 
 ### 7.4 Pause
@@ -271,23 +318,24 @@ Recycling/
   RECYCLING_GAME_RULES.md   (this file)
   Scripts/
     Core/      RecyclingGameManager.cs, GameState.cs, RoundController.cs, RoundItemPicker.cs, RoundResult.cs,
-               ScoreSystem.cs, PanttiWallet.cs, RecyclingAudioPlayer.cs
-    Items/     WasteItem.cs, ItemSpawner.cs, ConveyorMover.cs, DraggableItem.cs
+               ScoreSystem.cs, PanttiWallet.cs, RecyclingAudioPlayer.cs, RecyclingHighscores.cs
+    Items/     WasteItem.cs, ItemSpawner.cs, ConveyorMover.cs, DraggableItem.cs, ItemVisual.cs
     Targets/   SortTarget.cs
     UI/        RecyclingUiBuilder.cs, UiFactory.cs, HUDController.cs, FeedbackCard.cs, EndScreen.cs,
-               IntroScreen.cs, PauseMenu.cs
+               IntroScreen.cs, PauseMenu.cs, ComboFeedback.cs, Ease.cs, PressButton.cs
     Data/      WasteItemData.cs, TargetData.cs, RoundConfig.cs, WasteCategory.cs, RecyclingAudioSet.cs
   Data/
     Items/     Item_<id>.asset (one per item)
     Targets/   Target_<Category>.asset
     RoundConfig_Default.asset
-    RecyclingAudioSet_Default.asset   (clips empty until the audio pass)
-  Art/         CREDITS.md; Items/, Bins/, Background/, UI/ (created in the art pass)
+    RecyclingAudioSet_Default.asset   (sound and music IDs of the shared libraries, §10)
+  Art/         CREDITS.md; Items/, Bins/, UI/, Fonts/ (Barlow Semi Condensed + OFL.txt)
+  Tools~/      sticker.py (offline script that makes the sticker cut-outs; ignored by Unity)
   Audio/       (all CC0 .ogg, see §10)
     Music/     party_theme, party_theme_sad + licence file
     Kenney/    material/action sounds, Jingles/ + License_*.txt files
 ```
-**UI is built in code** (`RecyclingUiBuilder` + `UiFactory`, the same approach as the Blueberry minigame's `UiKit`) instead of prefabs. That keeps the scene minimal and avoids hand-editing prefabs. Placeholder looks: generated rounded-rectangle/circle sprites (`PH_Rounded`, `PH_Circle`), with item names as text. Real art goes into `WasteItemData.sprite` / `TargetData.icon` and is picked up automatically. Layout constants (sizes and colours of the UI chrome) live in the builder; gameplay data never does.
+**UI is built in code** (`RecyclingUiBuilder` + `UiFactory`, the same approach as the Blueberry minigame's `UiKit`) instead of prefabs. That keeps the scene minimal and avoids hand-editing prefabs. `UiFactory` generates the chrome sprites at runtime (`PH_Rounded`, `PH_Circle`, `PH_Star` and the tiles `PH_Wood`, `PH_Concrete`, `PH_Belt`, `PH_Hazard`) and creates the TextMesh Pro font assets from the two fonts in `RoundConfig` (§10). Real art goes into `WasteItemData.sprite` / `TargetData.icon` and is picked up automatically. Layout constants (sizes and colours of the UI chrome) live in the builder; gameplay data never does.
 Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live in `RoundConfig`.
 
 ### 9.2 Data (ScriptableObjects)
@@ -295,7 +343,7 @@ Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live 
 - `WasteItemData`: `id`, `displayName`, `sprite`, `correctTarget : WasteCategory`, `depositValue : float` (0 if none), `isTrap : bool`, `feedbackText : string`, `material : WasteMaterial` (which sound the item makes, §10).
 - `WasteMaterial` (enum): `Glass, Metal, Plastic, Paper, Cardboard, Organic, Mixed`.
 - `TargetData`: `category`, `finnishName`, `englishName`, `icon`, `color`.
-- `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, `guaranteedItems` (always in the round once, not drawn from the pool), min pantti/trap counts (guaranteed items count toward them), belt speed start/end, `rushDuration`, `rushSpeedMultiplier`, `itemGap`, `minGapBetweenPantti`.
+- `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, `guaranteedItems` (always in the round once, not drawn from the pool), min pantti/trap counts (guaranteed items count toward them), belt speed start/end, `rushDuration`, `rushSpeedMultiplier`, `itemGap`, `minGapBetweenPantti`, `headingFont`, `bodyFont` (§10; empty = TextMesh Pro default), `minigameId`, `leaderboardCount` (§7.3).
 
 ### 9.3 Responsibilities
 - `RecyclingGameManager`: state machine `Intro → Playing → Paused → Ended`; owns references; entry/exit point of the minigame.
@@ -309,7 +357,7 @@ Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live 
 ### 9.4 Events
 Use C# events or `UnityEvent` on the manager (choose one style and record it here):
 `OnRoundStarted`, `OnItemSpawned`, `OnItemSorted(WasteItemData, bool)`, `OnItemMissed(WasteItemData)`, `OnScoreChanged(int)`, `OnComboChanged(int)`, `OnMoneyChanged(float)`, `OnTimeChanged(float)`, `OnRoundEnded(RoundResult)`.
-**Chosen style: plain C# `event Action<…>` on `RecyclingGameManager`.** Added: `OnStateChanged(GameState)` and `OnFeedback(string)` (the text for the feedback card, which depends on the target too).
+**Chosen style: plain C# `event Action<…>` on `RecyclingGameManager`.** Added: `OnStateChanged(GameState)`, `OnFeedback(string)` (the text for the feedback card, which depends on the target too) and `OnHighscoresLoaded(list)` (online top list after a finished round; null = backend not reachable).
 Internal flow: `DraggableItem.Dropped` → `ItemSpawner.ItemDropped` → manager → `SortTarget.Receive` → `SortTarget.ItemSorted` → manager updates the score/wallet and raises the events above. UI scripts raise only button events (`StartClicked`, `PauseClicked`, …); the manager decides what happens.
 `ScoreSystem`, `PanttiWallet`, `RoundController` and `RoundItemPicker` are plain C# classes (no MonoBehaviour). The wallet stores cents to avoid float rounding.
 
@@ -327,27 +375,41 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - **Build Settings:** `ProjectSettings/EditorBuildSettings.asset` lists scenes but all are disabled except `CookieTester` (seems to be someone's local test state). Adding `Recycling` scene = shared file change → ask user / whoever owns the build config. `LaunchMinigame` uses scene paths, so the scene must be in Build Settings for WebGL builds.
 - **Folder convention:** the team does **not** use one folder per minigame. Files are split by type: `Scripts/<Game>/` (or `Scripts/Minigames/<Game>/`), `Scenes/Minigames/<Game>.unity`, `Prefabs/<Game>/`, `Graphics/<Game>/`, `Data/<Game>/`, plus the `MinigameData`/`ScenePathSO` assets in `ScriptableObjects/`. Other minigames use namespaces like `HikingMinigame` (many use none). Folder decision for Recycling: `Assets/Minigames/Recycling/` (spec default) + scene at `Assets/Scenes/Recycling.unity` (user decision, see §9.1).
 - **Existing Recycling files:** `Assets/Scenes/Recycling.unity` was committed in 02f6415 as an empty scene with a Main Camera and Directional Light (3D template defaults). The `RecyclingGame` object was added on 2026-11-29.
-- **Git LFS:** `WelcomeHubGame/.gitattributes` routes png/jpg/jpeg/psd/tga/wav/mp3/mp4/mov/fbx/obj/blend/unitypackage through LFS. **Not covered:** `.ttf`/`.otf`, `.ogg` — add before committing such files (shared file → ask).
+- **Git LFS:** `WelcomeHubGame/.gitattributes` routes png/jpg/jpeg/psd/tga/wav/mp3/mp4/mov/fbx/obj/blend/unitypackage through LFS. `.ogg` was added on 2026-11-29 and `.ttf` inside the Recycling folder on 2026-12-09 (§10). **Not covered:** `.otf`, `.ttf` elsewhere — add before committing such files (shared file → ask).
 - **Unity version:** `ProjectVersion.txt` = `6000.3.22f1` → matches team version.
 
 ---
 
 ## 10. Art & audio
-- MVP uses simple placeholder sprites (flat shapes + icons), clearly named `PH_*`. Replace later without code changes (sprites referenced only through data assets).
-- Style: clean flat 2D, bright colours, readable at small size.
+- **Waste-room look (user decision 2026-12-09, implemented):** the screen is a HOAS-style waste shed (jätekatos), not a generic app UI. Everything except the item and bin photos was restyled; rules, layout sizes and texts are unchanged.
+  - Scene: wooden slat wall, concrete floor, dark rubber belt with steel rails, yellow/black hazard stripes at the belt end. All of it is generated in code (`PH_*` tiles in `UiFactory`), so there are no new texture files.
+  - Bins: the photo stands on the floor under a sorting sign in the bin colour (Finnish name + English subtitle), like signs on a waste-room wall.
+  - Photos as stickers: item and bin photos are die-cut (white background removed, white border, drop shadow) with `Tools~/sticker.py`; an item is a sticker plus a paper name tag instead of a white square card. New photos must go through the same script.
+  - Menus (intro, tutorial, pause, end) and the feedback card are paper notices; menus are taped at the corners. Buttons are chunky with a darker edge. End-screen stars are real stars.
+  - Palette: charcoal bar, warm brown wood, concrete grey, paper cream, recycling green for primary buttons, hazard yellow as the accent. Bin colours still come from `TargetData`.
+  - Fonts: **Barlow Semi Condensed** Bold (headings, signs, buttons, numbers) and Medium (body), SIL OFL 1.1, in `Art/Fonts/`, referenced from `RoundConfig`. Bold text automatically uses the Bold cut. Font assets are created at runtime (dynamic SDF).
+  - **No HOAS logo or brand graphics** are used (same reasoning as the Palpa mark below); the place is only suggested.
+- Sprites named `PH_*` are generated at runtime. Item and bin pictures are referenced only through data assets, so they can be replaced without code changes.
+- Style: readable at small size; colour is never the only signal (§8).
 - Bin colours (suggested, adjust to real HOAS/HSY signs if available): Bio = green, Kartonki = brown, Paperi = blue, Lasi = light blue/teal, Metalli = grey, Muovi = yellow, Seka = dark grey/black, Pantti = Palpa-style blue-green.
 - Only use assets that are self-made or have a licence allowing use (CC0 / team-provided). Record source + licence of every external asset in `Art/CREDITS.md`.
 - **Item art (user decision 2026-11-29):** realistic AI-generated product photos made with **Canva AI** at the user's request (exception to the "self-made or CC0" rule; **confirm with the course teacher that AI images are allowed**). One shared prompt style: single object, centred, plain white background (it blends into the white item card), soft studio light, three-quarter view, **no text, no brand logo**. 200×200 PNG in `Art/Items/<item id>.png`, imported as Sprite (max 256). Items without an image still show the text card.
-  - Status: **30/30 done** (prompts in `Art/Items/PROMPTS.md`). Deposit items show their real object (can, bottle…) plus the pantti badge.
+  - Status: **53/53 done** (prompts in `Art/Items/PROMPTS.md`; the 23 items added on 2026-12-09 were generated the same day through the Canva connector). Deposit items show their real object (can, bottle…) plus the pantti badge.
 - **Bin art (user request 2026-11-29):** Canva AI photos in `Art/Bins/<Category>.png`, used as `TargetData.icon`: a dark grey wheeled courtyard container (240 l; 660 l for Sekajäte), as found in Finnish apartment buildings, with a lid in the bin colour (Bio green, Kartonki brown, Paperi blue, Lasi turquoise with a bottle hole, Metalli light grey, Muovi yellow, Seka black). Pantti = supermarket reverse vending machine, plus the pantti badge. Shown on a white plate under the lid strip; the Finnish name and English subtitle stay as text (colour + picture + text).
 - **Pantti mark:** self-made badge `Art/UI/pantti_badge.png` (teal rounded square, circular arrows around "€", "PANTTI" label). It deliberately does **not** copy the Palpa trademark. Shown in the top-right corner of every deposit item card (players must spot the mark, as on real cans) and as the Pantti machine icon. Item names no longer say "(pantti)" / "(no pantti)" (§6), so the text does not give the answer away.
 - Audio: short SFX (< 1 s), one looping music track, master volume control in pause menu.
+- **Central audio (PR #60 review by ramonarv, user decision 2026-12-09):** the minigame no longer plays sound through its own sources. `RecyclingAudioPlayer` only decides *when* a sound plays and calls the team's `AudioManager` (`PlaySFX`, `PlayUISound`, `PlayMusic`, `StopMusic`, `Pause`/`Resume`), so the shared mixer and the shared Master/Music/SFX/UI volumes apply.
+  - The clips stay in `Recycling/Audio/` but are registered in the shared `ScriptableObjects/Audio/SoundLibrary.asset` and `MusicLibrary.asset`. Their IDs were added to the shared `SoundID` / `MusicID` enums with explicit numbers from 600 (**shared files, changed with the user's approval because the reviewer asked for it**). `RecyclingAudioSet_Default` now holds IDs instead of clips; a sound is still swapped there, or its clip in the library.
+  - The volume buttons in the pause menu now change the **shared master volume** (saved, applies to the whole game).
+  - Pausing pauses all game audio through `AudioManager.Pause()`; button clicks stay audible.
+  - **Lost for now:** the music no longer speeds up in the final rush and no longer plays at half volume, because `AudioManager` has neither a music pitch nor a per-track volume (asked in the PR; §12). The double knock still marks the rush.
+  - **One exception:** the rising combo cue needs a pitch per sound, which `AudioManager` cannot do, so `RecyclingAudioPlayer` keeps a single `AudioSource` for it. It plays the clip from the shared library into the shared SFX mixer group, so the shared volumes still apply.
 - **Audio policy (user decision 2026-11-29): no self-generated audio.** Every clip is a third-party **CC0** recording or track, stored as `.ogg` (Git LFS) and listed in `Art/CREDITS.md` with its licence file next to it. All clips can be swapped in `RecyclingAudioSet_Default` without code changes.
 
   **Music**
   | Clip | When | Source |
   |---|---|---|
-  | `Music/party_theme.ogg` (48 s loop) | from Start until the end screen; pitch ×1.15 during the final rush | gilzoide, "Party and Gameover loop" (OpenGameArt, CC0) |
+  | `Music/party_theme.ogg` (48 s loop) | from Start until the end screen (the ×1.15 rush pitch is off since the move to `AudioManager`, see above) | gilzoide, "Party and Gameover loop" (OpenGameArt, CC0) |
   | `Music/party_theme_sad.ogg` (loop) | end screen when the round was not won (incl. "Inspection failed!") | same pack, its sister "sad game over" theme |
   | `Kenney/Jingles/jingles_PIZZI10.ogg` (chosen by ear by the user), then `Music/party_theme.ogg` loops again | end screen when won (the happy theme returns after the jingle, so a win never ends in silence; fixed 2026-11-30 after a 3-star win "sounded like a loss") | Kenney "Music Jingles" (CC0); all 17 Pizzicato jingles are included so another one can be picked by ear |
   | `Kenney/Jingles/jingles_PIZZI07.ogg` (chosen by ear by the user) | lose jingle, then the sad theme loops |
@@ -356,13 +418,13 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 
   | Material | Items | Clips |
   |---|---|---|
-  | Glass | jam_jar, wine_bottle, drinking_glass, beer_bottle_glass | `impactGlass_light_000–004` |
-  | Metal | tuna_tin, alu_foil, tealight, beer_can, energy_can, lonkero_can, cider_can, can_bag | `impactTin_medium_000–004` |
-  | Plastic | yoghurt_cup, plastic_bag, soda_bottle_small, soda_bottle_15, water_bottle_05 | `impactGeneric_light_000–004` |
-  | Paper | newspaper, flyer, receipt, paper_towel | `bookFlip1–3` |
-  | Cardboard | pizza_box, milk_carton, cereal_box, toilet_roll | `bookPlace1–3` |
-  | Organic | banana_peel, pizza_leftover, coffee_grounds, tea_bag | `impactSoft_medium_000–004` |
-  | Mixed | cig_butt | `dropLeather` |
+  | Glass | jam_jar, wine_bottle, drinking_glass, beer_bottle_glass, broken_mug, light_bulb | `impactGlass_light_000–004` |
+  | Metal | tuna_tin, alu_foil, tealight, beer_can, energy_can, lonkero_can, cider_can, can_bag, bottle_caps, aerosol_can, frying_pan | `impactTin_medium_000–004` |
+  | Plastic | yoghurt_cup, plastic_bag, soda_bottle_small, soda_bottle_15, water_bottle_05, coffee_bag, chip_bag | `impactGeneric_light_000–004` |
+  | Paper | newspaper, flyer, receipt, paper_towel, used_tissue, envelope, magazine, lecture_notes, gift_wrap | `bookFlip1–3` |
+  | Cardboard | pizza_box, milk_carton, cereal_box, toilet_roll, egg_carton, paper_bag, cardboard_box, juice_carton | `bookPlace1–3` |
+  | Organic | banana_peel, pizza_leftover, coffee_grounds, tea_bag, orange_peel, fish_bones, wilted_flowers | `impactSoft_medium_000–004` |
+  | Mixed | cig_butt, cat_litter, vacuum_bag, candle_stub, cotton_swabs | `dropLeather` |
 
   | Action | Clip (replaces the synthesized one) |
   |---|---|
@@ -373,6 +435,7 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
   | UI button | `click_002` |
   | Rush starts ("knock-knock") | `impactWood_medium_000` twice, 0.25 s apart |
 - `*.ogg filter=lfs diff=lfs merge=lfs -text` added to `WelcomeHubGame/.gitattributes` (shared file; approved by the user on 2026-11-29, mention it in the PR).
+- `Assets/Minigames/Recycling/**/*.ttf filter=lfs diff=lfs merge=lfs -text` added to the same file on 2026-12-09 (approved by the user; mention it in the PR). It is limited to the Recycling folder on purpose, so the team's existing `LiberationSans.ttf` is not moved into LFS.
 
 ---
 
@@ -396,10 +459,16 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 ## 12. Open questions / facts to verify
 - [ ] Current pantti deposit values (palpa.fi), including the new items: lonkero/cider cans 0.15, 0.5 l plastic bottle 0.20, glass beer bottle 0.10.
 - [ ] Current student lunch price at Metropolia restaurants.
-- [ ] Chip bag / multi-layer packaging: Muovi or Seka in HSY area?
+- [x] Chip bag / multi-layer packaging → **Muovi** (HOAS sorting info pack via search result; HSY metal page: "plastic and coffee bags" go to plastic collection). 2026-12-09.
+- [ ] Re-check `chip_bag` and `frying_pan` directly in the HSY waste guide (hsy.fi/jateopas); they were only seen in search results.
+- [x] Pictures for the 23 items added on 2026-12-09: done the same day (Canva AI, sticker cut-outs).
 - [ ] Pizza box with grease stains: Kartonki or Bio/Seka per HSY?
 - [ ] Are bin colours standardised in HOAS buildings? Get a photo if possible.
-- [ ] How does the team want minigame results reported to `PlayerSessionManager`? (Finding: it doesn't take results; map only gets `Finish(bool won)`, backend score via `MinigameApiClient.SubmitScoreAsync` — conflicts with §14 "no network calls".)
+- [x] Minigame results: the map gets `Finish(bool won)`; the score goes to the backend via `MinigameApiClient.SubmitScoreAsync` like the other minigames (§7.3, §14 updated 2026-12-09).
+- [x] Backend id: **6** ("Recycling" registered on 2026-12-09; `RoundConfig_Default.minigameId` = 6).
+- [ ] Test score submit + top list in the editor (via the main menu, so a player exists) and in WebGL; check the two-column end screen fits.
+- [ ] Ask the audio owner (ramonarv, PR #60): can `AudioManager` get a music pitch and a per-track music volume, so the rush speed-up and the quieter music come back (§10)?
+- [ ] Play-test the audio through `AudioManager`: every sound, pause/resume, volume buttons, win and lose endings, loudness of the music against the effects.
 - [ ] What counts as "won" for `MinigameController.Finish(bool)`? Implemented as ≥ 1 star (`minStarsToWin`) — confirm with the team.
 - [x] Minigame folder → `Assets/Minigames/Recycling/`; scene stays `Assets/Scenes/Recycling.unity` (user, 2026-11-29).
 - [x] Bin icons: Canva AI photos of Finnish courtyard bins + reverse vending machine (2026-11-29, §10).
@@ -424,7 +493,7 @@ When a question is answered, tick it, write the answer, and update the affected 
 
 ## 14. Out of scope (do not build unless this file is updated first)
 - Multiple levels / difficulty selection.
-- Online leaderboard or any network calls.
+- Network calls other than the team's shared highscore backend through `MinigameApiClient` (§7.3). No own server, no other services.
 - Localisation other than English UI + Finnish bin names.
 - Character movement / exploring the apartment.
 - Special-collection items (batteries, electronics, medicine).
@@ -459,3 +528,15 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-30 | Jingles picked by ear by the user: win = PIZZI10, lose = PIZZI07 (before: PIZZI07 was wrongly used as the win jingle). A loss now plays the lose jingle, then the sad theme (§10). | Claude |
 | 2026-11-30 | End screen always shows the student lunch price, with the amount still missing or left over (§7.3). | Claude |
 | 2026-11-30 | Bug fixes (verified by code trace + independent review): (1) 'Play again' during the lose jingle no longer switches the new round to the sad theme; (2) the combo counter now hides when a small combo (x1–x2) breaks instead of showing a stale value. | Claude |
+| 2026-12-09 | **Waste-room look (user decision, implemented):** HOAS-style waste shed scene built in code (wood wall, concrete floor, rubber belt, hazard stripes), sorting signs above the bins, photos as die-cut stickers with paper name tags, paper-notice menus, chunky buttons, real stars, Barlow Semi Condensed fonts (OFL, Recycling-only `.ttf` LFS rule). HUD captions: "Inspection in", "Pantti". Gameplay unchanged (§7.2, §9.1, §9.2, §10). Compiles clean; **not yet play-tested in the editor or WebGL** (dynamic font in WebGL to be checked, §13). | Claude |
+| 2026-12-09 | **23 new non-pantti items (user request: more variety, incl. cat litter):** 4 Bio, 4 Kartonki, 3 Paperi, 3 Metalli, 2 Muovi, 7 Seka (§6), checked against HSY sorting pages; chip bag question answered → Muovi (§5, §12). Pool is 52 random items + the can bag. Pantti counts and money balance unchanged. No pictures yet: they show a paper name card (§10, `PROMPTS.md`). | Claude |
+| 2026-12-09 | Pictures for the 23 new items: Canva AI photos with the shared prompt style, cut into stickers with `Tools~/sticker.py` and assigned to the item assets (§10). | Claude |
+| 2026-12-09 | **Online highscores (user decision):** `RecyclingHighscores` sends the score of a finished round to the team backend and the end screen shows the top 5 (§7.3, §9.4, §14). Switched off (`minigameId` 0) until the backend owner registers "Recycling" (§12). Compiles clean; not testable until the id exists. | Claude |
+| 2026-12-09 | Online highscores switched on: backend id 6 for "Recycling" (§7.3, §12). Not yet play-tested. | Claude |
+| 2026-12-09 | Highscores: in the editor a test player is registered when none is saved, because the scene started on its own had no player and sent nothing (§7.3). | Claude |
+| 2026-12-09 | **Physical feel of the effects (user request):** items pop, tilt, lean and leave with an animation (into the bin, thrown back, off the belt); bins squash/shake; confetti replaces the round sparkles; scrolling belt; counting, bumping HUD; springy counter/banner; star reveal; pressable buttons (§7.2.2). Compiles clean; **not yet play-tested**. | Claude |
+| 2026-12-09 | **Combo milestone reworked (user: "On fire" effect and its sound look generic):** stamped paper slip slammed on the wall instead of the red banner over the belt, combo counter as a paper sticker, edge glow and colour pulse removed, texts "Nice sorting" / "Sorting pro", milestone sound = wooden thump + paper slap instead of the jingle (§7.2.1). Compiles clean; **not yet play-tested, sound not heard by the author**. | Claude |
+| 2026-12-09 | **Audio moved to the team's `AudioManager` (PR #60 review, user decision):** clips registered in the shared Sound/Music libraries (new IDs from 600), audio set holds IDs, pause and volume go through the shared manager; music rush pitch and the 0.5 music volume dropped until `AudioManager` supports them; one pitched source kept for the combo cue (§10). `main` merged into the branch first. Compiles clean; **not yet play-tested**. | Claude |
+| 2026-12-09 | Bug fix: "Back to map" from the pause menu in a scene started on its own (no map to return to) let the belt run on under the menu; the belt and dragging are now frozen before time is released. | Claude |
+| 2026-12-09 | Scene started on its own (no map): "Back to map" now returns to the intro screen. Before, the pause menu stayed open and Resume continued without music. With the map nothing changes: the scene is left. | Claude |
+| 2026-12-09 | Scene started on its own: "Back to map" now opens the `MainMap` scene directly (same fallback as Bottle Return); the intro screen is only the fallback when the map scene is not in the build. | Claude |

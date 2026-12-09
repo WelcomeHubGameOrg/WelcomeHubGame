@@ -42,6 +42,29 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6511421b2abd4d4a84b1e0a1db0ae577, type: 2}
   - {fileID: 11400000, guid: 5d946f18349e4a98b4acefd1ac39891f, type: 2}
   - {fileID: 11400000, guid: 0d71eae1f0b841fd8347e281e3193f2e, type: 2}
+  - {fileID: 11400000, guid: 39a0d640005447e88d0d11182fec4827, type: 2}
+  - {fileID: 11400000, guid: 963c0da802134a23b38a8ca88df0b236, type: 2}
+  - {fileID: 11400000, guid: 13325c797a58457c9d307bd03cc50841, type: 2}
+  - {fileID: 11400000, guid: db8e327d6b664188862ebedae18a949e, type: 2}
+  - {fileID: 11400000, guid: 5961cb8625e04df88c871a232450133b, type: 2}
+  - {fileID: 11400000, guid: 7f845d6a2d4d48209e401e0dcf6f3ba9, type: 2}
+  - {fileID: 11400000, guid: 937e1a70c62a406a874c40ecc3523749, type: 2}
+  - {fileID: 11400000, guid: b4519f0b456743a99eaa612c77939ca5, type: 2}
+  - {fileID: 11400000, guid: 7e7c7c31dfb848b1b24898976e9f12f5, type: 2}
+  - {fileID: 11400000, guid: 98c06ab50e494110843b24403e7053a8, type: 2}
+  - {fileID: 11400000, guid: 92be5594b24e46a890b1e64c74be1e3d, type: 2}
+  - {fileID: 11400000, guid: 5fa651e39d9c4515a9492ca392399a7f, type: 2}
+  - {fileID: 11400000, guid: 93b9bdd9e5d6492ca1bd26310cd067da, type: 2}
+  - {fileID: 11400000, guid: 2a833267b6f84ca0a1cf326c12ae17e4, type: 2}
+  - {fileID: 11400000, guid: ae6960ce0e0f4bd18f116a008af21d6f, type: 2}
+  - {fileID: 11400000, guid: 197bc2c7ba09481da1dc864cf24f7fd5, type: 2}
+  - {fileID: 11400000, guid: 2c068369b0ef4c7f98a0a7bd7f8ec889, type: 2}
+  - {fileID: 11400000, guid: 84097dc0687c40b2990b655cd2b82f01, type: 2}
+  - {fileID: 11400000, guid: d0fb7e214216414dafc43b2c2b1dc47d, type: 2}
+  - {fileID: 11400000, guid: b73392bd5f0f415c983eb2d74bbce64f, type: 2}
+  - {fileID: 11400000, guid: e528e4da3522446e8014c6203e7adeda, type: 2}
+  - {fileID: 11400000, guid: baf9c81982b24da19849bd3b5f2aa9f7, type: 2}
+  - {fileID: 11400000, guid: aa31426c989645b38a44e6b8cf62244c, type: 2}
   guaranteedItems:
   - {fileID: 11400000, guid: a1c4523b58c94da4b3f0bd7f5def9c90, type: 2}
   targets:
@@ -79,6 +102,10 @@ MonoBehaviour:
   messPerWrong: 1
   messCleanPerCorrect: 0.25
   comboFeedback: {fileID: 11400000, guid: 2a61ed2b788147e09ea32113d5f2504c, type: 2}
+  minigameId: 6
+  leaderboardCount: 5
+  headingFont: {fileID: 12800000, guid: 030f5891c24e4dc99ef7d6f9ea16e07f, type: 3}
+  bodyFont: {fileID: 12800000, guid: f985b779885d488782ea432bf4707d9c, type: 3}
   panttiBadge: {fileID: 21300000, guid: 464174121d924e9da849d3cc077904c2, type: 3}
   studentLunchPrice: 2.95
   panttiWrongBins:

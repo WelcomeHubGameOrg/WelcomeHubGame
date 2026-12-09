@@ -5101,6 +5101,107 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 490276403}
   m_CullTransparentMesh: 1
+--- !u!1001 &509291169
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1631049369}
+    m_Modifications:
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -195
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 243
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3270212895441492762, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_Name
+      value: StairsMiniGame
+      objectReference: {fileID: 0}
+    - target: {fileID: 4078839239248561585, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: stationaryMinigame
+      value: 
+      objectReference: {fileID: 11400000, guid: 275f0cc15b28489db5ccb31ec84e6dab, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
 --- !u!1 &509844994
 GameObject:
   m_ObjectHideFlags: 0
@@ -7875,8 +7976,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dce64952452f0e74c982a004835879ba, type: 2}
   - {fileID: 11400000, guid: c149d58f6a5b0a2428320d0f01ef96aa, type: 2}
   - {fileID: 11400000, guid: bec0296342f20c19988f46bc75e5ad1b, type: 2}
-  - {fileID: 11400000, guid: 275f0cc15b28489db5ccb31ec84e6dab, type: 2}
   - {fileID: 11400000, guid: bbc04ff156cdf4a449347c7808827153, type: 2}
+  - {fileID: 11400000, guid: d51f1f96b04e084408a31d925a458ff8, type: 2}
   completedMinigames: 0
   failedMinigames: 0
   mainMapScene: {fileID: 11400000, guid: 2269eb2ad77f3f6419be40538b627fb4, type: 2}
@@ -7964,7 +8065,7 @@ MonoBehaviour:
     Metropolia
     University of Applied Sciences
 
-    
+
 
     DEVELOPMENT TEAM
 
@@ -7979,71 +8080,70 @@ MonoBehaviour:
 
     Kerem Coskun
 
-    Manuel
-    Hiller
+    Manuel Hiller
 
-    Evan Kohler
+    Evan
+    Kohler
 
     Nikita Staroseltsev
 
     Robert Stauss
 
-    Kim
-    Van Schagen
+    Kim Van Schagen
 
-    
 
-    GAME DESIGN AND DEVELOPMENT
 
-    Game design and project
-    coordination - Diana Sandu, Ramon Vanker
+    GAME
+    DESIGN AND DEVELOPMENT
 
-    Helsinki map and campus information
-    - Diana Sandu, Ramon Vanker
+    Game design and project coordination - Diana Sandu,
+    Ramon Vanker
 
-    Player movement and bus travel - Diana Sandu
+    Helsinki map and campus information - Diana Sandu, Ramon Vanker
 
-    HSL
-    tickets and in-game money - Diana Sandu
+    Player
+    movement and bus travel - Diana Sandu
 
-    Story and Sandbox setup - Diana
+    HSL tickets and in-game money - Diana
     Sandu
 
-    Phone, profile and settings UI - Diana Sandu
+    Story and Sandbox setup - Diana Sandu
 
-    Browser saves
-    and progress - Diana Sandu, Manuel Hiller
+    Phone, profile and settings
+    UI - Diana Sandu
 
-    Backend and leaderboards - Diana
-    Sandu, Manuel Hiller
+    Browser saves and progress - Diana Sandu, Manuel Hiller
 
-    
+    Backend
+    and leaderboards - Diana Sandu, Manuel Hiller
+
+
 
     UNITY SYSTEMS AND TOOLS
 
-    Unity API client
-    and WebGL cookie library - Manuel Hiller
+    Unity
+    API client and WebGL cookie library - Manuel Hiller
 
-    Minigame framework and scene transitions
-    - Ramon Vanker
+    Minigame framework and
+    scene transitions - Ramon Vanker
 
-    Minigame spawning, map zones and zone editing tool - Ramon
-    Vanker
+    Minigame spawning, map zones and zone editing
+    tool - Ramon Vanker
 
-    Audio system, sound and music libraries, and volume controls - Ramon
-    Vanker
+    Audio system, sound and music libraries, and volume
+    controls - Ramon Vanker
 
-    
+
 
     STORY AND DIALOGUE
 
-    Story writing and tutor dialogue
-    - Diana Sandu
+    Story writing and tutor
+    dialogue - Diana Sandu
 
-    Dialogue system and integration - Evan Kohler, Diana Sandu
-    [?]
+    Dialogue system and integration - Evan Kohler, Diana
+    Sandu [?]
 
-    
+
 
     MINIGAMES
 
@@ -8059,57 +8159,56 @@ MonoBehaviour:
 
     Bottle Return - Kerem Coskun
 
-    Climbing Stairs - Kim
-    Van Schagen, Kerem Coskun
+    Climbing Stairs - Kim Van
+    Schagen, Kerem Coskun
 
     Recycling - Huy Truong
 
-    
 
-    WEBSITE AND
-    TESTING
 
-    Landing page design and development - Diana Sandu
+    WEBSITE AND TESTING
 
-    WebGL build
-    and GitHub Pages deployment - Diana Sandu, Manuel Hiller
+    Landing
+    page design and development - Diana Sandu
 
-    Automated WebGL
-    builds - Manuel Hiller
+    WebGL build and GitHub Pages deployment
+    - Diana Sandu, Manuel Hiller
 
-    Playtesting and feedback - Diana Sandu
+    Automated WebGL builds - Manuel Hiller
 
-    
+    Playtesting
+    and feedback - Diana Sandu
 
-    BACKEND
-    AND INFRASTRUCTURE
 
-    Backend API, database design and API documentation -
-    Manuel Hiller
 
-    Backend security, Docker setup and server hosting - Manuel
-    Hiller
+    BACKEND AND INFRASTRUCTURE
 
-    
+    Backend API,
+    database design and API documentation - Manuel Hiller
+
+    Backend security,
+    Docker setup and server hosting - Manuel Hiller
+
+
 
     PROJECT SETUP AND COORDINATION
 
-    GitHub organization,
-    repository and team workflow - Manuel Hiller, Robert Stauss
+    GitHub
+    organization, repository and team workflow - Manuel Hiller, Robert Stauss
 
-    Meeting coordination,
-    code reviews and asset licence checks - Ramon Vanker
+    Meeting
+    coordination, code reviews and asset licence checks - Ramon Vanker
 
-    
 
-    ART AND AUDIO
 
-    Most
-    art is placeholder!
+    ART
+    AND AUDIO
+
+    Most art is placeholder!
 
     No audio [?]
 
-    
+
 
     SPECIAL THANKS
 
@@ -8118,7 +8217,7 @@ MonoBehaviour:
 
     Project idea owner - Antti Laiho
 
-    
+
 
 '
   m_isRightToLeft: 0
@@ -12366,11 +12465,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -137
+      value: -122
       objectReference: {fileID: 0}
     - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 319
+      value: 339
       objectReference: {fileID: 0}
     - target: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -13207,6 +13306,7 @@ RectTransform:
   - {fileID: 644759802}
   - {fileID: 122596321}
   - {fileID: 51600995}
+  - {fileID: 1872367057}
   - {fileID: 1620404602}
   - {fileID: 883225790}
   - {fileID: 161847047}
@@ -14892,6 +14992,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1865358728}
   m_CullTransparentMesh: 1
+--- !u!224 &1872367057 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 272053018728061793, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+  m_PrefabInstance: {fileID: 509291169}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1875872595
 GameObject:
   m_ObjectHideFlags: 0
