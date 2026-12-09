@@ -30,8 +30,9 @@ namespace WelcomeHub.Minigames.Recycling
     }
 
     /// <summary>
-    /// Builds the whole minigame UI in code (placeholder look, §10) on a 1920×1080 reference canvas (§7.2).
-    /// Art can be swapped later through the data assets without touching this class.
+    /// Builds the whole minigame UI in code on a 1920×1080 reference canvas (§7.2). The look is a HOAS-style
+    /// waste room (§10): wooden slat wall, concrete floor, a rubber belt, bins standing under their sorting signs,
+    /// and paper notices for the menus. Art can be swapped through the data assets without touching this class.
     /// </summary>
     public sealed class RecyclingUiBuilder
     {
@@ -41,24 +42,23 @@ namespace WelcomeHub.Minigames.Recycling
         private const float ConveyorHeight = 320f;
         private const float TargetRowHeight = 300f;
         private const float TargetRowBottom = 24f;
-        private const float BinPictureHeight = 128f;
+        private const float FloorHeight = 150f;
+        private const float SignHeight = 96f;
         private static readonly Vector2 ItemSize = new Vector2(230f, 230f);
 
-        private static readonly Color Background = new Color(0.94f, 0.91f, 0.86f);
-        private static readonly Color Floor = new Color(0.86f, 0.80f, 0.72f);
-        private static readonly Color TopBar = new Color(0.17f, 0.21f, 0.25f);
-        private static readonly Color Belt = new Color(0.29f, 0.33f, 0.38f);
-        private static readonly Color BeltEdge = new Color(0.45f, 0.50f, 0.55f);
-        private static readonly Color BeltEnd = new Color(0.85f, 0.30f, 0.25f, 0.55f);
-        private static readonly Color Dim = new Color(0f, 0f, 0f, 0.6f);
-        private static readonly Color PanelColor = new Color(0.99f, 0.98f, 0.95f);
-        private static readonly Color TextDark = new Color(0.13f, 0.15f, 0.18f);
-        private static readonly Color TextMuted = new Color(0.35f, 0.37f, 0.40f);
-        private static readonly Color Primary = new Color(0.12f, 0.55f, 0.54f);
-        private static readonly Color Secondary = new Color(0.30f, 0.35f, 0.40f);
-        private static readonly Color Accent = new Color(1f, 0.80f, 0.25f);
-        private static readonly Color FeedbackBg = new Color(1f, 0.95f, 0.93f);
-        private static readonly Color FeedbackBar = new Color(0.86f, 0.25f, 0.22f);
+        private static readonly Color TopBar = new Color(0.12f, 0.14f, 0.14f);
+        private static readonly Color Rail = new Color(0.62f, 0.65f, 0.67f);
+        private static readonly Color Dim = new Color(0f, 0f, 0f, 0.65f);
+        private static readonly Color Paper = new Color(0.97f, 0.95f, 0.89f);
+        private static readonly Color Tape = new Color(0.93f, 0.85f, 0.60f, 0.85f);
+        private static readonly Color TextDark = new Color(0.12f, 0.14f, 0.15f);
+        private static readonly Color TextMuted = new Color(0.36f, 0.37f, 0.36f);
+        private static readonly Color TextOnWall = new Color(0.96f, 0.93f, 0.86f);
+        private static readonly Color TextOnBarMuted = new Color(0.70f, 0.72f, 0.70f);
+        private static readonly Color Primary = new Color(0.16f, 0.48f, 0.30f);
+        private static readonly Color Secondary = new Color(0.27f, 0.30f, 0.32f);
+        private static readonly Color Accent = new Color(0.98f, 0.78f, 0.16f);
+        private static readonly Color FeedbackBar = new Color(0.82f, 0.22f, 0.20f);
 
         private readonly UiFactory _ui;
         private readonly RoundConfig _config;
@@ -90,9 +90,9 @@ namespace WelcomeHub.Minigames.Recycling
             var canvasRt = (RectTransform)canvasGo.transform;
             var view = new RecyclingView { Root = canvasRt };
 
-            UiFactory.Stretch(_ui.CreateImage("Background", canvasRt, Background, false).rectTransform);
+            UiFactory.Stretch(_ui.CreateTiled("Wall", canvasRt, _ui.WoodSprite).rectTransform);
 
-            // Everything that shakes on combo milestones lives under GameRoot (the plain background does not,
+            // Everything that shakes on combo milestones lives under GameRoot (the wall and floor do not,
             // so a shake never reveals the camera colour at the edges).
             BuildFloor(canvasRt);
             var gameRoot = _ui.CreateRect("GameRoot", canvasRt);
@@ -131,12 +131,10 @@ namespace WelcomeHub.Minigames.Recycling
             var topBleed = _ui.CreateImage("TopBarBleed", parent, TopBar, false).rectTransform;
             TopStrip(topBleed, 0f, TopBarHeight);
 
-            var floor = _ui.CreateImage("Floor", parent, Floor, false).rectTransform;
-            floor.anchorMin = Vector2.zero;
-            floor.anchorMax = new Vector2(1f, 0f);
-            floor.pivot = new Vector2(0.5f, 0f);
-            floor.offsetMin = Vector2.zero;
-            floor.offsetMax = new Vector2(0f, TargetRowBottom + TargetRowHeight + 40f);
+            // Concrete floor the bins stand on, with a dark skirting line where it meets the wall.
+            BottomStrip(_ui.CreateTiled("Floor", parent, _ui.ConcreteSprite).rectTransform, 0f, FloorHeight, 0f);
+            BottomStrip(_ui.CreateImage("Skirting", parent, new Color(0f, 0f, 0f, 0.45f), false).rectTransform,
+                FloorHeight, 10f, 0f);
         }
 
         private HUDController BuildTopBar(RectTransform parent)
@@ -144,10 +142,18 @@ namespace WelcomeHub.Minigames.Recycling
             var bar = _ui.CreateImage("TopBar", parent, TopBar, false).rectTransform;
             TopStrip(bar, 0f, TopBarHeight);
 
-            var timer = _ui.CreateText("Timer", bar, "Time 0:00", 50f, Color.white,
+            // Yellow line under the bar, the same paint as the hazard stripes at the end of the belt.
+            BottomStrip(_ui.CreateImage("BarLine", bar, Accent, false).rectTransform, 0f, 5f, 0f);
+
+            var timerLabel = _ui.CreateText("TimerLabel", bar, "Inspection in", 30f, TextOnBarMuted,
+                TextAlignmentOptions.MidlineLeft);
+            UiFactory.Place(timerLabel.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(40f, 0f), new Vector2(190f, 90f));
+
+            var timer = _ui.CreateText("Timer", bar, "0:00", 60f, Color.white,
                 TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
             UiFactory.Place(timer.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(40f, 0f), new Vector2(380f, 90f));
+                new Vector2(218f, 0f), new Vector2(240f, 90f));
 
             var score = _ui.CreateText("Score", bar, "Score 0", 46f, Color.white, TextAlignmentOptions.Center,
                 FontStyles.Bold);
@@ -158,14 +164,24 @@ namespace WelcomeHub.Minigames.Recycling
             UiFactory.Place(combo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -32f), new Vector2(700f, 40f));
 
-            var money = _ui.CreateText("Money", bar, "Pantti €0.00", 40f, Accent,
-                TextAlignmentOptions.MidlineRight, FontStyles.Bold);
-            UiFactory.Place(money.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-180f, 0f), new Vector2(460f, 90f));
+            // Pantti money on a paper slip, like the receipt the return machine prints.
+            var slip = _ui.CreateImage("PanttiSlip", bar, Paper).rectTransform;
+            UiFactory.Place(slip, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-150f, 0f),
+                new Vector2(330f, 84f));
+            slip.localRotation = Quaternion.Euler(0f, 0f, -2f);
+            slip.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2f, -4f);
 
-            var pause = _ui.CreateButton("PauseButton", bar, "Pause", Secondary, Color.white, 30f, null);
+            var moneyLabel = _ui.CreateText("MoneyLabel", slip, "Pantti", 30f, TextMuted,
+                TextAlignmentOptions.MidlineLeft);
+            UiFactory.Stretch(moneyLabel.rectTransform, 20f, 20f, 4f, 4f);
+
+            var money = _ui.CreateText("Money", slip, "€0.00", 46f, TextDark,
+                TextAlignmentOptions.MidlineRight, FontStyles.Bold);
+            UiFactory.Stretch(money.rectTransform, 20f, 20f, 4f, 4f);
+
+            var pause = _ui.CreateButton("PauseButton", bar, "II", Secondary, Color.white, 40f, null);
             UiFactory.Place((RectTransform)pause.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-30f, 0f), new Vector2(130f, 84f));
+                new Vector2(-30f, 0f), new Vector2(90f, 84f));
 
             var messFill = BuildMessBar((RectTransform)bar.parent);
 
@@ -179,14 +195,19 @@ namespace WelcomeHub.Minigames.Recycling
             var strip = _ui.CreateRect("MessStrip", parent);
             TopStrip(strip, TopBarHeight, MessStripHeight);
 
-            var label = _ui.CreateText("MessLabel", strip, "Mess", 28f, TextDark, TextAlignmentOptions.MidlineRight,
-                FontStyles.Bold);
-            UiFactory.Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-370f, 0f), new Vector2(160f, 44f));
+            // A small paper plate on the wall holding the label and the bar.
+            var plate = _ui.CreateImage("MessPlate", strip, Paper).rectTransform;
+            UiFactory.Place(plate, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(900f, 48f));
+            plate.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2f, -3f);
 
-            var track = _ui.CreateImage("MessTrack", strip, new Color(0f, 0f, 0f, 0.18f));
-            UiFactory.Place(track.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 0f), new Vector2(700f, 30f));
+            var label = _ui.CreateText("MessLabel", plate, "Mess", 30f, TextDark, TextAlignmentOptions.MidlineLeft,
+                FontStyles.Bold);
+            UiFactory.Place(label.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(24f, 0f), new Vector2(110f, 44f));
+
+            var track = _ui.CreateImage("MessTrack", plate, new Color(0f, 0f, 0f, 0.22f));
+            UiFactory.Stretch(track.rectTransform, 140f, 18f, 12f, 12f);
 
             var fill = _ui.CreateImage("MessFill", track.rectTransform, Color.green);
             var rt = fill.rectTransform;
@@ -200,19 +221,19 @@ namespace WelcomeHub.Minigames.Recycling
 
         private RectTransform BuildConveyor(RectTransform parent)
         {
-            var belt = _ui.CreateImage("Conveyor", parent, Belt, false).rectTransform;
+            var belt = _ui.CreateTiled("Conveyor", parent, _ui.BeltSprite).rectTransform;
             TopStrip(belt, ConveyorTop, ConveyorHeight);
 
-            var top = _ui.CreateImage("EdgeTop", belt, BeltEdge, false).rectTransform;
-            TopStrip(top, 0f, 12f);
-            var bottom = _ui.CreateImage("EdgeBottom", belt, BeltEdge, false).rectTransform;
-            bottom.anchorMin = Vector2.zero;
-            bottom.anchorMax = new Vector2(1f, 0f);
-            bottom.pivot = new Vector2(0.5f, 0f);
-            bottom.offsetMin = Vector2.zero;
-            bottom.offsetMax = new Vector2(0f, 12f);
+            // Steel side rails, each with a shadow line on the belt side.
+            TopStrip(_ui.CreateImage("RailTop", belt, Rail, false).rectTransform, 0f, 14f);
+            TopStrip(_ui.CreateImage("RailTopShade", belt, new Color(0f, 0f, 0f, 0.35f), false).rectTransform,
+                14f, 5f);
+            BottomStrip(_ui.CreateImage("RailBottom", belt, Rail, false).rectTransform, 0f, 14f, 0f);
+            BottomStrip(_ui.CreateImage("RailBottomLight", belt, new Color(1f, 1f, 1f, 0.35f), false).rectTransform,
+                11f, 3f, 0f);
 
-            var end = _ui.CreateImage("EndZone", belt, BeltEnd, false).rectTransform;
+            // Hazard stripes where items fall off the belt.
+            var end = _ui.CreateTiled("EndZone", belt, _ui.HazardSprite).rectTransform;
             end.anchorMin = new Vector2(1f, 0f);
             end.anchorMax = Vector2.one;
             end.pivot = new Vector2(1f, 0.5f);
@@ -223,7 +244,7 @@ namespace WelcomeHub.Minigames.Recycling
 
         private void BuildHint(RectTransform parent)
         {
-            var hint = _ui.CreateText("Hint", parent, _config.GameHint, 30f, TextMuted);
+            var hint = _ui.CreateText("Hint", parent, _config.GameHint, 30f, TextOnWall);
             var rt = hint.rectTransform;
             rt.anchorMin = new Vector2(0f, 1f);
             rt.anchorMax = Vector2.one;
@@ -258,55 +279,59 @@ namespace WelcomeHub.Minigames.Recycling
 
         private SortTarget BuildTarget(RectTransform row, TargetData data)
         {
-            var card = _ui.CreateImage("Target_" + data.Category, row, data.Color);
+            // Invisible drop area: the sorting sign hangs on the wall and the bin stands under it.
+            var card = _ui.CreateImage("Target_" + data.Category, row, Color.clear);
             card.raycastTarget = true;
             var rt = card.rectTransform;
             var textColor = UiFactory.ReadableTextOn(data.Color);
-
-            var lid = _ui.CreateImage("Lid", rt, Color.Lerp(data.Color, Color.black, 0.25f)).rectTransform;
-            TopStrip(lid, 0f, 44f);
-
             bool hasPicture = data.Icon != null;
-            if (hasPicture)
-            {
-                // White plate under the lid strip with the bin photo (photos have a white background).
-                var plate = _ui.CreateImage("PicturePlate", rt, Color.white).rectTransform;
-                plate.anchorMin = new Vector2(0f, 1f);
-                plate.anchorMax = Vector2.one;
-                plate.pivot = new Vector2(0.5f, 1f);
-                plate.offsetMin = new Vector2(8f, -(50f + BinPictureHeight));
-                plate.offsetMax = new Vector2(-8f, -50f);
 
-                var picture = _ui.CreateImage("Picture", plate, Color.white, false);
-                picture.sprite = data.Icon;
-                picture.preserveAspect = true;
-                UiFactory.Stretch(picture.rectTransform, 4f, 4f, 4f, 4f);
+            var highlight = _ui.CreateImage("Highlight", rt, new Color(1f, 1f, 1f, 0.25f));
+            UiFactory.Stretch(highlight.rectTransform);
 
-                if (data.Category == WasteCategory.Pantti && _config.PanttiBadge != null)
-                {
-                    var badge = _ui.CreateImage("PanttiBadge", plate, Color.white, false);
-                    badge.sprite = _config.PanttiBadge;
-                    badge.preserveAspect = true;
-                    UiFactory.Place(badge.rectTransform, Vector2.one, Vector2.one, new Vector2(6f, 6f),
-                        new Vector2(54f, 54f));
-                }
-            }
+            var sign = _ui.CreateImage("Sign", rt, data.Color).rectTransform;
+            if (hasPicture) TopStrip(sign, 0f, SignHeight);
+            else UiFactory.Stretch(sign);
+            var signShadow = sign.gameObject.AddComponent<Shadow>();
+            signShadow.effectColor = new Color(0f, 0f, 0f, 0.45f);
+            signShadow.effectDistance = new Vector2(0f, -4f);
 
-            var finnish = _ui.CreateText("FinnishName", rt, data.FinnishName, 36f, textColor,
+            var finnish = _ui.CreateText("FinnishName", sign, data.FinnishName, 36f, textColor,
                 TextAlignmentOptions.Center, FontStyles.Bold);
             finnish.enableAutoSizing = true;
             finnish.fontSizeMin = 24f;
-            finnish.fontSizeMax = hasPicture ? 32f : 36f;
+            finnish.fontSizeMax = 36f;
             finnish.textWrappingMode = TextWrappingModes.NoWrap;
-            if (hasPicture) BottomStrip(finnish.rectTransform, 70f, 44f, 6f);
-            else BottomStrip(finnish.rectTransform, 104f, 64f, 6f);
 
-            var english = _ui.CreateText("EnglishName", rt, data.EnglishName, 28f, textColor);
-            if (hasPicture) BottomStrip(english.rectTransform, 4f, 68f, 8f);
-            else BottomStrip(english.rectTransform, 16f, 88f, 8f);
+            var english = _ui.CreateText("EnglishName", sign, data.EnglishName, 28f, textColor);
 
-            var highlight = _ui.CreateImage("Highlight", rt, new Color(1f, 1f, 1f, 0.35f));
-            UiFactory.Stretch(highlight.rectTransform);
+            if (hasPicture)
+            {
+                UiFactory.Stretch(finnish.rectTransform, 8f, 8f, 6f, 42f);
+                UiFactory.Stretch(english.rectTransform, 6f, 6f, 50f, 6f);
+
+                var picture = _ui.CreateImage("Picture", rt, Color.white, false);
+                picture.sprite = data.Icon;
+                picture.preserveAspect = true;
+                UiFactory.Stretch(picture.rectTransform, 6f, 6f, SignHeight + 8f, 0f);
+                var pictureShadow = picture.gameObject.AddComponent<Shadow>();
+                pictureShadow.effectColor = new Color(0f, 0f, 0f, 0.4f);
+                pictureShadow.effectDistance = new Vector2(3f, -4f);
+
+                if (data.Category == WasteCategory.Pantti && _config.PanttiBadge != null)
+                {
+                    var badge = _ui.CreateImage("PanttiBadge", picture.rectTransform, Color.white, false);
+                    badge.sprite = _config.PanttiBadge;
+                    badge.preserveAspect = true;
+                    UiFactory.Place(badge.rectTransform, Vector2.one, Vector2.one, new Vector2(-6f, -4f),
+                        new Vector2(56f, 56f));
+                }
+            }
+            else
+            {
+                BottomStrip(finnish.rectTransform, 104f, 64f, 6f);
+                BottomStrip(english.rectTransform, 16f, 88f, 8f);
+            }
 
             var flash = _ui.CreateImage("Flash", rt, new Color(1f, 1f, 1f, 0f));
             UiFactory.Stretch(flash.rectTransform);
@@ -318,7 +343,7 @@ namespace WelcomeHub.Minigames.Recycling
 
         private FeedbackCard BuildFeedback(RectTransform parent)
         {
-            var card = _ui.CreateImage("FeedbackCard", parent, FeedbackBg);
+            var card = _ui.CreateImage("FeedbackCard", parent, Paper);
             var rt = card.rectTransform;
             UiFactory.Place(rt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, TargetRowBottom + TargetRowHeight + 24f), new Vector2(1400f, 120f));
@@ -386,14 +411,16 @@ namespace WelcomeHub.Minigames.Recycling
         {
             var overlay = _ui.CreateOverlay("IntroScreen", parent, Dim);
 
-            var intro = _ui.CreatePanel("IntroPanel", overlay, new Vector2(1240f, 720f), PanelColor);
+            var intro = _ui.CreatePanel("IntroPanel", overlay, new Vector2(1240f, 720f), Paper);
+            AddTape(intro);
             Title(intro, _config.IntroTitle, 60f);
             Body(intro, _config.IntroStory, 34f, TextAlignmentOptions.Center);
             Spacer(intro, 20f);
             var startRow = _ui.CreateRow("Buttons", intro, 120f);
             var start = MakeButton(startRow, "Start", Primary, 400f, 120f, 48f);
 
-            var tutorial = _ui.CreatePanel("TutorialPanel", overlay, new Vector2(1240f, 760f), PanelColor);
+            var tutorial = _ui.CreatePanel("TutorialPanel", overlay, new Vector2(1240f, 760f), Paper);
+            AddTape(tutorial);
             Title(tutorial, "How to play", 56f);
             Body(tutorial, _config.TutorialText, 32f, TextAlignmentOptions.TopLeft);
             Spacer(tutorial, 10f);
@@ -408,7 +435,8 @@ namespace WelcomeHub.Minigames.Recycling
         private PauseMenu BuildPause(RectTransform parent)
         {
             var overlay = _ui.CreateOverlay("PauseMenu", parent, Dim);
-            var panel = _ui.CreatePanel("PausePanel", overlay, new Vector2(760f, 760f), PanelColor, 48, 22f);
+            var panel = _ui.CreatePanel("PausePanel", overlay, new Vector2(760f, 760f), Paper, 48, 22f);
+            AddTape(panel);
             Title(panel, "Paused", 60f);
 
             var resume = FullButton(panel, "Resume", Primary);
@@ -429,7 +457,8 @@ namespace WelcomeHub.Minigames.Recycling
         private EndScreen BuildEnd(RectTransform parent)
         {
             var overlay = _ui.CreateOverlay("EndScreen", parent, Dim);
-            var panel = _ui.CreatePanel("EndPanel", overlay, new Vector2(1480f, 1000f), PanelColor, 40, 16f);
+            var panel = _ui.CreatePanel("EndPanel", overlay, new Vector2(1480f, 1000f), Paper, 40, 16f);
+            AddTape(panel);
             var title = Title(panel, _config.EndTitle, 58f);
 
             var starRow = _ui.CreateRow("Stars", panel, 100f, 24f);
@@ -437,12 +466,12 @@ namespace WelcomeHub.Minigames.Recycling
             for (int i = 0; i < stars.Length; i++)
             {
                 stars[i] = _ui.CreateImage("Star" + i, starRow, Color.white, false);
-                stars[i].sprite = _ui.CircleSprite;
-                UiFactory.SetLayout(stars[i], 90f, 90f);
+                stars[i].sprite = _ui.StarSprite;
+                UiFactory.SetLayout(stars[i], 100f, 100f);
             }
 
-            var score = Body(panel, "", 44f, TextAlignmentOptions.Center);
-            score.fontStyle = FontStyles.Bold;
+            var score = _ui.CreateText("Score", panel, "", 44f, TextDark, TextAlignmentOptions.Center,
+                FontStyles.Bold);
             var stats = Body(panel, "", 30f, TextAlignmentOptions.Center);
             var money = Body(panel, "", 34f, TextAlignmentOptions.Center);
             var learned = Body(panel, "", 28f, TextAlignmentOptions.TopLeft);
@@ -462,6 +491,20 @@ namespace WelcomeHub.Minigames.Recycling
 
         private TextMeshProUGUI Body(Transform parent, string text, float size, TextAlignmentOptions alignment) =>
             _ui.CreateText("Text", parent, text, size, TextDark, alignment);
+
+        /// <summary>Two strips of masking tape holding a paper notice by its top corners.</summary>
+        private void AddTape(RectTransform panel)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                var tape = _ui.CreateImage("Tape" + i, panel, Tape, false);
+                tape.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                var corner = new Vector2(i, 1f);
+                UiFactory.Place(tape.rectTransform, corner, new Vector2(0.5f, 0.5f),
+                    new Vector2(i == 0 ? 34f : -34f, -12f), new Vector2(160f, 44f));
+                tape.rectTransform.localRotation = Quaternion.Euler(0f, 0f, i == 0 ? 38f : -38f);
+            }
+        }
 
         private void Spacer(Transform parent, float height) =>
             UiFactory.SetLayout(_ui.CreateRect("Spacer", parent), -1f, height);

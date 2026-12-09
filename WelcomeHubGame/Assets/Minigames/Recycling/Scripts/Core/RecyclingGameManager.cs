@@ -75,7 +75,8 @@ namespace WelcomeHub.Minigames.Recycling
             }
 
             Time.timeScale = 1f;
-            _view = new RecyclingUiBuilder(new UiFactory(), config).Build(transform);
+            var ui = new UiFactory(config.HeadingFont, config.BodyFont);
+            _view = new RecyclingUiBuilder(ui, config).Build(transform);
             _audio = gameObject.AddComponent<RecyclingAudioPlayer>();
             _audio.Setup(audioSet);
             _round = new RoundController(config);

@@ -79,6 +79,8 @@ MonoBehaviour:
   messPerWrong: 1
   messCleanPerCorrect: 0.25
   comboFeedback: {fileID: 11400000, guid: 2a61ed2b788147e09ea32113d5f2504c, type: 2}
+  headingFont: {fileID: 12800000, guid: 030f5891c24e4dc99ef7d6f9ea16e07f, type: 3}
+  bodyFont: {fileID: 12800000, guid: f985b779885d488782ea432bf4707d9c, type: 3}
   panttiBadge: {fileID: 21300000, guid: 464174121d924e9da849d3cc077904c2, type: 3}
   studentLunchPrice: 2.95
   panttiWrongBins:

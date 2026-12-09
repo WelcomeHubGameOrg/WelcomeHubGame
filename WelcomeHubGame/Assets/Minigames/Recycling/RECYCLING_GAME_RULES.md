@@ -221,10 +221,12 @@ Rules for adding items: verify the rule against HSY/HOAS, add the row here first
 - Play again / Restart restart the round in place (no scene reload, intro is skipped).
 
 ### 7.2 Game screen layout (16:9, reference 1920×1080, scales with Canvas Scaler "Scale With Screen Size", screen match mode **Expand** so the whole 1920×1080 layout always fits and other aspect ratios only add space at the edges; changed from "match 0.5" on 2026-11-30 because wide/short windows overlapped the feedback card with the belt)
-- Top bar: timer (left), score + combo (centre), pantti money € (right), pause button.
-- Middle: conveyor / pile area where items appear and move left → right.
-- Bottom: 8 targets in one row, each with colour, icon, Finnish name + English subtitle.
-- Feedback card: appears above the targets, auto-hides.
+- Top bar: timer (left, caption "Inspection in"), score + combo (centre), pantti money € on a paper slip (right), pause button ("II").
+- Under the bar: the Mess bar on a small paper plate (§4.4).
+- Middle: rubber conveyor belt with steel rails where items appear and move left → right; hazard stripes mark the end.
+- Bottom: 8 targets in one row. Each is a sorting sign on the wall (bin colour, Finnish name + English subtitle) with the bin standing under it on the floor. The whole column is the drop area.
+- Feedback card: a paper note above the targets, auto-hides.
+- Look of all of this: §10 "Waste-room look".
 
 ### 7.2.1 Combo feedback (approved by user 2026-11-30, implemented)
 Goal: the longer the streak, the stronger the feedback, so the player wants to keep it going. Visual and audio only; scoring follows §4.2.
@@ -282,12 +284,13 @@ Recycling/
     Targets/   Target_<Category>.asset
     RoundConfig_Default.asset
     RecyclingAudioSet_Default.asset   (clips empty until the audio pass)
-  Art/         CREDITS.md; Items/, Bins/, Background/, UI/ (created in the art pass)
+  Art/         CREDITS.md; Items/, Bins/, UI/, Fonts/ (Barlow Semi Condensed + OFL.txt)
+  Tools~/      sticker.py (offline script that makes the sticker cut-outs; ignored by Unity)
   Audio/       (all CC0 .ogg, see §10)
     Music/     party_theme, party_theme_sad + licence file
     Kenney/    material/action sounds, Jingles/ + License_*.txt files
 ```
-**UI is built in code** (`RecyclingUiBuilder` + `UiFactory`, the same approach as the Blueberry minigame's `UiKit`) instead of prefabs. That keeps the scene minimal and avoids hand-editing prefabs. Placeholder looks: generated rounded-rectangle/circle sprites (`PH_Rounded`, `PH_Circle`), with item names as text. Real art goes into `WasteItemData.sprite` / `TargetData.icon` and is picked up automatically. Layout constants (sizes and colours of the UI chrome) live in the builder; gameplay data never does.
+**UI is built in code** (`RecyclingUiBuilder` + `UiFactory`, the same approach as the Blueberry minigame's `UiKit`) instead of prefabs. That keeps the scene minimal and avoids hand-editing prefabs. `UiFactory` generates the chrome sprites at runtime (`PH_Rounded`, `PH_Circle`, `PH_Star` and the tiles `PH_Wood`, `PH_Concrete`, `PH_Belt`, `PH_Hazard`) and creates the TextMesh Pro font assets from the two fonts in `RoundConfig` (§10). Real art goes into `WasteItemData.sprite` / `TargetData.icon` and is picked up automatically. Layout constants (sizes and colours of the UI chrome) live in the builder; gameplay data never does.
 Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live in `RoundConfig`.
 
 ### 9.2 Data (ScriptableObjects)
@@ -295,7 +298,7 @@ Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live 
 - `WasteItemData`: `id`, `displayName`, `sprite`, `correctTarget : WasteCategory`, `depositValue : float` (0 if none), `isTrap : bool`, `feedbackText : string`, `material : WasteMaterial` (which sound the item makes, §10).
 - `WasteMaterial` (enum): `Glass, Metal, Plastic, Paper, Cardboard, Organic, Mixed`.
 - `TargetData`: `category`, `finnishName`, `englishName`, `icon`, `color`.
-- `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, `guaranteedItems` (always in the round once, not drawn from the pool), min pantti/trap counts (guaranteed items count toward them), belt speed start/end, `rushDuration`, `rushSpeedMultiplier`, `itemGap`, `minGapBetweenPantti`.
+- `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, `guaranteedItems` (always in the round once, not drawn from the pool), min pantti/trap counts (guaranteed items count toward them), belt speed start/end, `rushDuration`, `rushSpeedMultiplier`, `itemGap`, `minGapBetweenPantti`, `headingFont`, `bodyFont` (§10; empty = TextMesh Pro default).
 
 ### 9.3 Responsibilities
 - `RecyclingGameManager`: state machine `Intro → Playing → Paused → Ended`; owns references; entry/exit point of the minigame.
@@ -327,14 +330,22 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - **Build Settings:** `ProjectSettings/EditorBuildSettings.asset` lists scenes but all are disabled except `CookieTester` (seems to be someone's local test state). Adding `Recycling` scene = shared file change → ask user / whoever owns the build config. `LaunchMinigame` uses scene paths, so the scene must be in Build Settings for WebGL builds.
 - **Folder convention:** the team does **not** use one folder per minigame. Files are split by type: `Scripts/<Game>/` (or `Scripts/Minigames/<Game>/`), `Scenes/Minigames/<Game>.unity`, `Prefabs/<Game>/`, `Graphics/<Game>/`, `Data/<Game>/`, plus the `MinigameData`/`ScenePathSO` assets in `ScriptableObjects/`. Other minigames use namespaces like `HikingMinigame` (many use none). Folder decision for Recycling: `Assets/Minigames/Recycling/` (spec default) + scene at `Assets/Scenes/Recycling.unity` (user decision, see §9.1).
 - **Existing Recycling files:** `Assets/Scenes/Recycling.unity` was committed in 02f6415 as an empty scene with a Main Camera and Directional Light (3D template defaults). The `RecyclingGame` object was added on 2026-11-29.
-- **Git LFS:** `WelcomeHubGame/.gitattributes` routes png/jpg/jpeg/psd/tga/wav/mp3/mp4/mov/fbx/obj/blend/unitypackage through LFS. **Not covered:** `.ttf`/`.otf`, `.ogg` — add before committing such files (shared file → ask).
+- **Git LFS:** `WelcomeHubGame/.gitattributes` routes png/jpg/jpeg/psd/tga/wav/mp3/mp4/mov/fbx/obj/blend/unitypackage through LFS. `.ogg` was added on 2026-11-29 and `.ttf` inside the Recycling folder on 2026-12-09 (§10). **Not covered:** `.otf`, `.ttf` elsewhere — add before committing such files (shared file → ask).
 - **Unity version:** `ProjectVersion.txt` = `6000.3.22f1` → matches team version.
 
 ---
 
 ## 10. Art & audio
-- MVP uses simple placeholder sprites (flat shapes + icons), clearly named `PH_*`. Replace later without code changes (sprites referenced only through data assets).
-- Style: clean flat 2D, bright colours, readable at small size.
+- **Waste-room look (user decision 2026-12-09, implemented):** the screen is a HOAS-style waste shed (jätekatos), not a generic app UI. Everything except the item and bin photos was restyled; rules, layout sizes and texts are unchanged.
+  - Scene: wooden slat wall, concrete floor, dark rubber belt with steel rails, yellow/black hazard stripes at the belt end. All of it is generated in code (`PH_*` tiles in `UiFactory`), so there are no new texture files.
+  - Bins: the photo stands on the floor under a sorting sign in the bin colour (Finnish name + English subtitle), like signs on a waste-room wall.
+  - Photos as stickers: item and bin photos are die-cut (white background removed, white border, drop shadow) with `Tools~/sticker.py`; an item is a sticker plus a paper name tag instead of a white square card. New photos must go through the same script.
+  - Menus (intro, tutorial, pause, end) and the feedback card are paper notices; menus are taped at the corners. Buttons are chunky with a darker edge. End-screen stars are real stars.
+  - Palette: charcoal bar, warm brown wood, concrete grey, paper cream, recycling green for primary buttons, hazard yellow as the accent. Bin colours still come from `TargetData`.
+  - Fonts: **Barlow Semi Condensed** Bold (headings, signs, buttons, numbers) and Medium (body), SIL OFL 1.1, in `Art/Fonts/`, referenced from `RoundConfig`. Bold text automatically uses the Bold cut. Font assets are created at runtime (dynamic SDF).
+  - **No HOAS logo or brand graphics** are used (same reasoning as the Palpa mark below); the place is only suggested.
+- Sprites named `PH_*` are generated at runtime. Item and bin pictures are referenced only through data assets, so they can be replaced without code changes.
+- Style: readable at small size; colour is never the only signal (§8).
 - Bin colours (suggested, adjust to real HOAS/HSY signs if available): Bio = green, Kartonki = brown, Paperi = blue, Lasi = light blue/teal, Metalli = grey, Muovi = yellow, Seka = dark grey/black, Pantti = Palpa-style blue-green.
 - Only use assets that are self-made or have a licence allowing use (CC0 / team-provided). Record source + licence of every external asset in `Art/CREDITS.md`.
 - **Item art (user decision 2026-11-29):** realistic AI-generated product photos made with **Canva AI** at the user's request (exception to the "self-made or CC0" rule; **confirm with the course teacher that AI images are allowed**). One shared prompt style: single object, centred, plain white background (it blends into the white item card), soft studio light, three-quarter view, **no text, no brand logo**. 200×200 PNG in `Art/Items/<item id>.png`, imported as Sprite (max 256). Items without an image still show the text card.
@@ -373,6 +384,7 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
   | UI button | `click_002` |
   | Rush starts ("knock-knock") | `impactWood_medium_000` twice, 0.25 s apart |
 - `*.ogg filter=lfs diff=lfs merge=lfs -text` added to `WelcomeHubGame/.gitattributes` (shared file; approved by the user on 2026-11-29, mention it in the PR).
+- `Assets/Minigames/Recycling/**/*.ttf filter=lfs diff=lfs merge=lfs -text` added to the same file on 2026-12-09 (approved by the user; mention it in the PR). It is limited to the Recycling folder on purpose, so the team's existing `LiberationSans.ttf` is not moved into LFS.
 
 ---
 
@@ -459,3 +471,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-11-30 | Jingles picked by ear by the user: win = PIZZI10, lose = PIZZI07 (before: PIZZI07 was wrongly used as the win jingle). A loss now plays the lose jingle, then the sad theme (§10). | Claude |
 | 2026-11-30 | End screen always shows the student lunch price, with the amount still missing or left over (§7.3). | Claude |
 | 2026-11-30 | Bug fixes (verified by code trace + independent review): (1) 'Play again' during the lose jingle no longer switches the new round to the sad theme; (2) the combo counter now hides when a small combo (x1–x2) breaks instead of showing a stale value. | Claude |
+| 2026-12-09 | **Waste-room look (user decision, implemented):** HOAS-style waste shed scene built in code (wood wall, concrete floor, rubber belt, hazard stripes), sorting signs above the bins, photos as die-cut stickers with paper name tags, paper-notice menus, chunky buttons, real stars, Barlow Semi Condensed fonts (OFL, Recycling-only `.ttf` LFS rule). HUD captions: "Inspection in", "Pantti". Gameplay unchanged (§7.2, §9.1, §9.2, §10). Compiles clean; **not yet play-tested in the editor or WebGL** (dynamic font in WebGL to be checked, §13). | Claude |

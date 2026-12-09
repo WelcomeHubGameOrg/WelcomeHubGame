@@ -6,7 +6,10 @@ using UnityEngine.UI;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Top bar: timer, score, combo, pantti money and pause button. Only listens to manager events.</summary>
+    /// <summary>
+    /// Top bar: timer, score, combo, pantti money and pause button. Only listens to manager events.
+    /// The captions ("Inspection in", "Pantti") are separate labels made by the UI builder.
+    /// </summary>
     public sealed class HUDController : MonoBehaviour
     {
         private static readonly Color NormalTimeColor = Color.white;
@@ -74,7 +77,7 @@ namespace WelcomeHub.Minigames.Recycling
         private void HandleTime(float seconds)
         {
             int total = Mathf.CeilToInt(seconds);
-            _timer.text = $"Time {total / 60}:{total % 60:00}";
+            _timer.text = $"{total / 60}:{total % 60:00}";
             // Red during the final rush; not at round start (seconds equals the full duration there).
             bool rush = seconds > 0f && seconds <= _rushDuration;
             _timer.color = rush ? LowTimeColor : NormalTimeColor;
@@ -85,6 +88,6 @@ namespace WelcomeHub.Minigames.Recycling
         private void HandleCombo(int combo) => _combo.text = combo >= 2 ? $"Combo x{combo}" : "";
 
         private void HandleMoney(float euros) =>
-            _money.text = "Pantti €" + euros.ToString("0.00", CultureInfo.InvariantCulture);
+            _money.text = "€" + euros.ToString("0.00", CultureInfo.InvariantCulture);
     }
 }

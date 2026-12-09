@@ -60,6 +60,12 @@ namespace WelcomeHub.Minigames.Recycling
         [Header("Combo feedback (§7.2.1)")]
         [SerializeField] private ComboFeedbackConfig comboFeedback = null;
 
+        [Header("Look (§10)")]
+        [Tooltip("Bold font for headings, signs and buttons. Empty = TextMesh Pro default.")]
+        [SerializeField] private Font headingFont = null;
+        [Tooltip("Font for body text. Empty = TextMesh Pro default.")]
+        [SerializeField] private Font bodyFont = null;
+
         [Header("Pantti (§4.3)")]
         [Tooltip("Self-made pantti mark shown on deposit item cards.")]
         [SerializeField] private Sprite panttiBadge = null;
@@ -140,6 +146,10 @@ namespace WelcomeHub.Minigames.Recycling
 
         /// <summary>Combo effect settings (may be null: no combo effects).</summary>
         public ComboFeedbackConfig ComboFeedback => comboFeedback;
+        /// <summary>Bold font for headings, signs and buttons (may be null: TextMesh Pro default).</summary>
+        public Font HeadingFont => headingFont;
+        /// <summary>Font for body text (may be null: TextMesh Pro default).</summary>
+        public Font BodyFont => bodyFont;
         /// <summary>Pantti mark sprite for deposit item cards (may be null).</summary>
         public Sprite PanttiBadge => panttiBadge;
         /// <summary>Student lunch price in euros.</summary>
