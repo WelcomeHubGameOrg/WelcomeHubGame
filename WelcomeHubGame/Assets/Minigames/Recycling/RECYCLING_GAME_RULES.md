@@ -269,6 +269,8 @@ Goal: the longer the streak, the stronger the feedback, so the player wants to k
 - Pantti money total → "That's **N** student lunches!"
 - A small line **always** explains the price: "(One student lunch costs €2.95, €X more to go!)" when N is 0, otherwise "(…, €X left over)". Changed 2026-11-30 at the user's request (it used to show only when N was 0).
 - "You learned" list: the feedback sentences of the items the player got wrong (max 5, no duplicates).
+- **Online top scores (user decision 2026-12-09):** like Hiking, Blueberry, Self Check-out and Bottle Return, a finished round sends its score to the team backend (`MinigameApiClient.SubmitScoreAsync`) and the end screen shows the top `leaderboardCount` (5) to the right of the "You learned" list, with the current player marked "(you)". Leaving before the round ends sends nothing. A failed inspection still sends its score. If no player is saved on the device (scene started without the main menu) nothing is sent, but the list is still shown. Backend errors never block the game: the list says "Not available right now."
+  - **Switched off until the backend knows this minigame:** `RoundConfig.minigameId` is 0, so nothing is sent and the list is not built. On 2026-12-09 the backend listed ids 1 Hiking, 2 Blueberry, 3 SelfCheckout, 4 BottleReturn, 5 StairsOfMalmin; "Recycling" must be added by the backend owner, then the id goes into `RoundConfig_Default` (§12).
 - Buttons: **Play again**, **Back to map** (uses the team's scene-return method from §9.6).
 
 ### 7.4 Pause
@@ -298,7 +300,7 @@ Recycling/
   RECYCLING_GAME_RULES.md   (this file)
   Scripts/
     Core/      RecyclingGameManager.cs, GameState.cs, RoundController.cs, RoundItemPicker.cs, RoundResult.cs,
-               ScoreSystem.cs, PanttiWallet.cs, RecyclingAudioPlayer.cs
+               ScoreSystem.cs, PanttiWallet.cs, RecyclingAudioPlayer.cs, RecyclingHighscores.cs
     Items/     WasteItem.cs, ItemSpawner.cs, ConveyorMover.cs, DraggableItem.cs
     Targets/   SortTarget.cs
     UI/        RecyclingUiBuilder.cs, UiFactory.cs, HUDController.cs, FeedbackCard.cs, EndScreen.cs,
@@ -323,7 +325,7 @@ Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live 
 - `WasteItemData`: `id`, `displayName`, `sprite`, `correctTarget : WasteCategory`, `depositValue : float` (0 if none), `isTrap : bool`, `feedbackText : string`, `material : WasteMaterial` (which sound the item makes, §10).
 - `WasteMaterial` (enum): `Glass, Metal, Plastic, Paper, Cardboard, Organic, Mixed`.
 - `TargetData`: `category`, `finnishName`, `englishName`, `icon`, `color`.
-- `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, `guaranteedItems` (always in the round once, not drawn from the pool), min pantti/trap counts (guaranteed items count toward them), belt speed start/end, `rushDuration`, `rushSpeedMultiplier`, `itemGap`, `minGapBetweenPantti`, `headingFont`, `bodyFont` (§10; empty = TextMesh Pro default).
+- `RoundConfig`: all numbers from §4.1, §4.2, §4.3 (`studentLunchPrice`), item pool reference, `guaranteedItems` (always in the round once, not drawn from the pool), min pantti/trap counts (guaranteed items count toward them), belt speed start/end, `rushDuration`, `rushSpeedMultiplier`, `itemGap`, `minGapBetweenPantti`, `headingFont`, `bodyFont` (§10; empty = TextMesh Pro default), `minigameId`, `leaderboardCount` (§7.3).
 
 ### 9.3 Responsibilities
 - `RecyclingGameManager`: state machine `Intro → Playing → Paused → Ended`; owns references; entry/exit point of the minigame.
@@ -337,7 +339,7 @@ Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live 
 ### 9.4 Events
 Use C# events or `UnityEvent` on the manager (choose one style and record it here):
 `OnRoundStarted`, `OnItemSpawned`, `OnItemSorted(WasteItemData, bool)`, `OnItemMissed(WasteItemData)`, `OnScoreChanged(int)`, `OnComboChanged(int)`, `OnMoneyChanged(float)`, `OnTimeChanged(float)`, `OnRoundEnded(RoundResult)`.
-**Chosen style: plain C# `event Action<…>` on `RecyclingGameManager`.** Added: `OnStateChanged(GameState)` and `OnFeedback(string)` (the text for the feedback card, which depends on the target too).
+**Chosen style: plain C# `event Action<…>` on `RecyclingGameManager`.** Added: `OnStateChanged(GameState)`, `OnFeedback(string)` (the text for the feedback card, which depends on the target too) and `OnHighscoresLoaded(list)` (online top list after a finished round; null = backend not reachable).
 Internal flow: `DraggableItem.Dropped` → `ItemSpawner.ItemDropped` → manager → `SortTarget.Receive` → `SortTarget.ItemSorted` → manager updates the score/wallet and raises the events above. UI scripts raise only button events (`StartClicked`, `PauseClicked`, …); the manager decides what happens.
 `ScoreSystem`, `PanttiWallet`, `RoundController` and `RoundItemPicker` are plain C# classes (no MonoBehaviour). The wallet stores cents to avoid float rounding.
 
@@ -438,7 +440,8 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - [x] Pictures for the 23 items added on 2026-12-09: done the same day (Canva AI, sticker cut-outs).
 - [ ] Pizza box with grease stains: Kartonki or Bio/Seka per HSY?
 - [ ] Are bin colours standardised in HOAS buildings? Get a photo if possible.
-- [ ] How does the team want minigame results reported to `PlayerSessionManager`? (Finding: it doesn't take results; map only gets `Finish(bool won)`, backend score via `MinigameApiClient.SubmitScoreAsync` — conflicts with §14 "no network calls".)
+- [x] Minigame results: the map gets `Finish(bool won)`; the score goes to the backend via `MinigameApiClient.SubmitScoreAsync` like the other minigames (§7.3, §14 updated 2026-12-09).
+- [ ] **Ask the backend owner to register "Recycling"** and put the returned id into `RoundConfig_Default.minigameId` (0 = online highscores off). Then test submit + top list in the editor and in WebGL.
 - [ ] What counts as "won" for `MinigameController.Finish(bool)`? Implemented as ≥ 1 star (`minStarsToWin`) — confirm with the team.
 - [x] Minigame folder → `Assets/Minigames/Recycling/`; scene stays `Assets/Scenes/Recycling.unity` (user, 2026-11-29).
 - [x] Bin icons: Canva AI photos of Finnish courtyard bins + reverse vending machine (2026-11-29, §10).
@@ -463,7 +466,7 @@ When a question is answered, tick it, write the answer, and update the affected 
 
 ## 14. Out of scope (do not build unless this file is updated first)
 - Multiple levels / difficulty selection.
-- Online leaderboard or any network calls.
+- Network calls other than the team's shared highscore backend through `MinigameApiClient` (§7.3). No own server, no other services.
 - Localisation other than English UI + Finnish bin names.
 - Character movement / exploring the apartment.
 - Special-collection items (batteries, electronics, medicine).
@@ -501,3 +504,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-12-09 | **Waste-room look (user decision, implemented):** HOAS-style waste shed scene built in code (wood wall, concrete floor, rubber belt, hazard stripes), sorting signs above the bins, photos as die-cut stickers with paper name tags, paper-notice menus, chunky buttons, real stars, Barlow Semi Condensed fonts (OFL, Recycling-only `.ttf` LFS rule). HUD captions: "Inspection in", "Pantti". Gameplay unchanged (§7.2, §9.1, §9.2, §10). Compiles clean; **not yet play-tested in the editor or WebGL** (dynamic font in WebGL to be checked, §13). | Claude |
 | 2026-12-09 | **23 new non-pantti items (user request: more variety, incl. cat litter):** 4 Bio, 4 Kartonki, 3 Paperi, 3 Metalli, 2 Muovi, 7 Seka (§6), checked against HSY sorting pages; chip bag question answered → Muovi (§5, §12). Pool is 52 random items + the can bag. Pantti counts and money balance unchanged. No pictures yet: they show a paper name card (§10, `PROMPTS.md`). | Claude |
 | 2026-12-09 | Pictures for the 23 new items: Canva AI photos with the shared prompt style, cut into stickers with `Tools~/sticker.py` and assigned to the item assets (§10). | Claude |
+| 2026-12-09 | **Online highscores (user decision):** `RecyclingHighscores` sends the score of a finished round to the team backend and the end screen shows the top 5 (§7.3, §9.4, §14). Switched off (`minigameId` 0) until the backend owner registers "Recycling" (§12). Compiles clean; not testable until the id exists. | Claude |

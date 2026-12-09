@@ -60,6 +60,12 @@ namespace WelcomeHub.Minigames.Recycling
         [Header("Combo feedback (§7.2.1)")]
         [SerializeField] private ComboFeedbackConfig comboFeedback = null;
 
+        [Header("Online highscores (§7.3)")]
+        [Tooltip("Id of this minigame in the team's backend. 0 = no id yet: nothing is sent and no top list is shown.")]
+        [SerializeField, Min(0)] private int minigameId = 0;
+        [Tooltip("How many entries of the online top list the end screen shows.")]
+        [SerializeField, Range(1, 10)] private int leaderboardCount = 5;
+
         [Header("Look (§10)")]
         [Tooltip("Bold font for headings, signs and buttons. Empty = TextMesh Pro default.")]
         [SerializeField] private Font headingFont = null;
@@ -146,6 +152,10 @@ namespace WelcomeHub.Minigames.Recycling
 
         /// <summary>Combo effect settings (may be null: no combo effects).</summary>
         public ComboFeedbackConfig ComboFeedback => comboFeedback;
+        /// <summary>Id of this minigame in the team's backend; 0 = online highscores switched off.</summary>
+        public int MinigameId => minigameId;
+        /// <summary>Number of entries in the online top list.</summary>
+        public int LeaderboardCount => leaderboardCount;
         /// <summary>Bold font for headings, signs and buttons (may be null: TextMesh Pro default).</summary>
         public Font HeadingFont => headingFont;
         /// <summary>Font for body text (may be null: TextMesh Pro default).</summary>

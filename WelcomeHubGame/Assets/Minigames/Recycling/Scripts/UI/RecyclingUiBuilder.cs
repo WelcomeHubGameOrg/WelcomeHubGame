@@ -474,7 +474,22 @@ namespace WelcomeHub.Minigames.Recycling
                 FontStyles.Bold);
             var stats = Body(panel, "", 30f, TextAlignmentOptions.Center);
             var money = Body(panel, "", 34f, TextAlignmentOptions.Center);
-            var learned = Body(panel, "", 28f, TextAlignmentOptions.TopLeft);
+            // With online highscores the "You learned" list shares its row with the top list.
+            TextMeshProUGUI learned;
+            TextMeshProUGUI board = null;
+            if (_config.MinigameId > 0)
+            {
+                var columns = _ui.CreateRow("Columns", panel, -1f, 40f);
+                columns.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
+                learned = Body(columns, "", 28f, TextAlignmentOptions.TopLeft);
+                UiFactory.SetLayout(learned, -1f, -1f).flexibleWidth = 1f;
+                board = Body(columns, "", 28f, TextAlignmentOptions.TopLeft);
+                UiFactory.SetLayout(board, 400f, -1f).minWidth = 400f;
+            }
+            else
+            {
+                learned = Body(panel, "", 28f, TextAlignmentOptions.TopLeft);
+            }
 
             var buttons = _ui.CreateRow("Buttons", panel, 110f, 40f);
             var again = MakeButton(buttons, "Play again", Primary, 420f, 110f, 42f);
@@ -482,7 +497,7 @@ namespace WelcomeHub.Minigames.Recycling
 
             var screen = overlay.gameObject.AddComponent<EndScreen>();
             screen.Setup(title, _config.EndTitle, _config.InspectionFailedTitle, stars, score, stats, money, learned,
-                again, back, _config.StudentLunchPrice);
+                again, back, _config.StudentLunchPrice, board);
             return screen;
         }
 

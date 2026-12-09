@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using global::Minigames.Backend;
 using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
@@ -29,6 +30,10 @@ namespace WelcomeHub.Minigames.Recycling
         private System.Random _rng;
         private RoundResult _lastResult;
         private bool _rushStarted;
+        private RecyclingHighscores _highscores;
+        private DateTime _roundStartedAt;
+        // Counts rounds, so a late backend answer for an old round is ignored.
+        private int _roundSerial;
 
         /// <summary>Raised on every state change.</summary>
         public event Action<GameState> OnStateChanged;
@@ -58,6 +63,11 @@ namespace WelcomeHub.Minigames.Recycling
         public event Action<string> OnFeedback;
         /// <summary>Raised once when the round is over.</summary>
         public event Action<RoundResult> OnRoundEnded;
+        /// <summary>
+        /// Raised after a finished round when the online top list arrived (null = backend not reachable).
+        /// Never raised while <see cref="RoundConfig.MinigameId"/> is 0.
+        /// </summary>
+        public event Action<IReadOnlyList<HighscoreEntry>> OnHighscoresLoaded;
 
         /// <summary>Current state.</summary>
         public GameState State { get; private set; } = GameState.Intro;
@@ -83,6 +93,7 @@ namespace WelcomeHub.Minigames.Recycling
             _score = new ScoreSystem(config);
             _wallet = new PanttiWallet();
             _mess = new MessMeter(config);
+            _highscores = new RecyclingHighscores(config.MinigameId);
             _rng = config.UseFixedSeed ? new System.Random(config.Seed) : new System.Random();
 
             Wire();
@@ -164,6 +175,8 @@ namespace WelcomeHub.Minigames.Recycling
             _wallet.Reset();
             _mess.Reset();
             _lastResult = null;
+            _roundSerial++;
+            _roundStartedAt = DateTime.UtcNow;
             _round.Begin(_rng);
 
             _view.Spawner.SetInteractable(true);
@@ -345,6 +358,26 @@ namespace WelcomeHub.Minigames.Recycling
             OnScoreChanged?.Invoke(_score.Score);
             OnRoundEnded?.Invoke(_lastResult);
             SetState(GameState.Ended);
+            if (_highscores.Enabled) ReportScore(_lastResult.Score, _roundStartedAt, _roundSerial);
+        }
+
+        // Sends the score to the team backend, then loads the top list. Never blocks or breaks the game.
+        private async void ReportScore(int score, DateTime startedAt, int serial)
+        {
+            IReadOnlyList<HighscoreEntry> top = null;
+            try
+            {
+                await _highscores.SubmitAsync(score, startedAt, DateTime.UtcNow);
+                top = await _highscores.GetTopAsync(config.LeaderboardCount);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Recycling] Highscore backend failed: {e.Message}");
+            }
+
+            // The scene may be gone, or a new round may have started, while waiting for the backend.
+            if (this == null || serial != _roundSerial) return;
+            OnHighscoresLoaded?.Invoke(top);
         }
 
         private void RecordLearned(string message)
