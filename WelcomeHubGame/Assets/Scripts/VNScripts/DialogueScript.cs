@@ -28,7 +28,7 @@ public class DialogueScript : MonoBehaviour
     private string currentLine;
 
     [Header("Player Data")]
-    [SerializeField] private string playerName, playerTheyPronoun, playerThemPronoun;
+    private string playerName, playerTheyPronoun, playerThemPronoun;
 
     [SerializeField] private Sprite playerSprite;
 
@@ -36,6 +36,42 @@ public class DialogueScript : MonoBehaviour
 
 
     private int index;
+
+    private void Start()
+    {
+        GameManager gameManager = GameObject.FindAnyObjectByType<GameManager>();
+        playerName = gameManager.StoryName;
+
+        switch(gameManager.SelectedStoryGender)
+        {
+            // unselected / error
+            case StoryGender.Unselected:
+                playerSprite = playerSprites[0];
+                break;
+
+            // male
+            case StoryGender.Male:
+                playerSprite = playerSprites[1];
+                playerTheyPronoun = "he";
+                playerThemPronoun = "him";
+                break;
+
+            // female
+            case StoryGender.Female:
+                playerSprite = playerSprites[2];
+                playerTheyPronoun = "she";
+                playerThemPronoun = "her";
+                break;
+
+            // nonbinary
+            case StoryGender.NonBinary:
+                playerSprite = playerSprites[3];
+                playerTheyPronoun = "they";
+                playerThemPronoun = "them";
+                break;
+
+        }
+    }
 
     public void StartEvent(DialogueEvent startEvent)
     {
@@ -92,7 +128,7 @@ public class DialogueScript : MonoBehaviour
 
     IEnumerator TypeLine()
     {
-        // Find instances of names in text and replace them with player's stored name
+        // Find instances of names/pronouns in text and replace them with player's data
         currentLine = currentEvent.messages[index];
         currentLine = currentLine.Replace("[name]", playerName);
         currentLine = currentLine.Replace("[they]", playerTheyPronoun);
