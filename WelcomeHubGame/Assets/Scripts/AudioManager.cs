@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -58,21 +57,31 @@ public class AudioManager : MonoBehaviour
 
     [Header("Music")]
     [Tooltip("Default crossfade duration in seconds when none is specified per-call")]
-    public float defaultFadeDuration = 1.5f;
+    public float defaultFadeDuration = 0.1f;
 
+    // these are parallel arrays
+    private AudioSource[] _musicSources;
+    // target volume
+    private readonly float[] _musicTargets = new float[2];
+    // current volume
+    private readonly float[] _musicLevels = new float[2];
+    private float _fadeRate = 1f;
+    private float _pauseDuck = 1f;
+    
     private AudioSource _musicSourceA;
     private AudioSource _musicSourceB;
     private AudioSource _activeMusicSource;
-    private Coroutine _musicFadeRoutine;
     
     private AudioSource _sfxSource;
     private AudioSource _uiSource;
 
     private static string VolumeKeyFor(AudioBus bus) => $"AudioManager_{bus}Volume";
     private static string MuteKeyFor(AudioBus bus) => $"AudioManager_{bus}Muted";
+    private static float FadeRateFor(float duration) => duration <= 0f ? 1000f : 1f / duration;
 
     private bool _prefsDirty;
     private readonly bool[] _muted = new bool[Enum.GetValues(typeof(AudioBus)).Length];
+    private int IndexOf(AudioSource s) => s == _musicSourceA ? 0 : 1;
     
     public bool IsPaused { get; private set; }
     public bool IsMuted(AudioBus bus) => _muted[(int)bus];
@@ -98,47 +107,17 @@ public class AudioManager : MonoBehaviour
         LoadVolumes();
     }
 
-    // just a dirty check whenever we use sliders to adjust volume, so that .Save() isn't called too many times
-    private void LateUpdate()
+    private void Update()
     {
+        UpdatePauseRamp();
+        UpdateMusicFades();
+        
+        // just a dirty check whenever we use sliders to adjust volume, so that .Save() isn't called too many times
         if (!_prefsDirty) return;
         _prefsDirty = false;
         PlayerPrefs.Save();
     }
-
-    private void SetupAudioSources()
-    {
-        _musicSourceA = CreateSource("MusicSourceA", musicGroup, loop: true);
-        _musicSourceB = CreateSource("MusicSourceB", musicGroup, loop: true);
-        _activeMusicSource = _musicSourceA;
-        
-        _sfxSource = CreateSource("SFXSource", sfxGroup, loop: false);
-        _uiSource = CreateSource("UISource", uiGroup, loop: false);
-        _uiSource.ignoreListenerPause = true;
-    }
-
-    private AudioSource CreateSource(string name, AudioMixerGroup group, bool loop)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(transform);
-        var src = go.AddComponent<AudioSource>();
-        src.outputAudioMixerGroup = group;
-        src.loop = loop;
-        src.playOnAwake = false;
-        return src;
-    }
-
-    private void PlayMusic(AudioClip clip, float fadeDuration = -1f)
-    {
-        if (!clip) return;
-        if (_activeMusicSource.clip == clip && _activeMusicSource.isPlaying) return;
-        
-        float duration = fadeDuration >= 0f ? fadeDuration : defaultFadeDuration;
-
-        if (_musicFadeRoutine != null) StopCoroutine(_musicFadeRoutine);
-        _musicFadeRoutine = StartCoroutine(CrossfadeMusic(clip, duration));
-    }
-
+    
     public void PlayMusic(MusicID musicID, float fadeDuration = -1f)
     {
         if (musicID == MusicID.None)
@@ -155,11 +134,46 @@ public class AudioManager : MonoBehaviour
         PlayMusic(musicLibrary.Get(musicID), fadeDuration);
     }
 
+    private void PlayMusic(AudioClip clip, float fadeDuration = -1f)
+    {
+        if (!clip) return;
+        if (_activeMusicSource.clip == clip && _activeMusicSource.isPlaying &&
+            _musicTargets[IndexOf(_activeMusicSource)] > 0f) return;
+
+        float duration = fadeDuration >= 0f ? fadeDuration : defaultFadeDuration;
+        _fadeRate = FadeRateFor(duration);
+
+        var old = _activeMusicSource;
+        var next = old == _musicSourceA ? _musicSourceB : _musicSourceA;
+        int nextIndex = IndexOf(next);
+
+        if (IsPaused) next.ignoreListenerPause = true;
+
+        bool nextFrozen = !next.ignoreListenerPause && _pauseDuck <= 0f;
+        bool nextPlaying = next.isPlaying && !nextFrozen;
+
+        if (!(nextPlaying && next.clip == clip))
+        {
+            next.clip = clip;
+            if (!nextPlaying)
+            {
+                _musicLevels[nextIndex] = 0f;
+                next.volume = 0f;
+            }
+            next.Play();
+        }
+
+        _musicTargets[nextIndex] = 1f;
+        _musicTargets[IndexOf(old)] = 0f;
+        _activeMusicSource = next;
+    }
+
     public void StopMusic(float fadeDuration = -1f)
     {
         float duration = fadeDuration >= 0f ? fadeDuration : defaultFadeDuration;
-        if (_musicFadeRoutine != null) StopCoroutine(_musicFadeRoutine);
-        _musicFadeRoutine = StartCoroutine(FadeOut(_activeMusicSource, duration));
+        _fadeRate = FadeRateFor(duration);
+        _musicTargets[0] = 0f;
+        _musicTargets[1] = 0f;
     }
 
     /// <summary>
@@ -175,7 +189,6 @@ public class AudioManager : MonoBehaviour
         if (IsPaused) return;
         IsPaused = true;
         
-        AudioListener.pause = true;
         _musicSourceA.ignoreListenerPause = keepMusic;
         _musicSourceB.ignoreListenerPause = keepMusic;
     }
@@ -184,57 +197,10 @@ public class AudioManager : MonoBehaviour
     {
         if (!IsPaused) return;
         IsPaused = false;
-        
+
         AudioListener.pause = false;
-        _musicSourceA.ignoreListenerPause = false;
-        _musicSourceB.ignoreListenerPause = false;
     }
     
-    private IEnumerator CrossfadeMusic(AudioClip newClip, float duration)
-    {
-        AudioSource fadeIn = (_activeMusicSource == _musicSourceA) ? _musicSourceB : _musicSourceA;
-        AudioSource fadeOut = _activeMusicSource;
-        
-        fadeIn.clip = newClip;
-        fadeIn.volume = 0f;
-        fadeIn.Play();
-        
-        float startVolOut = fadeOut.volume;
-        float t = 0f;
-        while (t < duration)
-        {
-            t += Time.unscaledDeltaTime;
-            float p = duration <= 0f ? 1f : t / duration;
-            fadeIn.volume = Mathf.Lerp(0f, 1f, p);
-            fadeOut.volume = Mathf.Lerp(startVolOut, 0f, p);
-            yield return null;
-        }
-
-        fadeIn.volume = 1f;
-        fadeOut.Stop();
-        fadeOut.volume = 1f;
-
-        _activeMusicSource = fadeIn;
-        _musicFadeRoutine = null;
-    }
-    
-    private IEnumerator FadeOut(AudioSource source, float duration)
-    {
-        float startVol = source.volume;
-        if (duration > 0f)
-        {
-            float t = 0f;
-            while (t < duration)
-            {
-                t += Time.unscaledDeltaTime;
-                source.volume = Mathf.Lerp(startVol, 0f, t / duration);
-                yield return null;
-            }
-        }
-        source.Stop();
-        source.volume = 1f;
-        _musicFadeRoutine = null;
-    }
 
     private void PlaySFX(AudioClip clip, float volume = 1f)
     {
@@ -324,6 +290,56 @@ public class AudioManager : MonoBehaviour
             _muted[(int)bus] = PlayerPrefs.GetInt(MuteKeyFor(bus), 0) == 1;
             ApplyBus(bus);
         }
+    }
+    
+    private void SetupAudioSources()
+    {
+        _musicSourceA = CreateSource("MusicSourceA", musicGroup, loop: true);
+        _musicSourceB = CreateSource("MusicSourceB", musicGroup, loop: true);
+        _musicSources = new[] { _musicSourceA, _musicSourceB };
+        _activeMusicSource = _musicSourceA;
+        
+        _sfxSource = CreateSource("SFXSource", sfxGroup, loop: false);
+        _uiSource = CreateSource("UISource", uiGroup, loop: false);
+        _uiSource.ignoreListenerPause = true;
+    }
+
+    private AudioSource CreateSource(string name, AudioMixerGroup group, bool loop)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform);
+        var src = go.AddComponent<AudioSource>();
+        src.outputAudioMixerGroup = group;
+        src.loop = loop;
+        src.playOnAwake = false;
+        return src;
+    }
+
+    private void UpdateMusicFades()
+    {
+        for (int i = 0; i < _musicSources.Length; i++)
+        {
+            var src = _musicSources[i];
+            _musicLevels[i] = Mathf.MoveTowards(_musicLevels[i], _musicTargets[i], _fadeRate * Time.unscaledDeltaTime);
+
+            float gain = src.ignoreListenerPause ? 1f : _pauseDuck;
+            src.volume = _musicLevels[i] * gain;
+
+            if (_musicTargets[i] <= 0f && _musicLevels[i] <= 0f && src.isPlaying) src.Stop();
+        }
+    }
+
+    private void UpdatePauseRamp()
+    {
+        if (IsPaused && _pauseDuck <= 0f && !AudioListener.pause)
+            AudioListener.pause = true;
+
+        float target = IsPaused ? 0f : 1f;
+        if (Mathf.Approximately(_pauseDuck, target)) return;
+
+        float step = Time.unscaledDeltaTime / Mathf.Max(defaultFadeDuration, 0.001f);
+        _pauseDuck = Mathf.MoveTowards(_pauseDuck, target, step);
+        _sfxSource.volume = _pauseDuck;
     }
 
     private string ParamFor(AudioBus bus) => bus switch
