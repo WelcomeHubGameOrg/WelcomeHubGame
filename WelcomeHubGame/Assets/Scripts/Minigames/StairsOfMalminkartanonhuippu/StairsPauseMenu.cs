@@ -31,8 +31,6 @@ public class StairsPauseMenu : MonoBehaviour
     private GameObject countdownBox;
     private TMP_Text countdownText;
     private int shownCountdown;
-    private GameObject winPanel;
-    private TMP_Text winStatsText;
 
     private static readonly Color ButtonColor = new Color(0.18f, 0.55f, 0.30f, 1f);
     private static readonly Color InactiveButtonColor = new Color(0.28f, 0.30f, 0.34f, 1f);
@@ -45,7 +43,6 @@ public class StairsPauseMenu : MonoBehaviour
         BuildPausePanel();
         BuildInfoPanel();
         BuildCountdown();
-        BuildWinPanel();
         BuildStartScreenButtons();
         BuildGameOverBackButton();
     }
@@ -61,14 +58,6 @@ public class StairsPauseMenu : MonoBehaviour
         if (manager == null)
         {
             return;
-        }
-
-        // win screen
-        if (manager.HasWon && !winPanel.activeSelf)
-        {
-            winStatsText.text = manager.WinMessage;
-            winPanel.transform.SetAsLastSibling();
-            winPanel.SetActive(true);
         }
 
         bool canPause = manager.GameStarted && !manager.GameEnded;
@@ -238,22 +227,6 @@ public class StairsPauseMenu : MonoBehaviour
 
         autoModeImage.color = manager.AutoAdvance ? ButtonColor : InactiveButtonColor;
         stepModeImage.color = manager.AutoAdvance ? InactiveButtonColor : ButtonColor;
-    }
-
-    void BuildWinPanel()
-    {
-        winPanel = CreateOverlay("WinPanel");
-        CreateCard(winPanel.transform, new Vector2(560f, 380f));
-
-        Vector2 center = new Vector2(0.5f, 0.5f);
-        CreateText(winPanel.transform, "You reached the top!", 56f, 28f, center, new Vector2(0f, 110f), new Vector2(500f, 90f));
-        winStatsText = CreateText(winPanel.transform, "", 40f, 22f, center, new Vector2(0f, 10f), new Vector2(500f, 110f));
-
-        // reloads the scene, or returns to the main map
-        CreateButton(winPanel.transform, "Menu", center, new Vector2(-130f, -110f), new Vector2(230f, 60f), OnRestart);
-        CreateButton(winPanel.transform, "Back to Map", center, new Vector2(130f, -110f), new Vector2(230f, 60f), OnBackToMap);
-
-        winPanel.SetActive(false);
     }
 
     void BuildGameOverBackButton()

@@ -42,7 +42,6 @@ public class StairsGameManager : MinigameController
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private GameObject stairPrefab;
 
-    [Header("Win screen (optional, reuses the game over screen if empty)")]
     [SerializeField] private GameObject winScreen;
 
     [Header("Live HUD (optional, created automatically if empty)")]
@@ -106,6 +105,16 @@ public class StairsGameManager : MinigameController
             {
                 canvas.gameObject.AddComponent<StairsPauseMenu>();
             }
+
+            // win screen; see StairsWinScreen
+            StairsWinScreen winUI = canvas.GetComponent<StairsWinScreen>();
+
+            if (winUI == null)
+            {
+                winUI = canvas.gameObject.AddComponent<StairsWinScreen>();
+            }
+
+            winUI.InitializePanel(winScreen);
         }
     }
 
@@ -510,34 +519,49 @@ public class StairsGameManager : MinigameController
             Debug.LogWarning("StairsGameManager: no end screen assigned.");
         }
     }
-
-
-        public void Win()
+        
+    public void Win()
+    {
+        if (GameEnded)
         {
-            if (GameEnded)
-            {
-                return;
-            }
-
-            GameEnded = true;
-            RunEndedAt = DateTime.UtcNow;
-            StairsSession.RecordWin();
-            SubmitRunResult(true);
-            Time.timeScale = 0;
-
-            if (winScreen != null)
-            {
-                // a win screen
-                winScreen.SetActive(true);
-            }
-            else
-            {
-                // otherwise StairsPauseMenu shows its own win screen (with a Menu button)
-                WinMessage = "Score: " + score + " / " + MaxScore + TimeLine();
-                HasWon = true;
-            }
+            return;
         }
-   
+
+        GameEnded = true;
+        HasWon = true;
+
+        RunEndedAt = DateTime.UtcNow;
+        StairsSession.RecordWin();
+        SubmitRunResult(true);
+
+        WinMessage = "Score: " + score + " / " + MaxScore + TimeLine();
+
+        Time.timeScale = 0;
+    }
+
+    public async void RestartRun()
+    {
+        if (isReturningToMap)
+        {
+            return;
+        }
+
+        isReturningToMap = true;
+
+        // Wait for the previous run's result to be submitted
+        await pendingSubmit;
+
+        if (this == null)
+        {
+            return;
+        }
+
+        // Unfreeze the game before reloading
+        Time.timeScale = 1f;
+
+        // Reload the current minigame scene
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
 
     public void GameOver()
     {

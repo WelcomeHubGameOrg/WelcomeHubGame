@@ -35,8 +35,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Minigames/StairsOfMalminkartanonhuippu.unity
     guid: 0dc17888ee63f174da4abcaeec437e73
-    path: Assets/Scenes/Minigames/SelfCheckoutMinigame.unity
-    guid: f1829c0f17c9ba64c9ef7b44ddac207f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
