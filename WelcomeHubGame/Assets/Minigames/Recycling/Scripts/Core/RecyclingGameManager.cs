@@ -218,6 +218,12 @@ namespace WelcomeHub.Minigames.Recycling
             _audio.StopMusic();
             bool won = _lastResult != null && _lastResult.Won;
             Finish(won);
+
+            // Scene tested on its own: there is no map to go to and the scene stays open. Go back to the intro
+            // screen instead of leaving a dead pause menu behind (Resume there had no music and a stopped belt).
+            if (GameManager.Instance != null) return;
+            _view.Spawner.Clear();
+            SetState(GameState.Intro);
         }
 
         private void Pause()
