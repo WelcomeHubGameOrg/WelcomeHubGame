@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
+  m_Name: ArabiaBefore_2
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
+  playerPresent: 1
+  speakerTwoSprite: {fileID: 0}
+  dialogueBackground: {fileID: 426040024, guid: 46db17c54e32fb14e989988e766b358d, type: 3}
+  messages:
+  - Wait, was this building really a factory?
+  answers: []
+  branches:
+  - {fileID: 11400000, guid: 8875ead4e99f6954181c4447f81a6992, type: 2}

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
+  m_Name: FinnishStart_6
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
+  playerPresent: 1
+  speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
+  dialogueBackground: {fileID: 178691989, guid: 331983f4144457a499a9d7764fe4c110, type: 3}
+  messages:
+  - I am helping set up for orientation. Let's meet by the campus entrance later!
+  answers: []
+  branches:
+  - {fileID: 11400000, guid: f70c0f043f3adfa479f028bd0cf7a204, type: 2}

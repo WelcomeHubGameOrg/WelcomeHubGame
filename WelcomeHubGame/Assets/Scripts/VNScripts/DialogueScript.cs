@@ -25,7 +25,53 @@ public class DialogueScript : MonoBehaviour
 
     [SerializeField] private float textSpeed;
 
+    private string currentLine;
+
+    [Header("Player Data")]
+    private string playerName, playerTheyPronoun, playerThemPronoun;
+
+    [SerializeField] private Sprite playerSprite;
+
+    [SerializeField] private Sprite[] playerSprites;
+
+
     private int index;
+
+    private void Start()
+    {
+        GameManager gameManager = GameObject.FindAnyObjectByType<GameManager>();
+        playerName = gameManager.StoryName;
+
+        switch(gameManager.SelectedStoryGender)
+        {
+            // unselected / error
+            case StoryGender.Unselected:
+                playerSprite = playerSprites[0];
+                break;
+
+            // male
+            case StoryGender.Male:
+                playerSprite = playerSprites[1];
+                playerTheyPronoun = "he";
+                playerThemPronoun = "him";
+                break;
+
+            // female
+            case StoryGender.Female:
+                playerSprite = playerSprites[2];
+                playerTheyPronoun = "she";
+                playerThemPronoun = "her";
+                break;
+
+            // nonbinary
+            case StoryGender.NonBinary:
+                playerSprite = playerSprites[3];
+                playerTheyPronoun = "they";
+                playerThemPronoun = "them";
+                break;
+
+        }
+    }
 
     public void StartEvent(DialogueEvent startEvent)
     {
@@ -36,14 +82,14 @@ public class DialogueScript : MonoBehaviour
 
     public void Interact()
     {
-        if (textComponent.text == currentEvent.messages[index])
+        if (textComponent.text == currentLine)
         {
             NextLine();
         }
         else
         {
             StopAllCoroutines();
-            textComponent.text = currentEvent.messages[index];
+            textComponent.text = currentLine;
         }
     }
 
@@ -51,10 +97,14 @@ public class DialogueScript : MonoBehaviour
     {
         textComponent.text = string.Empty;
 
-        if (currentEvent.speakerOneSprite != null)
+        if (currentEvent.playerPresent)
         {
             speakerOneImage.gameObject.SetActive(true);
-            speakerOneImage.sprite = currentEvent.speakerOneSprite;
+            speakerOneImage.sprite = playerSprite;
+        }
+        else
+        {
+            speakerOneImage.gameObject.SetActive(false);
         }
 
         if (currentEvent.speakerTwoSprite != null)
@@ -62,8 +112,13 @@ public class DialogueScript : MonoBehaviour
             speakerTwoImage.gameObject.SetActive(true);
             speakerTwoImage.sprite = currentEvent.speakerTwoSprite;
         }
+        else
+        {
+            speakerTwoImage.gameObject.SetActive(false);
+        }
 
         backgroundImage.sprite = currentEvent.dialogueBackground;
+            
         index = 0;
         StartCoroutine(TypeLine());
         
@@ -71,7 +126,14 @@ public class DialogueScript : MonoBehaviour
 
     IEnumerator TypeLine()
     {
-        foreach (char c in currentEvent.messages[index].ToCharArray())
+        // Find instances of names/pronouns in text and replace them with player's data
+        currentLine = currentEvent.messages[index];
+        currentLine = currentLine.Replace("[name]", playerName);
+        currentLine = currentLine.Replace("[they]", playerTheyPronoun);
+        currentLine = currentLine.Replace("[them]", playerThemPronoun);
+
+        //foreach (char c in currentEvent.messages[index].ToCharArray())
+        foreach (char c in currentLine.ToCharArray())
         {
             textComponent.text += c;
             yield return new WaitForSeconds(textSpeed);

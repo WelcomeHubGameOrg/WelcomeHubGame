@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
+  m_Name: KaramalmiBefore_3
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
+  playerPresent: 0
+  speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
+  dialogueBackground: {fileID: -1471809778, guid: 1f71b080b24e3bf4cbfe35087d5b24ff, type: 3}
+  messages:
+  - Yeah, the building is shared with a highschool.
+  - Us Metropolia students are only on the 5th, 6th and 7th floors.
+  - We even have a little electronic showcase, wanna see?
+  answers: []
+  branches:
+  - {fileID: 11400000, guid: 2e101584d27421040991e282e5ef92ab, type: 2}
