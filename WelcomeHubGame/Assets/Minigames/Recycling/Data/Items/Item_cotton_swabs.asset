@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: cotton_swabs
   displayName: "Cotton swabs"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: afd981978a6945f18a7b40fc7a5b3a9c, type: 3}
   correctTarget: 6
   depositValue: 0
   isTrap: 0

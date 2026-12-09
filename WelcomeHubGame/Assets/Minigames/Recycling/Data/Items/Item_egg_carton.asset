@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: egg_carton
   displayName: "Egg carton"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: d2c6d6b755124dacafd5f324f545c56e, type: 3}
   correctTarget: 1
   depositValue: 0
   isTrap: 0

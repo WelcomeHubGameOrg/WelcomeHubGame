@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: juice_carton
   displayName: "Juice carton"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: d13f96f89fe1479b8997bf4a525efdda, type: 3}
   correctTarget: 1
   depositValue: 0
   isTrap: 1

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: bottle_caps
   displayName: "Metal bottle caps"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 666dbb42256545e0a8b260bee40140b6, type: 3}
   correctTarget: 4
   depositValue: 0
   isTrap: 0

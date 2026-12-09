@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: frying_pan
   displayName: "Old frying pan"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: f53a9222e1484979a21951309c0dc497, type: 3}
   correctTarget: 4
   depositValue: 0
   isTrap: 1

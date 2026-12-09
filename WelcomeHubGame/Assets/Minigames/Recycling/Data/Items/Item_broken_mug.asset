@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: broken_mug
   displayName: "Broken coffee mug"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 1367c2b5820240e79d517a7ece204828, type: 3}
   correctTarget: 6
   depositValue: 0
   isTrap: 1

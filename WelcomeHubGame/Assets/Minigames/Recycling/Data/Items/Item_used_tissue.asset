@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: used_tissue
   displayName: "Used tissues"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: dca8a71bbb0147b0af48ebe23fd875a0, type: 3}
   correctTarget: 0
   depositValue: 0
   isTrap: 1

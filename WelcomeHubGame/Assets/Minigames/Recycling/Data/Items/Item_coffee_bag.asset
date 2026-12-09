@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: coffee_bag
   displayName: "Empty coffee bag"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: d459c42e393e42b2a13a1191a7ec54f2, type: 3}
   correctTarget: 5
   depositValue: 0
   isTrap: 1

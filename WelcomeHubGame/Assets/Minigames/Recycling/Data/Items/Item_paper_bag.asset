@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: paper_bag
   displayName: "Paper bag"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 7341f74c481b4d519a02430f49359676, type: 3}
   correctTarget: 1
   depositValue: 0
   isTrap: 1

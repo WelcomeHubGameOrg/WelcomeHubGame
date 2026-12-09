@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: candle_stub
   displayName: "Candle stub"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: b7fbbbe1fcf941f3a548a2c3041529e1, type: 3}
   correctTarget: 6
   depositValue: 0
   isTrap: 1

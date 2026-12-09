@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: vacuum_bag
   displayName: "Vacuum cleaner bag"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 2d4deb85974b4088876b0ca0bde91a38, type: 3}
   correctTarget: 6
   depositValue: 0
   isTrap: 0

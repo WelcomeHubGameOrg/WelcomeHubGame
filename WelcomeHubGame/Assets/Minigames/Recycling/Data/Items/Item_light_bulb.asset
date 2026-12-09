@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: light_bulb
   displayName: "Old light bulb"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 9e371b6537004bd5a2975ecc31090935, type: 3}
   correctTarget: 6
   depositValue: 0
   isTrap: 1

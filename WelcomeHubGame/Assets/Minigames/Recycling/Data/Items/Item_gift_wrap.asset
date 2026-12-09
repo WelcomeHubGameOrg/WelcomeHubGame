@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.WasteItemData
   id: gift_wrap
   displayName: "Gift wrapping paper"
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 9c400fe03d574c0f90080eb96cc4cdbd, type: 3}
   correctTarget: 6
   depositValue: 0
   isTrap: 1
