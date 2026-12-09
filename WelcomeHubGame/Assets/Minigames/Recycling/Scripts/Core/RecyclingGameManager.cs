@@ -210,6 +210,10 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Leaves the minigame. Counts as won only after a finished round with enough stars.</summary>
         public void BackToMap()
         {
+            // Time runs again for the map, so freeze the belt first: when the scene is tested on its own (no map
+            // to return to) it stays open, and the belt must not start moving under the pause menu.
+            _view.Spawner.BeltSpeed = 0f;
+            _view.Spawner.SetInteractable(false);
             Time.timeScale = 1f;
             _audio.StopMusic();
             bool won = _lastResult != null && _lastResult.Won;
