@@ -477,9 +477,9 @@ MonoBehaviour:
   moveSpeed: 3
   leftLimit: -6
   rightLimit: 6
-  startingTemperature: 20
+  startingTemperature: 10
   temperaturePerPour: 10
-  targetTemperature: 100
+  targetTemperature: 80
   thermometerFill: {fileID: 46876471}
   waterFallSpeed: 5
   mapSceneName: MainMap

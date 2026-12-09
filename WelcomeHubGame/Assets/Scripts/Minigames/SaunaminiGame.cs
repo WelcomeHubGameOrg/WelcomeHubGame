@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -36,6 +37,7 @@ public class SaunaGame : MonoBehaviour
 
     private bool gameOver = false;
     private bool gameWon = false;
+    private bool playerWon = false;
 
     private Text gameText;
     private GameObject endingPanel;
@@ -244,6 +246,7 @@ public class SaunaGame : MonoBehaviour
     void LoseGame()
     {
         gameOver = true;
+        playerWon = false;
 
         CreateSmoke();
 
@@ -256,6 +259,7 @@ public class SaunaGame : MonoBehaviour
     void WinGame()
     {
         gameWon = true;
+        playerWon = true;
 
         ShowEndingPanel(
             "YOU WIN!",
@@ -365,7 +369,7 @@ public class SaunaGame : MonoBehaviour
 
     void CreateEventSystem()
     {
-        if (FindObjectOfType<EventSystem>() != null)
+        if (FindFirstObjectByType<EventSystem>() != null)
             return;
 
         GameObject eventSystem =
@@ -502,6 +506,13 @@ public class SaunaGame : MonoBehaviour
 
     void ReturnToMap()
     {
-        SceneManager.LoadScene(mapSceneName);
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.ReturnToMap(playerWon);
+        }
+        else
+        {
+            Debug.LogError("GameManager.Instance is missing!");
+        }
     }
 }
