@@ -16,4 +16,4 @@ MonoBehaviour:
   scene: {fileID: 11400000, guid: 4ec4c6e149af1454d98bdefbf3afdd0f, type: 2}
   allowedZones: -1
   icon: {fileID: 21300000, guid: 96a641bf542a4b179725d695fd8e056b, type: 3}
-  description: 
+  description: Recycle your trash
