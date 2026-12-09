@@ -30,6 +30,8 @@ namespace HikingMinigame
 
         public event Action SummaryClosed;
 
+        public bool IsOpen => _panel.activeSelf;
+
         private static HikingGameManager Game => HikingGameManager.Instance;
 
         private void Start()
@@ -53,6 +55,13 @@ namespace HikingMinigame
 
             foreach (var choice in definition.Choices)
                 AddChoiceButton(choice);
+        }
+
+        public void ShowConfirmation(string title, string text, string confirmLabel, string cancelLabel, UnityAction onConfirm)
+        {
+            OpenPanel(title, text);
+            AddButton(confirmLabel, onConfirm);
+            AddButton(cancelLabel, Close);
         }
 
         private void OnGameOver()
