@@ -7,9 +7,9 @@ namespace WelcomeHub.Minigames.Recycling
     public sealed class ComboFeedbackConfig : ScriptableObject
     {
         [Header("Tiers")]
-        [Tooltip("Combo where tier 2 (orange, 'Great!') starts.")]
+        [Tooltip("Combo where tier 2 (orange, first stamp text) starts.")]
         [SerializeField, Min(2)] private int tier2From = 5;
-        [Tooltip("Combo where tier 3 (red, 'On fire!') starts.")]
+        [Tooltip("Combo where tier 3 (red, second stamp text) starts.")]
         [SerializeField, Min(3)] private int tier3From = 10;
         [Tooltip("A milestone (banner, shake, jingle) every this many combos, from tier 2.")]
         [SerializeField, Min(1)] private int milestoneEvery = 5;
@@ -21,7 +21,10 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField] private Color tier1End = new Color(1f, 0.86f, 0.25f);
         [SerializeField] private Color tier2 = new Color(1f, 0.56f, 0.12f);
         [SerializeField] private Color tier3 = new Color(1f, 0.24f, 0.2f);
-        [SerializeField] private Color tier3Pulse = new Color(1f, 0.85f, 0.2f);
+        [Tooltip("Ink of the milestone stamp in tier 2 (dark, readable on cream paper).")]
+        [SerializeField] private Color stampInkTier2 = new Color(0.13f, 0.42f, 0.27f);
+        [Tooltip("Ink of the milestone stamp in tier 3.")]
+        [SerializeField] private Color stampInkTier3 = new Color(0.72f, 0.13f, 0.11f);
         [SerializeField] private Color lost = new Color(0.65f, 0.67f, 0.7f);
 
         [Header("Counter")]
@@ -40,12 +43,12 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField, Min(0f)] private float tier2Shake = 6f;
         [SerializeField, Min(0f)] private float tier3Shake = 12f;
         [SerializeField, Min(0.01f)] private float shakeDuration = 0.2f;
-        [SerializeField, Range(0f, 1f)] private float edgeGlowAlpha = 0.35f;
-        [SerializeField, Min(0.1f)] private float bannerDuration = 1.2f;
+        [Tooltip("How long the milestone stamp stays on the wall, seconds.")]
+        [SerializeField, Min(0.6f)] private float bannerDuration = 1.5f;
 
         [Header("Texts")]
-        [SerializeField] private string greatText = "Great!";
-        [SerializeField] private string fireText = "On fire!";
+        [SerializeField] private string greatText = "Nice sorting";
+        [SerializeField] private string fireText = "Sorting pro";
         [SerializeField] private string lostText = "Combo lost";
 
         /// <summary>Tier 1, 2 or 3 for <paramref name="combo"/>.</summary>
@@ -76,6 +79,9 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Shake amplitude (px) at a milestone of <paramref name="combo"/>.</summary>
         public float ShakeOf(int combo) => TierOf(combo) == 3 ? tier3Shake : tier2Shake;
 
+        /// <summary>Ink colour of the stamp at a milestone of <paramref name="combo"/>.</summary>
+        public Color StampInkOf(int combo) => TierOf(combo) == 3 ? stampInkTier3 : stampInkTier2;
+
         /// <summary>Banner text at a milestone of <paramref name="combo"/>.</summary>
         public string BannerOf(int combo) => TierOf(combo) == 3 ? fireText : greatText;
 
@@ -83,8 +89,6 @@ namespace WelcomeHub.Minigames.Recycling
         public int Tier3From => tier3From;
         /// <summary>Minimum combo for the "Combo lost" effect.</summary>
         public int LostFrom => lostFrom;
-        /// <summary>Second colour of the tier-3 pulse.</summary>
-        public Color Tier3Pulse => tier3Pulse;
         /// <summary>Colour of the "Combo lost" text.</summary>
         public Color LostColor => lost;
         /// <summary>Counter pop scale.</summary>
@@ -97,9 +101,7 @@ namespace WelcomeHub.Minigames.Recycling
         public float PopupDuration => popupDuration;
         /// <summary>Shake duration, seconds.</summary>
         public float ShakeDuration => shakeDuration;
-        /// <summary>Maximum alpha of the edge glow in tier 3.</summary>
-        public float EdgeGlowAlpha => edgeGlowAlpha;
-        /// <summary>Banner lifetime, seconds.</summary>
+        /// <summary>Lifetime of the milestone stamp, seconds.</summary>
         public float BannerDuration => bannerDuration;
         /// <summary>"Combo lost" text.</summary>
         public string LostText => lostText;

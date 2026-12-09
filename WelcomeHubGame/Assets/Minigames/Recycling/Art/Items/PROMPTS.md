@@ -4,7 +4,7 @@ Every prompt ends with the same style suffix, so all images match:
 
 > `, centered, isolated on a plain pure white background, soft studio lighting, three-quarter view from slightly above, realistic product photo, no text, no brand logo, game item icon`
 
-Save each result as `Art/Items/<id>.png` (square, 200 px or more), then assign it to the item's `Sprite` field in `Data/Items/Item_<id>.asset`.
+Save each result as `Art/Items/<id>.png` (square, 200 px or more), run it through `Tools~/sticker.py` (§10 of the rules), then assign it to the item's `Sprite` field in `Data/Items/Item_<id>.asset`. An item without a picture shows a paper card with its name.
 
 | id | Status | Prompt (before the suffix) |
 |---|---|---|
@@ -38,3 +38,26 @@ Save each result as `Art/Items/<id>.png` (square, 200 px or more), then assign i
 | soda_bottle_15 | done | Realistic product photo of a single empty 1.5 litre clear plastic soda bottle with a plain blank label |
 | water_bottle_05 | done | Realistic product photo of a single empty half-litre clear plastic water bottle with a blue cap and a plain blank label |
 | cig_butt | done | Realistic product photo of a single used cigarette butt |
+| orange_peel | done | Realistic product photo of a single pile of fresh orange peel pieces |
+| fish_bones | done | Realistic product photo of a single cooked fish skeleton with head and tail, bones only |
+| wilted_flowers | done | Realistic product photo of a small bunch of wilted dried-out tulips without any wrapping |
+| used_tissue | done | Realistic product photo of two crumpled used white paper tissues |
+| egg_carton | done | Realistic product photo of a single empty closed grey moulded-pulp egg carton |
+| paper_bag | done | Realistic product photo of a single empty plain brown paper grocery bag with handles, slightly crumpled |
+| cardboard_box | done | Realistic product photo of a single empty opened plain brown corrugated cardboard delivery box |
+| juice_carton | done | Realistic product photo of a single empty one-litre juice carton with a plastic screw cap, plain orange and white carton |
+| envelope | done | Realistic product photo of a single opened white paper envelope with a clear address window |
+| magazine | done | Realistic product photo of a single glossy magazine with a colourful abstract cover and unreadable print |
+| lecture_notes | done | Realistic product photo of a small stack of printed white A4 sheets with blurry unreadable text, stapled at the corner |
+| bottle_caps | done | Realistic product photo of a small pile of plain silver metal crown bottle caps |
+| aerosol_can | done | Realistic product photo of a single empty plain silver aerosol deodorant spray can without a cap |
+| frying_pan | done | Realistic product photo of a single old scratched black metal frying pan with a metal handle |
+| coffee_bag | done | Realistic product photo of a single empty opened plain dark red vacuum coffee bag with a shiny silver inside |
+| chip_bag | done | Realistic product photo of a single empty crumpled plain yellow potato chip bag with a shiny silver inside |
+| cat_litter | done | Realistic product photo of a small pile of grey clay cat litter granules in a tied clear plastic bag |
+| gift_wrap | done | Realistic product photo of a single crumpled sheet of torn shiny red and gold gift wrapping paper |
+| broken_mug | done | Realistic product photo of a single broken white ceramic coffee mug with its handle snapped off beside it |
+| light_bulb | done | Realistic product photo of a single old-fashioned clear incandescent light bulb with a visible filament |
+| vacuum_bag | done | Realistic product photo of a single full used paper vacuum cleaner dust bag with a cardboard collar |
+| candle_stub | done | Realistic product photo of a single short burnt-down white candle stub with melted wax drips |
+| cotton_swabs | done | Realistic product photo of three used white cotton swabs with paper sticks |

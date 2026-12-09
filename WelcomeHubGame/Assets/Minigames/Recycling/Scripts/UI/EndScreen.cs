@@ -1,17 +1,29 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using global::Minigames.Backend;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>End screen: stars, score, counts, pantti lunches and the "You learned" list (§7.3).</summary>
+    /// <summary>
+    /// End screen: stars, score, counts, pantti lunches, the "You learned" list and, when the minigame has a
+    /// backend id, the online top scores (§7.3).
+    /// </summary>
     public sealed class EndScreen : MonoBehaviour
     {
         private static readonly Color StarOn = new Color(1f, 0.78f, 0.15f);
         private static readonly Color StarOff = new Color(0.80f, 0.80f, 0.80f);
+        private const float StarDelay = 0.35f;
+        private const float StarStep = 0.28f;
+        private const float StarPop = 0.4f;
+        private const float ScoreCountTime = 0.9f;
+        private const float RevealEnd = StarDelay + 3f * StarStep + StarPop + ScoreCountTime;
+        private const string BoardTitle = "<b>Top scores</b>";
+        private const int MaxNameLength = 16;
 
         private TextMeshProUGUI _title;
         private string _normalTitle = "";
@@ -21,6 +33,10 @@ namespace WelcomeHub.Minigames.Recycling
         private TextMeshProUGUI _stats;
         private TextMeshProUGUI _money;
         private TextMeshProUGUI _learned;
+        private TextMeshProUGUI _board;
+        private int _starsEarned;
+        private int _finalScore;
+        private float _reveal;
         private float _lunchPrice;
         private RecyclingGameManager _manager;
 
@@ -32,7 +48,7 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Assigns the widgets.</summary>
         public void Setup(TextMeshProUGUI title, string normalTitle, string failedTitle, Image[] stars,
             TextMeshProUGUI score, TextMeshProUGUI stats, TextMeshProUGUI money, TextMeshProUGUI learned,
-            Button playAgain, Button backToMap, float lunchPrice)
+            Button playAgain, Button backToMap, float lunchPrice, TextMeshProUGUI board = null)
         {
             _title = title;
             _normalTitle = normalTitle;
@@ -43,6 +59,7 @@ namespace WelcomeHub.Minigames.Recycling
             _money = money;
             _learned = learned;
             _lunchPrice = lunchPrice;
+            _board = board;
             playAgain.onClick.AddListener(() => PlayAgainClicked?.Invoke());
             backToMap.onClick.AddListener(() => BackToMapClicked?.Invoke());
         }
@@ -52,6 +69,7 @@ namespace WelcomeHub.Minigames.Recycling
         {
             _manager = manager;
             manager.OnRoundEnded += Populate;
+            manager.OnHighscoresLoaded += ShowHighscores;
             manager.OnStateChanged += HandleState;
             HandleState(manager.State);
         }
@@ -63,7 +81,11 @@ namespace WelcomeHub.Minigames.Recycling
             for (int i = 0; i < _stars.Length; i++)
                 _stars[i].color = i < result.Stars ? StarOn : StarOff;
 
-            _score.text = $"Score {result.Score}";
+            // Update reveals the stars one by one and counts the score up.
+            _starsEarned = result.Stars;
+            _finalScore = result.Score;
+            _reveal = 0f;
+            ApplyReveal();
 
             _stats.text = $"Correct {result.Correct}   ·   Wrong {result.Wrong}   ·   Missed {result.Missed}" +
                           $"   ·   of {result.Handled} items";
@@ -93,14 +115,71 @@ namespace WelcomeHub.Minigames.Recycling
                     sb.Append("\n• ").Append(line);
             }
             _learned.text = sb.ToString();
+
+            if (_board != null) _board.text = BoardTitle + "\nLoading…";
+        }
+
+        private void ShowHighscores(IReadOnlyList<HighscoreEntry> entries)
+        {
+            if (_board == null) return;
+
+            var sb = new StringBuilder(BoardTitle);
+            if (entries == null)
+            {
+                sb.Append("\nNot available right now.");
+            }
+            else if (entries.Count == 0)
+            {
+                sb.Append("\nNo scores yet. Be the first!");
+            }
+            else
+            {
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    var entry = entries[i];
+                    string line = $"{i + 1}. {CleanName(entry.PlayerName)}  {entry.Score}";
+                    sb.Append('\n').Append(entry.IsCurrentPlayer ? $"<b>{line} (you)</b>" : line);
+                }
+            }
+            _board.text = sb.ToString();
+        }
+
+        // Player names come from the backend: keep them short and stop them from acting as rich-text tags.
+        private static string CleanName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "?";
+            name = name.Replace('<', '(').Replace('>', ')');
+            return name.Length > MaxNameLength ? name.Substring(0, MaxNameLength) + "…" : name;
         }
 
         private void HandleState(GameState state) => gameObject.SetActive(state == GameState.Ended);
+
+        private void Update()
+        {
+            if (_reveal >= RevealEnd) return;
+            _reveal += Time.unscaledDeltaTime;
+            ApplyReveal();
+        }
+
+        private void ApplyReveal()
+        {
+            for (int i = 0; i < _stars.Length; i++)
+            {
+                // Earned stars pop in one after another; the others are simply there, grey.
+                float t = i < _starsEarned ? (_reveal - StarDelay - i * StarStep) / StarPop : 1f;
+                float scale = t <= 0f ? 0f : Mathf.LerpUnclamped(0f, 1f, Ease.OutBack(t));
+                _stars[i].rectTransform.localScale = Vector3.one * scale;
+            }
+
+            int shown = Mathf.RoundToInt(_finalScore * Ease.OutCubic(_reveal / ScoreCountTime));
+            _score.text = $"Score {shown}";
+        }
 
         private void OnDestroy()
         {
             if (_manager == null) return;
             _manager.OnRoundEnded -= Populate;
+            _manager.OnHighscoresLoaded -= ShowHighscores;
             _manager.OnStateChanged -= HandleState;
         }
     }

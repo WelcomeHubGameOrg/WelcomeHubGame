@@ -17,3 +17,7 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 97b4f235940c1594c8e1a8363ed9127d, type: 3}
   - id: 3
     clip: {fileID: 8300000, guid: 40860d7bf612cd145b0836c16d671405, type: 3}
+  - id: 600
+    clip: {fileID: 8300000, guid: 1a02df129fea4eb98054c7aafd40b24b, type: 3}
+  - id: 601
+    clip: {fileID: 8300000, guid: d54e69753d3a4ffdb31de0a6270a21e1, type: 3}

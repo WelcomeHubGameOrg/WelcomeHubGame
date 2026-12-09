@@ -9,6 +9,11 @@ namespace WelcomeHub.Minigames.Recycling
     {
         private readonly List<WasteItem> _active = new List<WasteItem>();
         private readonly List<WasteItem> _iteration = new List<WasteItem>();
+        // Items playing their leaving animation: no longer in the game, destroyed by ItemVisual when done.
+        private readonly List<WasteItem> _leaving = new List<WasteItem>();
+        private RectTransform _beltSurface;
+        private float _beltPeriod;
+        private float _beltOffset;
         private RectTransform _lane;
         private RectTransform _dragLayer;
         private UiFactory _ui;
@@ -44,6 +49,17 @@ namespace WelcomeHub.Minigames.Recycling
             _edgePadding = edgePadding;
         }
 
+        /// <summary>
+        /// Lets the belt surface scroll with the items. <paramref name="surface"/> must be stretched over the lane
+        /// and <paramref name="period"/> is the width after which its pattern repeats.
+        /// </summary>
+        public void SetBeltSurface(RectTransform surface, float period)
+        {
+            _beltSurface = surface;
+            _beltPeriod = Mathf.Max(1f, period);
+            ApplyBeltOffset();
+        }
+
         /// <summary>True when every item has moved at least one item width plus <paramref name="gap"/> from the belt start.</summary>
         public bool HasRoomAtStart(float gap)
         {
@@ -74,13 +90,26 @@ namespace WelcomeHub.Minigames.Recycling
             item.transform.SetParent(_lane, false);
             item.Mover.IsHeld = false;
             item.Mover.ApplyPosition();
+            item.Visual.SetHeld(false);
         }
 
-        /// <summary>Removes and destroys an item.</summary>
-        public void Remove(WasteItem item)
+        /// <summary>Takes an item out of the game and lets it leave the screen with an animation.</summary>
+        /// <param name="exit">How it leaves; <see cref="ItemExit.None"/> destroys it at once.</param>
+        /// <param name="worldTarget">Where it lands (world space), for <see cref="ItemExit.IntoBin"/>.</param>
+        public void Remove(WasteItem item, ItemExit exit = ItemExit.None, Vector3 worldTarget = default)
         {
             if (item == null || !_active.Remove(item)) return;
-            Destroy(item.gameObject);
+            if (exit == ItemExit.None)
+            {
+                Destroy(item.gameObject);
+                return;
+            }
+
+            item.Drag.Interactable = false;
+            item.transform.SetParent(_dragLayer, true);
+            item.Visual.PlayExit(exit, _dragLayer.InverseTransformPoint(worldTarget), BeltSpeed);
+            _leaving.RemoveAll(i => i == null);
+            _leaving.Add(item);
         }
 
         /// <summary>Removes every item.</summary>
@@ -89,6 +118,9 @@ namespace WelcomeHub.Minigames.Recycling
             foreach (var item in _active)
                 if (item != null) Destroy(item.gameObject);
             _active.Clear();
+            foreach (var item in _leaving)
+                if (item != null) Destroy(item.gameObject);
+            _leaving.Clear();
         }
 
         /// <summary>Enables or disables dragging for all current and future items.</summary>
@@ -102,7 +134,15 @@ namespace WelcomeHub.Minigames.Recycling
         private void Update()
         {
             float step = BeltSpeed * Time.deltaTime;
-            if (step <= 0f || _active.Count == 0) return;
+            if (step <= 0f) return;
+
+            if (_beltSurface != null)
+            {
+                _beltOffset = (_beltOffset + step) % _beltPeriod;
+                ApplyBeltOffset();
+            }
+
+            if (_active.Count == 0) return;
 
             // Copy: a miss handler removes items from _active.
             _iteration.Clear();
@@ -111,9 +151,17 @@ namespace WelcomeHub.Minigames.Recycling
                 if (item != null) item.Mover.Advance(step);
         }
 
+        // The surface is one period wider than the lane on the left, so sliding it right never shows a gap.
+        private void ApplyBeltOffset()
+        {
+            _beltSurface.offsetMin = new Vector2(_beltOffset - _beltPeriod, 0f);
+            _beltSurface.offsetMax = new Vector2(_beltOffset, 0f);
+        }
+
         private void HandleDragStarted(DraggableItem drag)
         {
             drag.Item.Mover.IsHeld = true;
+            drag.Item.Visual.SetHeld(true);
             ItemPickedUp?.Invoke(drag.Item);
         }
 

@@ -45,6 +45,13 @@ namespace WelcomeHub.Minigames.Recycling
             HandleState(manager.State);
         }
 
+        /// <summary>Shows <paramref name="volume"/> (0–1) without raising <see cref="VolumeChanged"/>.</summary>
+        public void SetVolume(float volume)
+        {
+            _volume = Mathf.Clamp01(Mathf.Round(volume * 10f) / 10f);
+            RefreshVolumeLabel();
+        }
+
         private void ChangeVolume(float delta)
         {
             _volume = Mathf.Clamp01(Mathf.Round((_volume + delta) * 10f) / 10f);
