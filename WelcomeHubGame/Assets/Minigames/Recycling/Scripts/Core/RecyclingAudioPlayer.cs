@@ -3,85 +3,97 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Plays the minigame's SFX and music. Music starts only from a user click (browser autoplay rules).</summary>
+    /// <summary>
+    /// Decides <b>when</b> the minigame makes a sound; the team's central <see cref="AudioManager"/> does the
+    /// playing (shared mixer, shared volume sliders, shared sound and music libraries). Music starts only from a
+    /// user click (browser autoplay rules).
+    /// </summary>
     public sealed class RecyclingAudioPlayer : MonoBehaviour
     {
         private RecyclingAudioSet _set;
-        private AudioSource _sfx;
-        private AudioSource _pitchedSfx;
-        private AudioSource _music;
+        // The only source of its own: the combo cue needs a pitch, which AudioManager cannot set per sound.
+        // It plays a clip from the shared library into the shared SFX mixer group.
+        private AudioSource _pitched;
 
-        /// <summary>Master volume 0–1 for this minigame only (does not touch AudioListener).</summary>
-        public float MasterVolume { get; private set; } = 1f;
+        /// <summary>The shared master volume, 0–1.</summary>
+        public float MasterVolume
+        {
+            get
+            {
+                var manager = AudioManager.Instance;
+                return manager != null ? manager.GetVolume01(AudioBus.Master) : 1f;
+            }
+        }
 
-        /// <summary>Creates the audio sources. <paramref name="set"/> may be null (silent).</summary>
+        /// <summary>Assigns the sound IDs. <paramref name="set"/> may be null (silent).</summary>
         public void Setup(RecyclingAudioSet set)
         {
             _set = set;
-            _sfx = CreateSource(false);
-            _pitchedSfx = CreateSource(false);
-            _music = CreateSource(true);
-            ApplyVolume();
+            var manager = AudioManager.Instance;
+            if (manager == null) return;
+
+            _pitched = gameObject.AddComponent<AudioSource>();
+            _pitched.playOnAwake = false;
+            _pitched.outputAudioMixerGroup = manager.sfxGroup;
         }
 
-        /// <summary>Sets the master volume (clamped to 0–1).</summary>
+        /// <summary>Sets the shared master volume (0–1); it is saved and applies to the whole game.</summary>
         public void SetMasterVolume(float volume)
         {
-            MasterVolume = Mathf.Clamp01(volume);
-            ApplyVolume();
+            var manager = AudioManager.Instance;
+            if (manager != null) manager.SetVolume01(AudioBus.Master, Mathf.Clamp01(volume));
         }
 
-        /// <summary>Starts the music loop (normal pitch) if it is not playing. Call from a click handler.</summary>
+        /// <summary>Starts the music loop if it is not playing. Call from a click handler.</summary>
         public void StartMusic()
         {
             // Cancel a pending "music after jingle" from the previous round (Play again during the lose jingle
             // would otherwise switch to the sad theme in the middle of the new round).
             StopAllCoroutines();
-            PlayLoop(_set != null ? _set.MusicLoop : null);
+            PlayMusic(_set != null ? _set.MusicLoop : MusicID.None);
         }
 
-        /// <summary>Pauses or resumes the music.</summary>
-        public void SetMusicPaused(bool paused)
+        /// <summary>Pauses or resumes all game audio (music and effects); button clicks stay audible.</summary>
+        public void SetPaused(bool paused)
         {
-            if (paused) _music.Pause();
-            else _music.UnPause();
-        }
-
-        /// <summary>Switches the music to rush tempo/pitch or back.</summary>
-        public void SetMusicRush(bool rush)
-        {
-            _music.pitch = rush && _set != null ? _set.RushMusicPitch : 1f;
+            if (!AudioManager.HasInstance) return;
+            if (paused) AudioManager.Instance.Pause();
+            else AudioManager.Instance.Resume();
         }
 
         /// <summary>Stops the music.</summary>
         public void StopMusic()
         {
             StopAllCoroutines(); // e.g. a pending "music after win jingle"
-            _music.Stop();
+            if (AudioManager.HasInstance) AudioManager.Instance.StopMusic();
         }
 
         /// <summary>Plays the landing sound of <paramref name="material"/> (random variant).</summary>
-        public void PlayMaterial(WasteMaterial material) => Play(_set != null ? _set.GetMaterialClip(material) : null);
+        public void PlayMaterial(WasteMaterial material) => Play(_set != null ? _set.GetMaterialSound(material) : SoundID.None);
 
         /// <summary>Plays the pick-up sound.</summary>
-        public void PlayPickup() => Play(_set != null ? _set.Pickup : null);
+        public void PlayPickup() => Play(_set != null ? _set.Pickup : SoundID.None);
 
         /// <summary>Plays the correct cue; from a combo threshold it is the rising combo sound.</summary>
         public void PlayCorrect(int combo)
         {
             if (_set == null) return;
-            if (combo < _set.ComboSoundFrom || _set.Combo == null)
+            var clip = combo >= _set.ComboSoundFrom ? ClipOf(_set.Combo) : null;
+            if (clip == null || _pitched == null)
             {
                 Play(_set.Correct, _set.CueVolume);
                 return;
             }
 
-            _pitchedSfx.pitch = Mathf.Min(_set.ComboPitchMax, 1f + _set.ComboPitchStep * (combo - _set.ComboSoundFrom));
-            _pitchedSfx.PlayOneShot(_set.Combo, _set.CueVolume);
+            _pitched.pitch = Mathf.Min(_set.ComboPitchMax, 1f + _set.ComboPitchStep * (combo - _set.ComboSoundFrom));
+            _pitched.PlayOneShot(clip, _set.CueVolume * _set.SfxVolume);
         }
 
         /// <summary>Plays the wrong-sort / miss cue.</summary>
-        public void PlayWrong() => Play(_set != null ? _set.Wrong : null, _set != null ? _set.CueVolume : 1f);
+        public void PlayWrong()
+        {
+            if (_set != null) Play(_set.Wrong, _set.CueVolume);
+        }
 
         /// <summary>Plays the pantti machine: real coins plus the correct cue.</summary>
         public void PlayPantti()
@@ -94,19 +106,24 @@ namespace WelcomeHub.Minigames.Recycling
         /// <summary>Plays the combo milestone: the stamp hitting the wall (thump plus paper), timed to the impact.</summary>
         public void PlayComboMilestone()
         {
-            if (_set != null && _set.ComboMilestone != null) StartCoroutine(StampAfterDelay());
+            if (_set != null && _set.ComboMilestone != SoundID.None) StartCoroutine(StampAfterDelay());
         }
 
         /// <summary>Plays the "combo lost" sound.</summary>
-        public void PlayComboLost() => Play(_set != null ? _set.ComboLost : null);
+        public void PlayComboLost() => Play(_set != null ? _set.ComboLost : SoundID.None);
 
-        /// <summary>Plays the UI click sound.</summary>
-        public void PlayClick() => Play(_set != null ? _set.Click : null);
+        /// <summary>Plays the UI click sound (on the shared UI channel, audible while paused).</summary>
+        public void PlayClick()
+        {
+            if (_set == null || _set.Click == SoundID.None) return;
+            var manager = AudioManager.Instance;
+            if (manager != null) manager.PlayUISound(_set.Click);
+        }
 
-        /// <summary>Plays the rush "knock-knock" (the knock clip twice).</summary>
+        /// <summary>Plays the rush "knock-knock" (the knock twice).</summary>
         public void PlayKnock()
         {
-            if (_set == null || _set.Knock == null) return;
+            if (_set == null || _set.Knock == SoundID.None) return;
             StartCoroutine(KnockTwice());
         }
 
@@ -117,28 +134,25 @@ namespace WelcomeHub.Minigames.Recycling
         public void PlayRoundEnd(bool won)
         {
             StopAllCoroutines();
-            _music.Stop();
-            _music.pitch = 1f;
-            if (_set == null) return;
+            if (_set == null || !AudioManager.HasInstance) return;
 
+            AudioManager.Instance.StopMusic(0f);
             var jingle = won ? _set.JingleWin : _set.JingleLose;
+            var clip = ClipOf(jingle);
             Play(jingle);
-            StartCoroutine(PlayLoopAfter(won ? _set.MusicLoop : _set.LoseMusic, jingle != null ? jingle.length : 0f));
+            StartCoroutine(PlayMusicAfter(won ? _set.MusicLoop : _set.LoseMusic, clip != null ? clip.length : 0f));
         }
 
-        private IEnumerator PlayLoopAfter(AudioClip clip, float delay)
+        private void OnDestroy()
+        {
+            // Never leave the shared audio paused behind (e.g. scene closed while the pause menu was open).
+            if (AudioManager.HasInstance) AudioManager.Instance.Resume();
+        }
+
+        private IEnumerator PlayMusicAfter(MusicID music, float delay)
         {
             if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
-            PlayLoop(clip);
-        }
-
-        private void PlayLoop(AudioClip clip)
-        {
-            if (clip == null) return;
-            _music.pitch = 1f;
-            if (_music.isPlaying && _music.clip == clip) return;
-            _music.clip = clip;
-            _music.Play();
+            PlayMusic(music);
         }
 
         private IEnumerator StampAfterDelay()
@@ -155,25 +169,25 @@ namespace WelcomeHub.Minigames.Recycling
             Play(_set.Knock);
         }
 
-        private void Play(AudioClip clip, float volumeScale = 1f)
+        private void Play(SoundID sound, float volumeScale = 1f)
         {
-            if (clip != null) _sfx.PlayOneShot(clip, volumeScale);
+            if (sound == SoundID.None) return;
+            var manager = AudioManager.Instance;
+            if (manager != null) manager.PlaySFX(sound, volumeScale * (_set != null ? _set.SfxVolume : 1f));
         }
 
-        private AudioSource CreateSource(bool loop)
+        private static void PlayMusic(MusicID music)
         {
-            var source = gameObject.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.loop = loop;
-            return source;
+            if (music == MusicID.None) return;
+            var manager = AudioManager.Instance;
+            if (manager != null) manager.PlayMusic(music);
         }
 
-        private void ApplyVolume()
+        private static AudioClip ClipOf(SoundID sound)
         {
-            float sfx = MasterVolume * (_set != null ? _set.SfxVolume : 1f);
-            _sfx.volume = sfx;
-            _pitchedSfx.volume = sfx;
-            _music.volume = MasterVolume * (_set != null ? _set.MusicVolume : 1f);
+            if (sound == SoundID.None) return null;
+            var manager = AudioManager.Instance;
+            return manager != null && manager.soundLibrary != null ? manager.soundLibrary.Get(sound) : null;
         }
     }
 }

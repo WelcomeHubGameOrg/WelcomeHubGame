@@ -116,6 +116,7 @@ namespace WelcomeHub.Minigames.Recycling
             _view.Pause.ResumeClicked += Resume;
             _view.Pause.RestartClicked += StartRound;
             _view.Pause.BackToMapClicked += BackToMap;
+            _view.Pause.SetVolume(_audio.MasterVolume);
             _view.Pause.VolumeChanged += _audio.SetMasterVolume;
             _view.End.PlayAgainClicked += StartRound;
             _view.End.BackToMapClicked += BackToMap;
@@ -150,7 +151,6 @@ namespace WelcomeHub.Minigames.Recycling
             {
                 _rushStarted = true;
                 _audio.PlayKnock();
-                _audio.SetMusicRush(true);
             }
 
             _view.Spawner.BeltSpeed = _round.CurrentBeltSpeed;
@@ -165,7 +165,7 @@ namespace WelcomeHub.Minigames.Recycling
         public void StartRound()
         {
             Time.timeScale = 1f;
-            _audio.SetMusicPaused(false);
+            _audio.SetPaused(false);
             _audio.StartMusic();
             _rushStarted = false;
             _pendingMisses.Clear();
@@ -201,7 +201,7 @@ namespace WelcomeHub.Minigames.Recycling
         {
             if (State != GameState.Paused) return;
             Time.timeScale = 1f;
-            _audio.SetMusicPaused(false);
+            _audio.SetPaused(false);
             _view.Spawner.SetInteractable(true);
             SetState(GameState.Playing);
             ProcessPendingMisses();
@@ -219,7 +219,7 @@ namespace WelcomeHub.Minigames.Recycling
         private void Pause()
         {
             Time.timeScale = 0f;
-            _audio.SetMusicPaused(true);
+            _audio.SetPaused(true);
             _view.Spawner.SetInteractable(false);
             SetState(GameState.Paused);
         }

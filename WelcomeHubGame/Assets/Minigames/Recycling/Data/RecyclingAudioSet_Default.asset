@@ -12,68 +12,39 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e760c04b2f9242e4bc5872dde9b024ba, type: 3}
   m_Name: RecyclingAudioSet_Default
   m_EditorClassIdentifier: Assembly-CSharp::WelcomeHub.Minigames.Recycling.RecyclingAudioSet
-  correct: {fileID: 8300000, guid: 9077b0425b33424ba5551ed13c7dd955, type: 3}
-  combo: {fileID: 8300000, guid: 9077b0425b33424ba5551ed13c7dd955, type: 3}
-  wrong: {fileID: 8300000, guid: 77a9f5a1d63f4da1af062e9c5aae84a7, type: 3}
+  correct: 630
+  combo: 630
+  wrong: 631
   cueVolume: 0.6
   materialSounds:
   - material: 0
-    clips:
-    - {fileID: 8300000, guid: 6c983b78673c437ca0f922360d5ff7f2, type: 3}
-    - {fileID: 8300000, guid: 8b9fb355ecc2450995d38f4449213293, type: 3}
-    - {fileID: 8300000, guid: 641ad4269b34401d94206cdec86fedd6, type: 3}
-    - {fileID: 8300000, guid: 38e65a066fe145d2beae33b35a42fd75, type: 3}
-    - {fileID: 8300000, guid: a1c7a568482f4c3bb7a6f0388e22c9a8, type: 3}
+    sounds: 58020000590200005a0200005b0200005c020000
   - material: 1
-    clips:
-    - {fileID: 8300000, guid: 4c2aa21d11164df68de36b7ad3ecfb88, type: 3}
-    - {fileID: 8300000, guid: 7068913d1ff1436baafb3fba3f61e95d, type: 3}
-    - {fileID: 8300000, guid: 26f05b7aae644e9face56ea2857b19a2, type: 3}
-    - {fileID: 8300000, guid: 7be16425d2244de7944d5b0afa709276, type: 3}
-    - {fileID: 8300000, guid: 2f0dc220d3c142acb83c998a618b6c30, type: 3}
+    sounds: 5d0200005e0200005f0200006002000061020000
   - material: 2
-    clips:
-    - {fileID: 8300000, guid: 70a47fd271d247b9b71b66fc05a221d3, type: 3}
-    - {fileID: 8300000, guid: bc14418e377b498aa4e7162de366b4d2, type: 3}
-    - {fileID: 8300000, guid: 657d8b41e9c94d6b9c32a2596a3a3516, type: 3}
-    - {fileID: 8300000, guid: 633e4fca9deb4d06ab6a64262166b526, type: 3}
-    - {fileID: 8300000, guid: e261127769834aec8e56a677baee28cd, type: 3}
+    sounds: 6202000063020000640200006502000066020000
   - material: 3
-    clips:
-    - {fileID: 8300000, guid: 5949f9ad867e4c57adfdd507f0d6a72d, type: 3}
-    - {fileID: 8300000, guid: 2d6992a11635403a9496999e4cc4886b, type: 3}
-    - {fileID: 8300000, guid: 80b9df68f6094a6684ae00891491f802, type: 3}
+    sounds: 670200006802000069020000
   - material: 4
-    clips:
-    - {fileID: 8300000, guid: ee0567e60bac4b5791719b25ba14dc46, type: 3}
-    - {fileID: 8300000, guid: 99b5ccfe356b4bc0b6b3fe7985a642c0, type: 3}
-    - {fileID: 8300000, guid: 18041e2f4ee8408fa6e7c9f8290b4ef8, type: 3}
+    sounds: 6a0200006b0200006c020000
   - material: 5
-    clips:
-    - {fileID: 8300000, guid: 382f193e44414e5e8921686efc0931b8, type: 3}
-    - {fileID: 8300000, guid: f6d97c4184d44035a8171e003e540560, type: 3}
-    - {fileID: 8300000, guid: 1ff626c6564f4ccd8ad9c246e55c709b, type: 3}
-    - {fileID: 8300000, guid: 94c13eee18f84213b565bdeaee1b9cbe, type: 3}
-    - {fileID: 8300000, guid: d78bf5eaab31479ebf59cac70ee3bdea, type: 3}
+    sounds: 6d0200006e0200006f0200007002000071020000
   - material: 6
-    clips:
-    - {fileID: 8300000, guid: 5c175cb85c974f038838684d7fea34f4, type: 3}
-  pickup: {fileID: 8300000, guid: 2d398292c1eb47bd94c77a7e6e03d56d, type: 3}
-  panttiCoins: {fileID: 8300000, guid: c27e2db7fbab4c28b4a61d950fe82c71, type: 3}
-  click: {fileID: 8300000, guid: da933157a32c4acbbb11887f06673db8, type: 3}
-  knock: {fileID: 8300000, guid: cdbbb84f3502422e96c19a27cefb7ce7, type: 3}
+    sounds: 72020000
+  pickup: 627
+  panttiCoins: 628
+  click: 632
+  knock: 629
   knockRepeatDelay: 0.25
-  comboMilestone: {fileID: 8300000, guid: cdbbb84f3502422e96c19a27cefb7ce7, type: 3}
-  comboMilestonePaper: {fileID: 8300000, guid: 99b5ccfe356b4bc0b6b3fe7985a642c0, type: 3}
+  comboMilestone: 629
+  comboMilestonePaper: 619
   comboMilestoneDelay: 0.12
-  comboLost: {fileID: 8300000, guid: 7fabf108009548fdbd9667232ff0a8cb, type: 3}
-  jingleWin: {fileID: 8300000, guid: 6937494445604d7288d5be67d96f6b17, type: 3}
-  jingleLose: {fileID: 8300000, guid: 83d89dc3042d42eda792fa260b18619b, type: 3}
-  musicLoop: {fileID: 8300000, guid: 1a02df129fea4eb98054c7aafd40b24b, type: 3}
-  loseMusic: {fileID: 8300000, guid: d54e69753d3a4ffdb31de0a6270a21e1, type: 3}
-  rushMusicPitch: 1.15
+  comboLost: 633
+  jingleWin: 634
+  jingleLose: 635
+  musicLoop: 600
+  loseMusic: 601
   comboSoundFrom: 3
   comboPitchStep: 0.05
   comboPitchMax: 1.5
   sfxVolume: 1
-  musicVolume: 0.5

@@ -328,7 +328,7 @@ Recycling/
     Items/     Item_<id>.asset (one per item)
     Targets/   Target_<Category>.asset
     RoundConfig_Default.asset
-    RecyclingAudioSet_Default.asset   (clips empty until the audio pass)
+    RecyclingAudioSet_Default.asset   (sound and music IDs of the shared libraries, §10)
   Art/         CREDITS.md; Items/, Bins/, UI/, Fonts/ (Barlow Semi Condensed + OFL.txt)
   Tools~/      sticker.py (offline script that makes the sticker cut-outs; ignored by Unity)
   Audio/       (all CC0 .ogg, see §10)
@@ -398,12 +398,18 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - **Bin art (user request 2026-11-29):** Canva AI photos in `Art/Bins/<Category>.png`, used as `TargetData.icon`: a dark grey wheeled courtyard container (240 l; 660 l for Sekajäte), as found in Finnish apartment buildings, with a lid in the bin colour (Bio green, Kartonki brown, Paperi blue, Lasi turquoise with a bottle hole, Metalli light grey, Muovi yellow, Seka black). Pantti = supermarket reverse vending machine, plus the pantti badge. Shown on a white plate under the lid strip; the Finnish name and English subtitle stay as text (colour + picture + text).
 - **Pantti mark:** self-made badge `Art/UI/pantti_badge.png` (teal rounded square, circular arrows around "€", "PANTTI" label). It deliberately does **not** copy the Palpa trademark. Shown in the top-right corner of every deposit item card (players must spot the mark, as on real cans) and as the Pantti machine icon. Item names no longer say "(pantti)" / "(no pantti)" (§6), so the text does not give the answer away.
 - Audio: short SFX (< 1 s), one looping music track, master volume control in pause menu.
+- **Central audio (PR #60 review by ramonarv, user decision 2026-12-09):** the minigame no longer plays sound through its own sources. `RecyclingAudioPlayer` only decides *when* a sound plays and calls the team's `AudioManager` (`PlaySFX`, `PlayUISound`, `PlayMusic`, `StopMusic`, `Pause`/`Resume`), so the shared mixer and the shared Master/Music/SFX/UI volumes apply.
+  - The clips stay in `Recycling/Audio/` but are registered in the shared `ScriptableObjects/Audio/SoundLibrary.asset` and `MusicLibrary.asset`. Their IDs were added to the shared `SoundID` / `MusicID` enums with explicit numbers from 600 (**shared files, changed with the user's approval because the reviewer asked for it**). `RecyclingAudioSet_Default` now holds IDs instead of clips; a sound is still swapped there, or its clip in the library.
+  - The volume buttons in the pause menu now change the **shared master volume** (saved, applies to the whole game).
+  - Pausing pauses all game audio through `AudioManager.Pause()`; button clicks stay audible.
+  - **Lost for now:** the music no longer speeds up in the final rush and no longer plays at half volume, because `AudioManager` has neither a music pitch nor a per-track volume (asked in the PR; §12). The double knock still marks the rush.
+  - **One exception:** the rising combo cue needs a pitch per sound, which `AudioManager` cannot do, so `RecyclingAudioPlayer` keeps a single `AudioSource` for it. It plays the clip from the shared library into the shared SFX mixer group, so the shared volumes still apply.
 - **Audio policy (user decision 2026-11-29): no self-generated audio.** Every clip is a third-party **CC0** recording or track, stored as `.ogg` (Git LFS) and listed in `Art/CREDITS.md` with its licence file next to it. All clips can be swapped in `RecyclingAudioSet_Default` without code changes.
 
   **Music**
   | Clip | When | Source |
   |---|---|---|
-  | `Music/party_theme.ogg` (48 s loop) | from Start until the end screen; pitch ×1.15 during the final rush | gilzoide, "Party and Gameover loop" (OpenGameArt, CC0) |
+  | `Music/party_theme.ogg` (48 s loop) | from Start until the end screen (the ×1.15 rush pitch is off since the move to `AudioManager`, see above) | gilzoide, "Party and Gameover loop" (OpenGameArt, CC0) |
   | `Music/party_theme_sad.ogg` (loop) | end screen when the round was not won (incl. "Inspection failed!") | same pack, its sister "sad game over" theme |
   | `Kenney/Jingles/jingles_PIZZI10.ogg` (chosen by ear by the user), then `Music/party_theme.ogg` loops again | end screen when won (the happy theme returns after the jingle, so a win never ends in silence; fixed 2026-11-30 after a 3-star win "sounded like a loss") | Kenney "Music Jingles" (CC0); all 17 Pizzicato jingles are included so another one can be picked by ear |
   | `Kenney/Jingles/jingles_PIZZI07.ogg` (chosen by ear by the user) | lose jingle, then the sad theme loops |
@@ -461,6 +467,8 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
 - [x] Minigame results: the map gets `Finish(bool won)`; the score goes to the backend via `MinigameApiClient.SubmitScoreAsync` like the other minigames (§7.3, §14 updated 2026-12-09).
 - [x] Backend id: **6** ("Recycling" registered on 2026-12-09; `RoundConfig_Default.minigameId` = 6).
 - [ ] Test score submit + top list in the editor (via the main menu, so a player exists) and in WebGL; check the two-column end screen fits.
+- [ ] Ask the audio owner (ramonarv, PR #60): can `AudioManager` get a music pitch and a per-track music volume, so the rush speed-up and the quieter music come back (§10)?
+- [ ] Play-test the audio through `AudioManager`: every sound, pause/resume, volume buttons, win and lose endings, loudness of the music against the effects.
 - [ ] What counts as "won" for `MinigameController.Finish(bool)`? Implemented as ≥ 1 star (`minStarsToWin`) — confirm with the team.
 - [x] Minigame folder → `Assets/Minigames/Recycling/`; scene stays `Assets/Scenes/Recycling.unity` (user, 2026-11-29).
 - [x] Bin icons: Canva AI photos of Finnish courtyard bins + reverse vending machine (2026-11-29, §10).
@@ -528,3 +536,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-12-09 | Highscores: in the editor a test player is registered when none is saved, because the scene started on its own had no player and sent nothing (§7.3). | Claude |
 | 2026-12-09 | **Physical feel of the effects (user request):** items pop, tilt, lean and leave with an animation (into the bin, thrown back, off the belt); bins squash/shake; confetti replaces the round sparkles; scrolling belt; counting, bumping HUD; springy counter/banner; star reveal; pressable buttons (§7.2.2). Compiles clean; **not yet play-tested**. | Claude |
 | 2026-12-09 | **Combo milestone reworked (user: "On fire" effect and its sound look generic):** stamped paper slip slammed on the wall instead of the red banner over the belt, combo counter as a paper sticker, edge glow and colour pulse removed, texts "Nice sorting" / "Sorting pro", milestone sound = wooden thump + paper slap instead of the jingle (§7.2.1). Compiles clean; **not yet play-tested, sound not heard by the author**. | Claude |
+| 2026-12-09 | **Audio moved to the team's `AudioManager` (PR #60 review, user decision):** clips registered in the shared Sound/Music libraries (new IDs from 600), audio set holds IDs, pause and volume go through the shared manager; music rush pitch and the 0.5 music volume dropped until `AudioManager` supports them; one pitched source kept for the combo cue (§10). `main` merged into the branch first. Compiles clean; **not yet play-tested**. | Claude |
