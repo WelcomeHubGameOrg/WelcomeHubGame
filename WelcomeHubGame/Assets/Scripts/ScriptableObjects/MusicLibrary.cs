@@ -1,6 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum MusicID
+{
+    None = 0,
+    MapTheme,
+    TestMusic1,
+    TestMusic2,
+    // add more here
+}
+
 [CreateAssetMenu(fileName = "MusicLibrary", menuName = "Audio/Music Library")]
 public class MusicLibrary : ScriptableObject
 {

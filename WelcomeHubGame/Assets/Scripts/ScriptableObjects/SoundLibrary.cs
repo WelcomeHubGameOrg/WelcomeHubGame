@@ -1,6 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum SoundID
+{
+    None = 0,
+    Win,
+    Lose,
+    TestSound,
+    // add more here
+}
+
 [CreateAssetMenu(fileName = "SoundLibrary", menuName = "Audio/Sound Library")]
 public class SoundLibrary : ScriptableObject
 {

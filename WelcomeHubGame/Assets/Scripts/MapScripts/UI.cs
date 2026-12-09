@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class UI : MonoBehaviour
@@ -17,6 +18,7 @@ public class UI : MonoBehaviour
     public GameObject StoryPanelStart;
 
     [SerializeField] private MoveMap moveMap;
+
     [Header("Story setup")]
     [SerializeField] private GameObject modeChoiceStep;
     [SerializeField] private GameObject nameStep;
@@ -29,7 +31,21 @@ public class UI : MonoBehaviour
 
     private string pendingStoryName;
     private StoryGender pendingStoryGender;
+    [SerializeField] private TMP_Text phoneTitle;
+    
+    [Header("Player portrate")]
+    [SerializeField] private Image playerPortrait;
+    [SerializeField] private Sprite malePortrait;
+    [SerializeField] private Sprite femalePortrait;
+    [SerializeField] private Sprite nonBinaryPortrait;
+    [SerializeField] private Sprite defaultPortrait;
 
+    private void Start()
+    {
+        SetWelcomeVisible(GameManager.Instance.SelectedMode == PlayMode.Unselected);
+        RefreshMoneyDisplay();
+        RefreshPlayerPortrait();
+    }
     public void ChooseStory()
     {
         ShowStoryStep(nameStep);
@@ -68,7 +84,8 @@ public class UI : MonoBehaviour
         Vector2 startPosition = TravelManager.instance.PlacePlayerAt(startPoint);
         GameManager.Instance.BeginStory(
             pendingStoryName, pendingStoryGender, studentType, startPosition);
-
+        
+        RefreshPlayerPortrait();
         SetWelcomeVisible(false);
     }
 
@@ -79,14 +96,11 @@ public class UI : MonoBehaviour
         genderStep.SetActive(step == genderStep);
         studentTypeStep.SetActive(step == studentTypeStep);
     }
-    private void Start()
-    {
-        SetWelcomeVisible(GameManager.Instance.SelectedMode == PlayMode.Unselected);
-    }
-
+    
     public void ChooseSandbox()
     {
         GameManager.Instance.SetPlayMode(PlayMode.Sandbox);
+        RefreshPlayerPortrait();
         SetWelcomeVisible(false);
     }
 
@@ -172,13 +186,60 @@ public class UI : MonoBehaviour
     }
     public void PayTicketPrice(float price)
     {
-        GameManager.Instance.PlayerMoney -= price;
-        PlayerMoneyDisplay.text = GameManager.Instance.PlayerMoney.ToString() + " €";
+        GameManager.Instance.SpendMoney(price);
+        RefreshMoneyDisplay();
+    }
+    private void RefreshMoneyDisplay()
+    {
+        if (PlayerMoneyDisplay != null)
+            PlayerMoneyDisplay.text = $"{GameManager.Instance.PlayerMoney:0.00} €";
     }
     public void ClearGameSave()
     {
         OrientationSave.DeleteCookie();
         PlayerSessionManager.ClearSession();
         BrowserCookies.ReloadPage();
+    }
+
+    public void RefreshPhoneTitle()
+    {
+        if (phoneTitle == null)
+            return;
+
+        GameManager gameManager = GameManager.Instance;
+
+        if (gameManager == null ||
+            gameManager.SelectedMode != PlayMode.Story ||
+            string.IsNullOrWhiteSpace(gameManager.StoryName))
+        {
+            phoneTitle.text = "Phone";
+            return;
+        }
+
+        phoneTitle.text = $"{gameManager.StoryName}'s Phone";
+    }
+    private void RefreshPlayerPortrait()
+    {
+        if (playerPortrait == null)
+            return;
+
+        GameManager gameManager = GameManager.Instance;
+        StoryGender gender = gameManager.SelectedMode == PlayMode.Story
+            ? gameManager.SelectedStoryGender
+            : StoryGender.Unselected;
+
+        Sprite portrait = gender switch
+        {
+            StoryGender.Male => malePortrait,
+            StoryGender.Female => femalePortrait,
+            StoryGender.NonBinary => nonBinaryPortrait,
+            _ => defaultPortrait
+        };
+
+        if (portrait == null)
+            portrait = defaultPortrait;
+
+        playerPortrait.sprite = portrait;
+        playerPortrait.enabled = portrait != null;
     }
 }
