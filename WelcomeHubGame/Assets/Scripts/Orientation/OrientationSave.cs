@@ -23,6 +23,9 @@ public sealed class OrientationSave
     public StoryGender storyGender;
     public StudentType studentType;
 
+    public bool hasPlayerMoney;
+    public float playerMoney;
+
     public static OrientationSave Load()
     {
         string json = BrowserCookies.Get(CookieKey);

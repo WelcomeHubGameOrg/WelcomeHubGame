@@ -17,12 +17,17 @@ namespace HikingMinigame.Menu
         [SerializeField] private GameObject _highscorePanel;
         [SerializeField] private TMP_Text _highscoreText;
         [SerializeField] private Button _backButton;
+        [SerializeField] private Button _exitButton;
         [SerializeField] private DialogueManager _dialogue;
         [SerializeField] private int _minigameId = 1;
         [SerializeField] private int _highscoreCount = 10;
         [SerializeField] private string _loadingMessage = "Loading highscores...";
         [SerializeField] private string _unavailableMessage = "Highscores are not available right now.";
         [SerializeField] private string _noScoresMessage = "No highscores yet. Be the first!";
+        [SerializeField] private string _exitTitle = "Leave the hike?";
+        [SerializeField] private string _exitMessage = "This hike ends here and no score is saved.";
+        [SerializeField] private string _exitConfirmLabel = "Leave";
+        [SerializeField] private string _exitCancelLabel = "Keep hiking";
 
         private HikeHighscores _highscores;
         private Task _pendingSubmit = Task.CompletedTask;
@@ -38,10 +43,13 @@ namespace HikingMinigame.Menu
             _highscoreButton.onClick.AddListener(ShowHighscores);
             _quitButton.onClick.AddListener(Quit);
             _backButton.onClick.AddListener(ShowMenu);
+            _exitButton.onClick.AddListener(ConfirmExit);
+            _exitButton.gameObject.SetActive(false);
         }
 
         private void Start()
         {
+            Game.RunStarted += OnRunStarted;
             Game.GameOver += OnGameOver;
             _dialogue.SummaryClosed += ShowMenu;
             _ = _highscores.EnsurePlayerAsync();
@@ -60,14 +68,20 @@ namespace HikingMinigame.Menu
         private void OnDestroy()
         {
             if (Game != null)
+            {
+                Game.RunStarted -= OnRunStarted;
                 Game.GameOver -= OnGameOver;
+            }
 
             if (_dialogue != null)
                 _dialogue.SummaryClosed -= ShowMenu;
         }
 
+        private void OnRunStarted() => _exitButton.gameObject.SetActive(true);
+
         private void OnGameOver()
         {
+            _exitButton.gameObject.SetActive(false);
             HikeSession.RecordRun(Game.Score);
             _pendingSubmit = _highscores.SubmitAsync(Game.Score, Game.RunStartedAt, Game.RunEndedAt);
         }
@@ -75,9 +89,19 @@ namespace HikingMinigame.Menu
         private void StartHike()
         {
             if (Game.IsGameOver)
-                RestartScene();
+                ReloadScene(startImmediately: true);
             else
                 BeginRun();
+        }
+
+        // The dialogue panel is shared with events: opening the confirmation over one would replace its choices.
+        private void ConfirmExit()
+        {
+            if (_dialogue.IsOpen)
+                return;
+
+            _dialogue.ShowConfirmation(_exitTitle, _exitMessage, _exitConfirmLabel, _exitCancelLabel,
+                () => ReloadScene(startImmediately: false));
         }
 
         private void BeginRun()
@@ -87,9 +111,10 @@ namespace HikingMinigame.Menu
             Game.StartRun();
         }
 
-        private static void RestartScene()
+        // A fresh scene resets the run; HikeSession is static and keeps the player across the reload.
+        private static void ReloadScene(bool startImmediately)
         {
-            HikeSession.StartImmediately = true;
+            HikeSession.StartImmediately = startImmediately;
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().path);
         }
