@@ -7978,6 +7978,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bec0296342f20c19988f46bc75e5ad1b, type: 2}
   - {fileID: 11400000, guid: bbc04ff156cdf4a449347c7808827153, type: 2}
   - {fileID: 11400000, guid: d51f1f96b04e084408a31d925a458ff8, type: 2}
+  - {fileID: 11400000, guid: 947c1a5a4ae832644b77693c7f9d3e0e, type: 2}
   completedMinigames: 0
   failedMinigames: 0
   mainMapScene: {fileID: 11400000, guid: 2269eb2ad77f3f6419be40538b627fb4, type: 2}

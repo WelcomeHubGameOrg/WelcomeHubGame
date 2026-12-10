@@ -21,13 +21,13 @@ EditorBuildSettings:
     path: Assets/Scenes/Minigames/ClickerMinigame.unity
     guid: 46ba0851a284805439193592e1c4a048
   - enabled: 1
-    path: Assets/Scenes/BluberryMinigame.unity
+    path: Assets/Scenes/Minigames/BluberryMinigame.unity
     guid: 76eff1a2882bd344db883c8c37bce220
   - enabled: 1
     path: Assets/Scenes/Minigames/HikingScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
-    path: Assets/Scenes/SaunaMiniGame.unity
+    path: Assets/Scenes/Minigames/SaunaMiniGame.unity
     guid: 9d175b6076cf99c498f5a54966724a70
   - enabled: 1
     path: Assets/Scenes/Minigames/BottleReturn.unity
@@ -39,7 +39,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Minigames/StairsOfMalminkartanonhuippu.unity
     guid: 0dc17888ee63f174da4abcaeec437e73
   - enabled: 1
-    path: Assets/Scenes/Recycling.unity
+    path: Assets/Scenes/Minigames/Recycling.unity
     guid: 53b111bc3896676478a62f29794874ba
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
