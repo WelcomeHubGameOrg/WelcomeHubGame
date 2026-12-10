@@ -6926,7 +6926,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bec0296342f20c19988f46bc75e5ad1b, type: 2}
   completedMinigames: 0
   failedMinigames: 0
-  mainMapScene: {fileID: 11400000, guid: 2269eb2ad77f3f6419be40538b627fb4, type: 2}
+  mainMapScene: {fileID: 11400000, guid: cbfbfd9b409f57f40aefd9ecb4face55, type: 2}
   A: 0
   B: 0
   C: 0
