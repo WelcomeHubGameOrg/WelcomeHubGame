@@ -17,3 +17,6 @@ MonoBehaviour:
   allowedZones: 12
   icon: {fileID: 21300000, guid: 491b0ab5a65344643b90c33d480fd4d4, type: 3}
   description: Pick Blueberries
+  introDialogue: {fileID: 11400000, guid: 5e8bbf2eba28ca044a9f85aa294213f0, type: 2}
+  winDialogue: {fileID: 0}
+  loseDialogue: {fileID: 0}

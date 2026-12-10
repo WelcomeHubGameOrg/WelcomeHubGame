@@ -18,3 +18,6 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 0272e9400032ad9429baf41132cc8bab, type: 3}
   description: Hike through the Finnish forest. Make smart choices to keep your stamina
     up and respect nature.
+  introDialogue: {fileID: 11400000, guid: f957e929d05e72b478bf8561e0431093, type: 2}
+  winDialogue: {fileID: 0}
+  loseDialogue: {fileID: 0}

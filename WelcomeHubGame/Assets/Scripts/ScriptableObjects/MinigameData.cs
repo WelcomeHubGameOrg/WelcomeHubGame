@@ -18,4 +18,9 @@ public class MinigameData : ScriptableObject
     //
     public Sprite icon;
     public string description;
+
+    // test variable for loading dialogue before minigame starts
+    public DialogueEvent introDialogue;
+    public DialogueEvent winDialogue;
+    public DialogueEvent loseDialogue;
 }

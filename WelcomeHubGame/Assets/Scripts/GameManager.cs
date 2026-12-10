@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Unity.VectorGraphics;
 using UnityEngine;
@@ -82,10 +83,12 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // Handles setup prior to minigame scene load (dialogue, audio??)
     public void LaunchMinigame(MinigameData minigame)
     {
         // note, might need to add an AudioManager StopMusic line here.
         // AudioManager.Instance.StopMusic();
+
         currentMinigame = minigame;
 
         if (!minigame.scene)
@@ -93,7 +96,25 @@ public class GameManager : MonoBehaviour
             Debug.LogError($"{minigame.displayName} has no scene assigned!");
             return;
         }
-        SceneManager.LoadScene(minigame.scene.Path);
+
+        if (!minigame.introDialogue)
+        {
+            Debug.Log("No Intro Dialogue!");
+            LaunchMinigame();
+            return;
+        }
+
+        else
+        {
+            DialogueScript.Instance.StartEvent(minigame.introDialogue, true);
+        }
+
+    }
+
+    // Loads Minigame Scene
+    public void LaunchMinigame()
+    {
+        SceneManager.LoadScene(currentMinigame.scene.Path);
     }
 
     public void ReturnToMap(bool isWon)
