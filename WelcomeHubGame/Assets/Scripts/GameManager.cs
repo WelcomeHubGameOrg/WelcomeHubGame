@@ -1,5 +1,8 @@
+using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using Unity.VectorGraphics;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -36,6 +39,11 @@ public class GameManager : MonoBehaviour
     public string StoryName => orientationSave.storyName;
     public StoryGender SelectedStoryGender => orientationSave.storyGender;
     public StudentType SelectedStudentType => orientationSave.studentType;
+
+    [Header("Minigame Booleans")]
+    public bool minigameCompleted;
+    public bool minigameWon;
+    
 
     public void SetPlayMode(PlayMode mode)
     {
@@ -82,10 +90,12 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // Handles setup prior to minigame scene load (dialogue, audio??)
     public void LaunchMinigame(MinigameData minigame)
     {
         // note, might need to add an AudioManager StopMusic line here.
         // AudioManager.Instance.StopMusic();
+
         currentMinigame = minigame;
 
         if (!minigame.scene)
@@ -93,22 +103,56 @@ public class GameManager : MonoBehaviour
             Debug.LogError($"{minigame.displayName} has no scene assigned!");
             return;
         }
-        SceneManager.LoadScene(minigame.scene.Path);
+
+        if (!minigame.introDialogue)
+        {
+            Debug.Log("No Intro Dialogue!");
+            LaunchMinigame();
+            return;
+        }
+
+        else
+        {
+            if (DialogueScript.Instance != null)
+            {
+                DialogueScript.Instance.StartEvent(minigame.introDialogue, true);
+            }
+        }
+
+    }
+
+    // Loads Minigame Scene
+    public void LaunchMinigame()
+    {
+        SceneManager.LoadScene(currentMinigame.scene.Path);
     }
 
     public void ReturnToMap(bool isWon)
     {
         if (currentMinigame != null)
         {
+            minigameCompleted = true;
             if (isWon)
+            {
                 completedMinigames++;
+                minigameWon = true;
+            }
             else
+            {
                 failedMinigames++;
+                minigameWon = false;
+            }
+                
         }
-        
+
+        else
+        {
+            minigameCompleted = false;
+        }
+
         ResetTicket();
 
-        currentMinigame = null;
+        //currentMinigame = null;
         SceneManager.LoadScene(mainMapScene.Path);
     }
 

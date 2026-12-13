@@ -16,7 +16,7 @@ MonoBehaviour:
   speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
   dialogueBackground: {fileID: 1057470448, guid: b3d3c6609bfecd843b5f396bf9ecb16e, type: 3}
   messages:
-  - '[name]? Hi! This is Me, your student tutor.'
+  - '[name]? Hi! I am Muisto, your student tutor.'
   - Welcome to Helsinki!
   answers: []
   branches:
