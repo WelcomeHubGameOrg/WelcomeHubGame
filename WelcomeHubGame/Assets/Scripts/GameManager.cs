@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using Unity.VectorGraphics;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -37,6 +39,11 @@ public class GameManager : MonoBehaviour
     public string StoryName => orientationSave.storyName;
     public StoryGender SelectedStoryGender => orientationSave.storyGender;
     public StudentType SelectedStudentType => orientationSave.studentType;
+
+    [Header("Minigame Booleans")]
+    public bool minigameCompleted;
+    public bool minigameWon;
+    
 
     public void SetPlayMode(PlayMode mode)
     {
@@ -121,15 +128,28 @@ public class GameManager : MonoBehaviour
     {
         if (currentMinigame != null)
         {
+            minigameCompleted = true;
             if (isWon)
+            {
                 completedMinigames++;
+                minigameWon = true;
+            }
             else
+            {
                 failedMinigames++;
+                minigameWon = false;
+            }
+                
         }
-        
+
+        else
+        {
+            minigameCompleted = false;
+        }
+
         ResetTicket();
 
-        currentMinigame = null;
+        //currentMinigame = null;
         SceneManager.LoadScene(mainMapScene.Path);
     }
 

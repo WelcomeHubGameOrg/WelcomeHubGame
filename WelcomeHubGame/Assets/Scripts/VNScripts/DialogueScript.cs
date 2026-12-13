@@ -2,8 +2,10 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections;
+using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using UnityEngine.Events;
+using Unity.VisualScripting;
 public class DialogueScript : MonoBehaviour
 {
     public static DialogueScript Instance { get; private set; }
@@ -41,6 +43,7 @@ public class DialogueScript : MonoBehaviour
 
     public int index;
 
+
     private void Start()
     {
         if (!Instance)
@@ -48,9 +51,23 @@ public class DialogueScript : MonoBehaviour
             Instance = this;
         }
 
+        SetPlayerData();
+
+        if (GameManager.Instance.minigameCompleted)
+        {
+            if (GameManager.Instance.minigameWon)
+            {
+                StartEvent(GameManager.Instance.currentMinigame.winDialogue);
+            }
+        }
+
+    }
+
+    public void SetPlayerData()
+    {
         playerName = GameManager.Instance.StoryName;
 
-        switch(GameManager.Instance.SelectedStoryGender)
+        switch (GameManager.Instance.SelectedStoryGender)
         {
             // unselected / error
             case StoryGender.Unselected:
@@ -78,11 +95,18 @@ public class DialogueScript : MonoBehaviour
                 playerThemPronoun = "them";
                 break;
 
+
         }
     }
 
     public void StartEvent(DialogueEvent startEvent)
     {
+        /*if(startEvent = null)
+        {
+            Debug.Log("No event here!");
+            return;
+        }*/
+
         dialogueCanvas.SetActive(true);
         currentEvent = startEvent;
         StartDialogue();
