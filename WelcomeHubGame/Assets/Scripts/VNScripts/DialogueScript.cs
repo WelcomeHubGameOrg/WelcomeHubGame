@@ -2,10 +2,14 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections;
+using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using UnityEngine.Events;
+using Unity.VisualScripting;
 public class DialogueScript : MonoBehaviour
 {
+    public static DialogueScript Instance { get; private set; }
+
     [Header("Game Objects")]
 
     [SerializeField] private GameObject dialogueCanvas;
@@ -25,6 +29,8 @@ public class DialogueScript : MonoBehaviour
 
     [SerializeField] private float textSpeed;
 
+    public bool minigameContinue = false;
+
     private string currentLine;
 
     [Header("Player Data")]
@@ -35,14 +41,33 @@ public class DialogueScript : MonoBehaviour
     [SerializeField] private Sprite[] playerSprites;
 
 
-    private int index;
+    public int index;
+
 
     private void Start()
     {
-        GameManager gameManager = GameObject.FindAnyObjectByType<GameManager>();
-        playerName = gameManager.StoryName;
+        if (!Instance)
+        {
+            Instance = this;
+        }
 
-        switch(gameManager.SelectedStoryGender)
+        SetPlayerData();
+
+        if (GameManager.Instance.minigameCompleted)
+        {
+            if (GameManager.Instance.minigameWon)
+            {
+                StartEvent(GameManager.Instance.currentMinigame.winDialogue);
+            }
+        }
+
+    }
+
+    public void SetPlayerData()
+    {
+        playerName = GameManager.Instance.StoryName;
+
+        switch (GameManager.Instance.SelectedStoryGender)
         {
             // unselected / error
             case StoryGender.Unselected:
@@ -70,11 +95,26 @@ public class DialogueScript : MonoBehaviour
                 playerThemPronoun = "them";
                 break;
 
+
         }
     }
 
     public void StartEvent(DialogueEvent startEvent)
     {
+        /*if(startEvent = null)
+        {
+            Debug.Log("No event here!");
+            return;
+        }*/
+
+        dialogueCanvas.SetActive(true);
+        currentEvent = startEvent;
+        StartDialogue();
+    }
+
+    public void StartEvent(DialogueEvent startEvent, bool minigameBool)
+    {
+        minigameContinue = minigameBool;
         dialogueCanvas.SetActive(true);
         currentEvent = startEvent;
         StartDialogue();
@@ -176,9 +216,14 @@ public class DialogueScript : MonoBehaviour
             NextDialogue(currentEvent.branches[0]);
         }
 
-        // reset and close dialoge canvas if nothing continues
+        // reset and close dialogue canvas if nothing continues / allow minigame loading
         else
         {
+            if (minigameContinue)
+            {
+                GameManager.Instance.LaunchMinigame();
+            }
+
             speakerOneImage.gameObject.SetActive(false);
             speakerTwoImage.gameObject.SetActive(false);
             dialogueCanvas.SetActive(false);
