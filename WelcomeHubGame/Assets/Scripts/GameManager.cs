@@ -113,7 +113,10 @@ public class GameManager : MonoBehaviour
 
         else
         {
-            DialogueScript.Instance.StartEvent(minigame.introDialogue, true);
+            if (DialogueScript.Instance != null)
+            {
+                DialogueScript.Instance.StartEvent(minigame.introDialogue, true);
+            }
         }
 
     }
