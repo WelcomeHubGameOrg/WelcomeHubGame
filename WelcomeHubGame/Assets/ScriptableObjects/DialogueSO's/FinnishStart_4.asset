@@ -16,7 +16,7 @@ MonoBehaviour:
   speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
   dialogueBackground: {fileID: 178691989, guid: 331983f4144457a499a9d7764fe4c110, type: 3}
   messages:
-  - Hi [name]! It's Me, your tutor for this semester.
+  - Hi [name]! It's Muisto, your tutor for this semester.
   - Have you had a chance to unpack?
   answers: []
   branches:
