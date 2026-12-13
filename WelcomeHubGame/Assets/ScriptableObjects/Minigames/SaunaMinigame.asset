@@ -19,5 +19,5 @@ MonoBehaviour:
   description: Sauna minigame, put water on the stones to increase the temperature
     of the sauna
   introDialogue: {fileID: 11400000, guid: 57c39120c40304b4faae93e97b8fa6ac, type: 2}
-  winDialogue: {fileID: 0}
-  loseDialogue: {fileID: 0}
+  winDialogue: {fileID: 11400000, guid: 159d706b127002f489d833cb328146a8, type: 2}
+  loseDialogue: {fileID: 11400000, guid: 37576160cf37b894ebfde08448e2f911, type: 2}

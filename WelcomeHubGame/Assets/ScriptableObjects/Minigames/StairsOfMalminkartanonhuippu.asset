@@ -17,3 +17,6 @@ MonoBehaviour:
   allowedZones: -1
   icon: {fileID: 21300000, guid: 75fc22605f7d9e441a2fb5ae6289f294, type: 3}
   description: Climb all 347 stairs of Malminkartanonhuippu and avoid the cats.
+  introDialogue: {fileID: 11400000, guid: f957e929d05e72b478bf8561e0431093, type: 2}
+  winDialogue: {fileID: 0}
+  loseDialogue: {fileID: 0}
