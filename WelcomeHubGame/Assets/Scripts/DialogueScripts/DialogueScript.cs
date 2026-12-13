@@ -59,6 +59,11 @@ public class DialogueScript : MonoBehaviour
             {
                 StartEvent(GameManager.Instance.currentMinigame.winDialogue);
             }
+
+            else
+            {
+                StartEvent(GameManager.Instance.currentMinigame.loseDialogue);
+            }
         }
 
     }
