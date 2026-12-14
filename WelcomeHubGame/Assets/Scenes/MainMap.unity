@@ -5189,6 +5189,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2032573405732991612, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3270212895441492762, guid: ed27d3fe872f50b4190ef52c60050ffb, type: 3}
       propertyPath: m_Name
       value: StairsMiniGame
@@ -7987,6 +7991,8 @@ MonoBehaviour:
   C: 0
   D: 0
   startingBudget: 100
+  minigameCompleted: 0
+  minigameWon: 0
 --- !u!4 &885812226
 Transform:
   m_ObjectHideFlags: 0

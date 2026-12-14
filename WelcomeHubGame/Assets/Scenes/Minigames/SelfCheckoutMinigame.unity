@@ -2575,7 +2575,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -399}
+  m_AnchoredPosition: {x: 0, y: -398.99997}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &880782715
@@ -5228,7 +5228,7 @@ GameObject:
   - component: {fileID: 1741044023}
   - component: {fileID: 1741044022}
   m_Layer: 5
-  m_Name: Canvas
+  m_Name: ScannerCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6387,7 +6387,7 @@ SceneRoots:
   - {fileID: 486286949}
   - {fileID: 1408773699}
   - {fileID: 234136220}
-  - {fileID: 767328758}
   - {fileID: 1774857130}
+  - {fileID: 767328758}
   - {fileID: 1741044025}
   - {fileID: 1447492138}

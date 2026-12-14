@@ -12,7 +12,7 @@ using UnityEngine.EventSystems;
 /// - Press P to print a ready-to-paste List<Vector2> to console
 /// - Press Backspace to clear and start the next zone
 ///
-/// Remove or disable this component once the zones are set up
+/// Disable this component in Edit Mode once the zones are set up.
 /// </summary>
 public class ZonePointRecorder : MonoBehaviour, IPointerClickHandler
 {
