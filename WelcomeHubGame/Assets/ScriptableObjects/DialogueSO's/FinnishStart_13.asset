@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
+  m_Name: FinnishStart_13
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
+  playerPresent: 0
+  speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
+  dialogueBackground: {fileID: -1125216982, guid: 1fb062b2bc32ee542a36e121fe2e586b, type: 3}
+  messages:
+  - You will only need the zones that you will be traveling between, from where you
+    start to where you arrive.
+  - It will be a single time purchase so you need to buy a new ticket every time
+    you travel.
+  answers: []
+  branches:
+  - {fileID: 11400000, guid: aa72452b1af563240aad1aee80a9867a, type: 2}

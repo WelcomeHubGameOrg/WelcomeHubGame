@@ -55,6 +55,7 @@ public class DialogueScript : MonoBehaviour
 
         if (GameManager.Instance.minigameCompleted)
         {
+            GameManager.Instance.minigameCompleted = false;
             if (GameManager.Instance.minigameWon)
             {
                 StartEvent(GameManager.Instance.currentMinigame.winDialogue);

@@ -16,8 +16,8 @@ MonoBehaviour:
   speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
   dialogueBackground: {fileID: -1125216982, guid: 1fb062b2bc32ee542a36e121fe2e586b, type: 3}
   messages:
-  - You've got some time before then, so I sent you a map with a few events you might
+  - You've got some time before then, so I sent you a map with a few places you might
     want to check out.
-  - '[Show map here]'
   answers: []
-  branches: []
+  branches:
+  - {fileID: 11400000, guid: 8e365b4a539f99c40863ab65ff41b5ca, type: 2}

@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
   m_Name: ExchangeStart_4
   m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
-  playerPresent: 1
+  playerPresent: 0
   speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
   dialogueBackground: {fileID: 1057470448, guid: b3d3c6609bfecd843b5f396bf9ecb16e, type: 3}
   messages:
-  - Hi! Nice to meet you.
+  - Got everything?
+  - Let me help you with one of those bags.
   answers: []
   branches:
-  - {fileID: 0}
+  - {fileID: 11400000, guid: ee44c44cd07d23d4e95de8bf00cbe70e, type: 2}

@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: ExchangeStart_5
   m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
   playerPresent: 1
-  speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
+  speakerTwoSprite: {fileID: 0}
   dialogueBackground: {fileID: 1057470448, guid: b3d3c6609bfecd843b5f396bf9ecb16e, type: 3}
   messages:
   - Thanks!
   answers: []
   branches:
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 4e528d5537981fe44ac469eea434a6c8, type: 2}
