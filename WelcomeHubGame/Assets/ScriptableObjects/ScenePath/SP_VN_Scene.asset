@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 278b19b5e27bae94098b46460e8bb083, type: 3}
   m_Name: SP_VN_Scene
   m_EditorClassIdentifier: Assembly-CSharp::ScenePathSO
-  _path: Assets/Scenes/VNSystem/VN+MapPrototype.unity
-  _sceneAsset: {fileID: 102900000, guid: dd05ad192bb8d6c4f92dd20d25c5f149, type: 3}
+  _path: Assets/Scenes/VNSystem/MainMap_Ver2.unity
+  _sceneAsset: {fileID: 102900000, guid: d316adede9953cd49890e95cd2738e9e, type: 3}
