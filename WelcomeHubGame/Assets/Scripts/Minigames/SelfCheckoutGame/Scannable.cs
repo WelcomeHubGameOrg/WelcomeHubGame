@@ -12,11 +12,11 @@ public class Scannable : MonoBehaviour
     [SerializeField] private int price;
     [SerializeField] private string productName;
 
-    [SerializeField] SelfCheckoutGame game;
+    private SelfCheckoutGame _game;
 
     private void Awake()
     {
-        game = FindFirstObjectByType<SelfCheckoutGame>();
+        _game = FindFirstObjectByType<SelfCheckoutGame>();
         _timeRequired = Random.Range(0.5f, 3.0f);
     }
 
@@ -30,7 +30,7 @@ public class Scannable : MonoBehaviour
             {
                 _hasScanned = true;
                 _inContact = false;
-                if (game) game.NotifyScannedItem(price, productName);
+                if (_game) _game.NotifyScannedItem(price, productName);
             }
         }
     }

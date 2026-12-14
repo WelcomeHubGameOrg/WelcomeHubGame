@@ -18,6 +18,8 @@ public class AudioManager : MonoBehaviour
         {
             if (!_instance)
             {
+                // you NEED the Resources folder, and the prefab of the AudioManager with the assignable values
+                // assigned in it, otherwise this will throw an error.
                 var prefab = Resources.Load<AudioManager>("AudioManager");
                 if (!prefab)
                 {
@@ -41,8 +43,7 @@ public class AudioManager : MonoBehaviour
     [Header("Music Library")]
     [Tooltip("Shared lookup table of musicID -> AudioClip, so callers don't need separate clip references")]
     public MusicLibrary musicLibrary;
-
-    // ill change this to enums or something later... probably...
+    
     // these have to match the EXACT exposed parameter names set in the Audio Mixer window
     [Header("Exposed Parameters")]
     public string masterVolumeParam = "MasterVolume";
@@ -58,8 +59,8 @@ public class AudioManager : MonoBehaviour
     [Header("Music")]
     [Tooltip("Default crossfade duration in seconds when none is specified per-call")]
     public float defaultFadeDuration = 0.1f;
-
-    // these are parallel arrays
+    
+    // _musicSources, _musicTargets, _musicLevels are all parallel arrays related to each other.
     private AudioSource[] _musicSources;
     // target volume
     private readonly float[] _musicTargets = new float[2];
@@ -79,16 +80,25 @@ public class AudioManager : MonoBehaviour
     private static string MuteKeyFor(AudioBus bus) => $"AudioManager_{bus}Muted";
     private static float FadeRateFor(float duration) => duration <= 0f ? 1000f : 1f / duration;
 
+    // this is just a dirty check boolean, so PlayerPrefs.Save() is not called an excessive amount of times.
     private bool _prefsDirty;
+    
     private readonly bool[] _muted = new bool[Enum.GetValues(typeof(AudioBus)).Length];
     private int IndexOf(AudioSource s) => s == _musicSourceA ? 0 : 1;
     
+    // if the AudioManager is paused.
     public bool IsPaused { get; private set; }
+    
+    /// <summary>
+    /// If an audiochannel is muted. Useful for any external mute buttons + button graphics/states
+    /// </summary>
+    /// <param name="bus">Audio channel which is muted.</param>
+    /// <returns></returns>
     public bool IsMuted(AudioBus bus) => _muted[(int)bus];
     public static bool HasInstance => _instance;
 
     /// <summary>
-    /// Raised when an audio bus is muted or unmuted, passes the bus and its new state
+    /// Raised when an audio bus is muted or unmuted, passes the bus and its new state. Useful for a toggle mute button.
     /// </summary>
     public event Action<AudioBus, bool> MuteChanged;
     
@@ -118,6 +128,11 @@ public class AudioManager : MonoBehaviour
         PlayerPrefs.Save();
     }
     
+    /// <summary>
+    /// Plays given music track. Music is played through the "Music" audio channel.
+    /// </summary>
+    /// <param name="musicID">Name of the music clip you want to play, listed in MusicLibrary.cs SoundID enums</param>
+    /// <param name="fadeDuration">How fast a song crossfades, in seconds. Default is instantaneous fade.</param>
     public void PlayMusic(MusicID musicID, float fadeDuration = -1f)
     {
         if (musicID == MusicID.None)
@@ -133,7 +148,8 @@ public class AudioManager : MonoBehaviour
         }
         PlayMusic(musicLibrary.Get(musicID), fadeDuration);
     }
-
+    
+    // This is just a helper function for the regular PlayMusic() function.
     private void PlayMusic(AudioClip clip, float fadeDuration = -1f)
     {
         if (!clip) return;
@@ -168,6 +184,10 @@ public class AudioManager : MonoBehaviour
         _activeMusicSource = next;
     }
 
+    /// <summary>
+    /// Stops currently playing music.
+    /// </summary>
+    /// <param name="fadeDuration">How fast a song "fades out", in seconds. Default is instantaneous fade.</param>
     public void StopMusic(float fadeDuration = -1f)
     {
         float duration = fadeDuration >= 0f ? fadeDuration : defaultFadeDuration;
@@ -193,6 +213,9 @@ public class AudioManager : MonoBehaviour
         _musicSourceB.ignoreListenerPause = keepMusic;
     }
 
+    /// <summary>
+    /// Resumes gameplay audio, intended to be used alongside the Pause() function.
+    /// </summary>
     public void Resume()
     {
         if (!IsPaused) return;
@@ -202,12 +225,18 @@ public class AudioManager : MonoBehaviour
     }
     
 
+    // Helper function for the PlaySFX() function
     private void PlaySFX(AudioClip clip, float volume = 1f)
     {
         if (!clip) return;
         _sfxSource.PlayOneShot(clip, volume);
     }
 
+    /// <summary>
+    /// Play a sound effect. This will play a sound through the "SFX" audio channel.
+    /// </summary>
+    /// <param name="soundID">Name of the sound clip you want to play, listed in SoundLibrary.cs SoundID enums</param>
+    /// <param name="volume">How loud you would like to play the sound. Default value is 1, or 100%</param>
     public void PlaySFX(SoundID soundID, float volume = 1f)
     {
         if (!soundLibrary)
@@ -218,12 +247,18 @@ public class AudioManager : MonoBehaviour
         PlaySFX(soundLibrary.Get(soundID), volume);
     }
 
+    // Helper function for the PlayUISound() function
     private void PlayUISound(AudioClip clip, float volume = 1f)
     {
         if (!clip) return;
         _uiSource.PlayOneShot(clip, volume);
     }
 
+    /// <summary>
+    /// Play an UI sound. This will play a sound through the "UI" audio channel.
+    /// </summary>
+    /// <param name="soundID">Name of the sound clip you want to play, listed in SoundLibrary.cs SoundID enums</param>
+    /// <param name="volume">How loud you would like to play the sound. Default value is 1, or 100%</param>
     public void PlayUISound(SoundID soundID, float volume = 1f)
     {
         if (!soundLibrary)
@@ -234,6 +269,11 @@ public class AudioManager : MonoBehaviour
         PlayUISound(soundLibrary.Get(soundID), volume);
     }
 
+    /// <summary>
+    /// This is to set an audio channel to mute or unmute.
+    /// If you are using this for a mute toggle, use the ToggleMute() function instead.
+    /// </summary>
+    /// <param name="bus">Which audio channel you want to mute</param>
     public void SetMute(AudioBus bus, bool muted)
     {
         if (_muted[(int)bus] == muted) return;
@@ -246,30 +286,31 @@ public class AudioManager : MonoBehaviour
         MuteChanged?.Invoke(bus, muted);
     }
     
+    /// <summary>
+    /// This is to toggle between muted & unmuted on a specific audio channel.
+    /// Meant to be used for a mute toggle button.
+    /// </summary>
+    /// <param name="bus">Which audio channel you want to mute</param>
     public void ToggleMute(AudioBus bus) => SetMute(bus, !_muted[(int)bus]);
     
+    /// <summary>
+    /// Set volume of the chosen audio channel. Meant to be used in a volume slider instance.
+    /// </summary>
+    /// <param name="bus">Which audio channel you want to adjust volume</param>
+    /// <param name="value01">The volume value for the chosen audio channel</param>
     public void SetVolume01(AudioBus bus, float value01)
     {
         PlayerPrefs.SetFloat(VolumeKeyFor(bus), value01);
         ApplyBus(bus);
         _prefsDirty = true;
     }
+    
+    /// <summary>
+    /// Helper function to get the current set volume for a specific audio channel.
+    /// </summary>
+    /// <param name="bus">Which audio channel's audio data you want to receive</param>
+    /// <returns></returns>
     public float GetVolume01(AudioBus bus) => PlayerPrefs.GetFloat(VolumeKeyFor(bus), 1f);
-    
-    
-    // --------------------------------
-    // These shouldn't be necessary, but leaving in these thin wrappers just in case someone
-    // has already used them in their sliders. If no-one has used these, can safely delete this section.
-    public void SetMasterVolume01(float v) => SetVolume01(AudioBus.Master, v);
-    public void SetMusicVolume01(float v)  => SetVolume01(AudioBus.Music, v);
-    public void SetSFXVolume01(float v)    => SetVolume01(AudioBus.SFX, v);
-    public void SetUIVolume01(float v)     => SetVolume01(AudioBus.UI, v);
-
-    public float GetMasterVolume01() => GetVolume01(AudioBus.Master);
-    public float GetMusicVolume01()  => GetVolume01(AudioBus.Music);
-    public float GetSFXVolume01()    => GetVolume01(AudioBus.SFX);
-    public float GetUIVolume01()     => GetVolume01(AudioBus.UI);
-    // --------------------------------------
     
     private void ApplyMixerVolume(string exposedParam, float value01)
     {
