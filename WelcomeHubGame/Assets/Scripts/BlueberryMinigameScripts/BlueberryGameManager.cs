@@ -26,6 +26,17 @@ public class BlueberryGameManager : MonoBehaviour
     [Tooltip("Points for the whole game. Each level gets an equal share: half for berries, half for time left.")]
     public int maxRunPoints = 1000;
 
+    // sprites for artists, if empty the game draws it with code (sizes are in README_Blueberry.md)
+    [Header("Art (optional)")]
+    public Sprite skySprite;
+    public Sprite sunSprite;
+    public Sprite[] cloudSprites;
+    public Sprite farHillsSprite;
+    public Sprite nearHillsSprite;
+    public Sprite grassSprite;
+    public Sprite undergroundSprite; // set Mesh Type to Full Rect, it is tiled
+    public Sprite berryDotsSprite;   // same size as bush_world.png
+
     [Header("Player")]
     [SerializeField] private Rigidbody2D playerRb; // teleported to each level's spawn point, velocity reset on (re)load
 

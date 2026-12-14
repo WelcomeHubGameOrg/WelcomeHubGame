@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Dresses up the world behind and below the gameplay, all drawn in code (no image files needed):
+// Dresses up the world behind and below the gameplay, all drawn in code (no image files needed),
+// or with sprites from the "Art (optional)" slots on GameManager:
 //   sky gradient, sun, drifting clouds, two layers of hills, grass tufts above ground;
 //   plain dirt underground, fading to dark with depth.
 // Everything sits on negative sorting orders, so platforms, bushes and the player stay in front.
@@ -63,6 +64,26 @@ public class SceneryBuilder : MonoBehaviour
         sr.sortingOrder = order;
         sr.color = color;
         return sr;
+    }
+
+    // art slots from GameManager
+    private BlueberryGameManager Art { get { return BlueberryGameManager.Instance; } }
+
+    // makes the sprite this wide (in units)
+    private static void SetWidth(SpriteRenderer sr, float width, float scale = 1f)
+    {
+        float w = sr.sprite.bounds.size.x;
+        if (w <= 0f) return;
+        float k = width / w * scale;
+        sr.transform.localScale = new Vector3(k, k, 1f);
+    }
+
+    // puts the bottom of the sprite on y
+    private static void PutOnY(SpriteRenderer sr, float y)
+    {
+        Vector3 p = sr.transform.position;
+        p.y += y - sr.bounds.min.y;
+        sr.transform.position = p;
     }
 
     private static Color C(int r, int g, int b, float a = 1f) { return new Color(r / 255f, g / 255f, b / 255f, a); }
@@ -156,6 +177,14 @@ public class SceneryBuilder : MonoBehaviour
     // ------------------------------------------------------------------ sky + sun + clouds
     private void BuildSky()
     {
+        if (Art != null && Art.skySprite != null)
+        {
+            SpriteRenderer sky = Spawn("Sky", Art.skySprite, new Vector2(0f, 3.5f), -100, Color.white);
+            Vector3 size = Art.skySprite.bounds.size;
+            sky.transform.localScale = new Vector3(120f / size.x, 9f / size.y, 1f); // same size as my sky
+            return;
+        }
+
         // 4x256 vertical gradient stretched over the whole background (pale at the horizon, blue above)
         Pix p = new Pix(4, 256);
         Color horizon = C(214, 240, 255), top = C(95, 174, 240);
@@ -175,8 +204,17 @@ public class SceneryBuilder : MonoBehaviour
         Vector2 pos = new Vector2(4.6f, 4.5f);
         SpriteRenderer glow = Spawn("SunGlow", UiKit.Glow(), pos, -99, new Color(1f, 0.93f, 0.62f, 0.55f));
         glow.transform.localScale = Vector3.one * 7f;
-        SpriteRenderer disc = Spawn("Sun", UiKit.Circle(), pos, -98, new Color(1f, 0.96f, 0.72f, 1f));
-        disc.transform.localScale = Vector3.one * 1.05f;
+        SpriteRenderer disc;
+        if (Art != null && Art.sunSprite != null)
+        {
+            disc = Spawn("Sun", Art.sunSprite, pos, -98, Color.white);
+            SetWidth(disc, UiKit.Circle().bounds.size.x * 1.05f);
+        }
+        else
+        {
+            disc = Spawn("Sun", UiKit.Circle(), pos, -98, new Color(1f, 0.96f, 0.72f, 1f));
+            disc.transform.localScale = Vector3.one * 1.05f;
+        }
         twinkles.Add(new Twinkle { sr = glow, phase = 0f, baseAlpha = 0.55f });
     }
 
@@ -216,12 +254,22 @@ public class SceneryBuilder : MonoBehaviour
 
     private void BuildClouds()
     {
-        Sprite[] variants = { MakeCloud(0), MakeCloud(1), MakeCloud(2) };
+        List<Sprite> myClouds = new List<Sprite>();
+        if (Art != null && Art.cloudSprites != null)
+        {
+            foreach (Sprite c in Art.cloudSprites)
+                if (c != null) myClouds.Add(c);
+        }
+        Sprite[] variants;
+        if (myClouds.Count > 0) variants = myClouds.ToArray();
+        else variants = new Sprite[] { MakeCloud(0), MakeCloud(1), MakeCloud(2) };
+
         for (int i = 0; i < 7; i++)
         {
-            SpriteRenderer sr = Spawn("Cloud" + i, variants[i % 3], new Vector2(Rand(-18f, 18f), Rand(3.0f, 6.6f)), -95, Color.white);
+            SpriteRenderer sr = Spawn("Cloud" + i, variants[i % variants.Length], new Vector2(Rand(-18f, 18f), Rand(3.0f, 6.6f)), -95, Color.white);
             float s = Rand(0.8f, 1.8f);
-            sr.transform.localScale = new Vector3(s, s, 1f);
+            if (myClouds.Count > 0) SetWidth(sr, 4f, s); // my clouds are 4 units wide
+            else sr.transform.localScale = new Vector3(s, s, 1f);
             clouds.Add(new Cloud { t = sr.transform, speed = Rand(0.12f, 0.45f) });
         }
     }
@@ -252,16 +300,20 @@ public class SceneryBuilder : MonoBehaviour
 
     private void BuildHills()
     {
-        Sprite far = MakeHills(C(150, 208, 190), C(176, 224, 204), 1.7f,
+        bool hasFarSprite = Art != null && Art.farHillsSprite != null;
+        bool hasNearSprite = Art != null && Art.nearHillsSprite != null;
+        Sprite far = hasFarSprite ? Art.farHillsSprite : MakeHills(C(150, 208, 190), C(176, 224, 204), 1.7f,
             new[] { 0.7f, 0.4f, 0.2f }, new[] { 3, 7, 13 }, new[] { 0.4f, 2.1f, 4.0f });
-        Sprite near = MakeHills(C(108, 186, 122), C(128, 200, 134), 0.9f,
+        Sprite near = hasNearSprite ? Art.nearHillsSprite : MakeHills(C(108, 186, 122), C(128, 200, 134), 0.9f,
             new[] { 0.45f, 0.3f, 0.15f }, new[] { 5, 9, 17 }, new[] { 1.3f, 3.2f, 0.7f });
 
         for (int i = 0; i < 2; i++)
         {
             float x = i == 0 ? -32f : 32f;
-            Spawn("HillsFar" + i, far, new Vector2(x, GroundTop - 0.1f), -90, Color.white);
-            Spawn("HillsNear" + i, near, new Vector2(x, GroundTop - 0.1f), -80, Color.white);
+            SpriteRenderer f = Spawn("HillsFar" + i, far, new Vector2(x, GroundTop - 0.1f), -90, Color.white);
+            SpriteRenderer n = Spawn("HillsNear" + i, near, new Vector2(x, GroundTop - 0.1f), -80, Color.white);
+            if (hasFarSprite) { SetWidth(f, 64f); PutOnY(f, GroundTop - 0.1f); }
+            if (hasNearSprite) { SetWidth(n, 64f); PutOnY(n, GroundTop - 0.1f); }
         }
     }
 
@@ -284,13 +336,21 @@ public class SceneryBuilder : MonoBehaviour
 
     private void BuildGrass()
     {
-        Sprite tuft = MakeTuft();
+        bool hasGrassSprite = Art != null && Art.grassSprite != null;
+        Sprite tuft = hasGrassSprite ? Art.grassSprite : MakeTuft();
 
         for (int i = 0; i < 46; i++)
         {
             SpriteRenderer sr = Spawn("Tuft" + i, tuft, new Vector2(Rand(-19f, 19f), GroundTop - 0.04f), -3, Color.white);
             float s = Rand(0.8f, 1.6f);
-            sr.transform.localScale = new Vector3(rng.NextDouble() < 0.5 ? s : -s, s, 1f);
+            bool flip = rng.NextDouble() < 0.5;
+            if (hasGrassSprite)
+            {
+                SetWidth(sr, 0.5f, s);
+                if (flip) sr.flipX = true;
+                PutOnY(sr, GroundTop - 0.04f);
+            }
+            else sr.transform.localScale = new Vector3(flip ? -s : s, s, 1f);
         }
     }
 
@@ -327,7 +387,7 @@ public class SceneryBuilder : MonoBehaviour
         float depth = 13f; // dirt goes from just under the ground tile down to about y = -14
 
         // dirt (tiled)
-        Sprite dirt = MakeDirtTile();
+        Sprite dirt = Art != null && Art.undergroundSprite != null ? Art.undergroundSprite : MakeDirtTile();
         SpriteRenderer d = Spawn("Dirt", dirt, new Vector2(0f, GroundBottom + 0.1f - depth * 0.5f), -10, Color.white);
         d.drawMode = SpriteDrawMode.Tiled;
         d.size = new Vector2(120f, depth);

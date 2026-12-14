@@ -194,6 +194,10 @@ public class Bush : MonoBehaviour
 
     private Sprite GetDotsSprite(Sprite bushSprite)
     {
+        // use the sprite from GameManager if there is one
+        if (BlueberryGameManager.Instance != null && BlueberryGameManager.Instance.berryDotsSprite != null)
+            return BlueberryGameManager.Instance.berryDotsSprite;
+
         if (bushSprite == null) return null;
         int variant = Mathf.Abs(Mathf.RoundToInt(transform.position.x * 31f + transform.position.y * 17f)) % DotLayouts.Length;
         if (dotSprites[variant] != null) return dotSprites[variant];
