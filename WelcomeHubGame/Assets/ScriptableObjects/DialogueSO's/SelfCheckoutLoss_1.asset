@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
+  m_Name: SelfCheckoutLoss_1
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
+  playerPresent: 1
+  speakerTwoSprite: {fileID: 0}
+  dialogueBackground: {fileID: 21300000, guid: 4ee15d8656baf0a4db1efa083303324b, type: 3}
+  messages:
+  - Darn, I couldn't use the scanner well at all.
+  - Thanks for helping me get out, Muisto! T-T
+  answers: []
+  branches:
+  - {fileID: 11400000, guid: b3173615b827a0f43b6651175897aac0, type: 2}

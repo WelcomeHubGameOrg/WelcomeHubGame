@@ -19,5 +19,5 @@ MonoBehaviour:
   description: Hike through the Finnish forest. Make smart choices to keep your stamina
     up and respect nature.
   introDialogue: {fileID: 11400000, guid: f957e929d05e72b478bf8561e0431093, type: 2}
-  winDialogue: {fileID: 0}
-  loseDialogue: {fileID: 0}
+  winDialogue: {fileID: 11400000, guid: 46633dc1fbe0cb74fb7dc6d9e04b310a, type: 2}
+  loseDialogue: {fileID: 11400000, guid: 2a9f24d3894d1fb429251475f4b323ae, type: 2}
