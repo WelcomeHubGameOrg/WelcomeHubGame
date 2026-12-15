@@ -4,20 +4,17 @@ using UnityEngine.UI;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Intro story with the Start button, plus the first-play tutorial overlay.</summary>
+    // Intro story, and the tutorial the first time.
     public sealed class IntroScreen : MonoBehaviour
     {
         private GameObject _introPanel;
         private GameObject _tutorialPanel;
         private RecyclingGameManager _manager;
 
-        /// <summary>Raised when Start is clicked (this click also unlocks audio).</summary>
         public event Action StartClicked;
 
-        /// <summary>Raised when the tutorial is closed.</summary>
         public event Action TutorialClosed;
 
-        /// <summary>Assigns the panels and buttons.</summary>
         public void Setup(GameObject introPanel, GameObject tutorialPanel, Button startButton, Button tutorialButton)
         {
             _introPanel = introPanel;
@@ -26,7 +23,6 @@ namespace WelcomeHub.Minigames.Recycling
             tutorialButton.onClick.AddListener(() => TutorialClosed?.Invoke());
         }
 
-        /// <summary>Subscribes to <paramref name="manager"/> events.</summary>
         public void Bind(RecyclingGameManager manager)
         {
             _manager = manager;
@@ -34,7 +30,6 @@ namespace WelcomeHub.Minigames.Recycling
             HandleState(manager.State);
         }
 
-        /// <summary>Swaps the intro panel for the tutorial panel.</summary>
         public void ShowTutorial()
         {
             _introPanel.SetActive(false);

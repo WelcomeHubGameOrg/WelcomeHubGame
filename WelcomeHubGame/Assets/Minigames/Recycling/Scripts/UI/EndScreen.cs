@@ -9,10 +9,7 @@ using UnityEngine.UI;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// End screen: stars, score, counts, pantti lunches, the "You learned" list and, when the minigame has a
-    /// backend id, the online top scores (§7.3).
-    /// </summary>
+    // Stars, score, money, the "You learned" list and the top scores.
     public sealed class EndScreen : MonoBehaviour
     {
         private static readonly Color StarOn = new Color(1f, 0.78f, 0.15f);
@@ -40,12 +37,9 @@ namespace WelcomeHub.Minigames.Recycling
         private float _lunchPrice;
         private RecyclingGameManager _manager;
 
-        /// <summary>Raised by the Play again button.</summary>
         public event Action PlayAgainClicked;
-        /// <summary>Raised by the Back to map button.</summary>
         public event Action BackToMapClicked;
 
-        /// <summary>Assigns the widgets.</summary>
         public void Setup(TextMeshProUGUI title, string normalTitle, string failedTitle, Image[] stars,
             TextMeshProUGUI score, TextMeshProUGUI stats, TextMeshProUGUI money, TextMeshProUGUI learned,
             Button playAgain, Button backToMap, float lunchPrice, TextMeshProUGUI board = null)
@@ -64,7 +58,6 @@ namespace WelcomeHub.Minigames.Recycling
             backToMap.onClick.AddListener(() => BackToMapClicked?.Invoke());
         }
 
-        /// <summary>Subscribes to <paramref name="manager"/> events.</summary>
         public void Bind(RecyclingGameManager manager)
         {
             _manager = manager;
@@ -81,7 +74,6 @@ namespace WelcomeHub.Minigames.Recycling
             for (int i = 0; i < _stars.Length; i++)
                 _stars[i].color = i < result.Stars ? StarOn : StarOff;
 
-            // Update reveals the stars one by one and counts the score up.
             _starsEarned = result.Stars;
             _finalScore = result.Score;
             _reveal = 0f;
@@ -92,7 +84,7 @@ namespace WelcomeHub.Minigames.Recycling
 
             var inv = CultureInfo.InvariantCulture;
             string lunchWord = result.Lunches == 1 ? "lunch" : "lunches";
-            // Always explain the lunch price; in cents to avoid float rounding (e.g. 3.85 - 2.95).
+            // In cents, 3.85 - 2.95 is not exact with floats.
             int moneyCents = Mathf.RoundToInt(result.Money * 100f);
             int priceCents = Mathf.RoundToInt(_lunchPrice * 100f);
             string price = (priceCents / 100f).ToString("0.00", inv);
@@ -144,7 +136,7 @@ namespace WelcomeHub.Minigames.Recycling
             _board.text = sb.ToString();
         }
 
-        // Player names come from the backend: keep them short and stop them from acting as rich-text tags.
+        // < and > in a name would work as rich text tags.
         private static string CleanName(string name)
         {
             if (string.IsNullOrEmpty(name)) return "?";
@@ -165,7 +157,7 @@ namespace WelcomeHub.Minigames.Recycling
         {
             for (int i = 0; i < _stars.Length; i++)
             {
-                // Earned stars pop in one after another; the others are simply there, grey.
+                // Only the earned stars pop in.
                 float t = i < _starsEarned ? (_reveal - StarDelay - i * StarStep) / StarPop : 1f;
                 float scale = t <= 0f ? 0f : Mathf.LerpUnclamped(0f, 1f, Ease.OutBack(t));
                 _stars[i].rectTransform.localScale = Vector3.one * scale;

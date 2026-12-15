@@ -3,10 +3,8 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// Owns the round's item queue, timer and belt speed (§4.1). The queue never runs dry: when the first batch
-    /// is used up a refill batch is appended, so the round always lasts until the timer ends.
-    /// </summary>
+    // Item queue, timer and belt speed of a round. When the queue is empty it adds a new batch,
+    // so items keep coming until the time is up.
     public sealed class RoundController
     {
         private readonly RoundConfig _config;
@@ -15,19 +13,12 @@ namespace WelcomeHub.Minigames.Recycling
         private int _nextIndex;
         private float _elapsed;
 
-        /// <summary>Creates a controller using <paramref name="config"/>.</summary>
         public RoundController(RoundConfig config) => _config = config;
 
-        /// <summary>Seconds left in the round.</summary>
         public float TimeRemaining { get; private set; }
-
-        /// <summary>True when the timer has reached 0.</summary>
         public bool IsTimeUp => TimeRemaining <= 0f;
-
-        /// <summary>True during the final rush (last <see cref="RoundConfig.RushDuration"/> seconds).</summary>
         public bool IsRush => TimeRemaining > 0f && TimeRemaining <= _config.RushDuration;
 
-        /// <summary>Current belt speed in px/s: ramps from start to end speed, multiplied during the rush.</summary>
         public float CurrentBeltSpeed
         {
             get
@@ -37,7 +28,6 @@ namespace WelcomeHub.Minigames.Recycling
             }
         }
 
-        /// <summary>Builds the first batch (with guaranteed items, pantti spread out) and resets the timer.</summary>
         public void Begin(System.Random rng)
         {
             _rng = rng;
@@ -50,14 +40,12 @@ namespace WelcomeHub.Minigames.Recycling
             TimeRemaining = _config.RoundDuration;
         }
 
-        /// <summary>Advances the timer by <paramref name="deltaTime"/> seconds.</summary>
         public void Tick(float deltaTime)
         {
             _elapsed += deltaTime;
             TimeRemaining = Mathf.Max(0f, TimeRemaining - deltaTime);
         }
 
-        /// <summary>Returns the next item when the belt start has room for it, refilling the queue if needed.</summary>
         public bool TryTakeNextItem(bool beltHasRoom, out WasteItemData item)
         {
             item = null;
@@ -79,8 +67,8 @@ namespace WelcomeHub.Minigames.Recycling
         {
             var spread = RoundItemPicker.SpreadPantti(batch, _config.MinGapBetweenPantti, _rng);
 
-            // Keep pantti items apart across the batch boundary too: move a non-pantti item to the front,
-            // but only one whose removal does not leave two pantti items side by side.
+            // The old batch may end with pantti and the new one start with it. Then move another item to the front,
+            // but not one that stands between two pantti items.
             if (_queue.Count > 0 && _queue[_queue.Count - 1].HasDeposit && spread.Count > 0 && spread[0].HasDeposit)
             {
                 for (int i = 1; i < spread.Count; i++)

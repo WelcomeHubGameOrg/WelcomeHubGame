@@ -6,34 +6,22 @@ using UnityEngine.UI;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>References to everything <see cref="RecyclingUiBuilder"/> created.</summary>
+    // Everything the builder made.
     public sealed class RecyclingView
     {
-        /// <summary>The canvas root.</summary>
         public RectTransform Root;
-        /// <summary>Top bar.</summary>
         public HUDController Hud;
-        /// <summary>Wrong / missed explanation card.</summary>
         public FeedbackCard Feedback;
-        /// <summary>Intro + tutorial.</summary>
         public IntroScreen Intro;
-        /// <summary>Pause overlay.</summary>
         public PauseMenu Pause;
-        /// <summary>End screen.</summary>
         public EndScreen End;
-        /// <summary>Conveyor item spawner.</summary>
         public ItemSpawner Spawner;
-        /// <summary>Combo effects (null when no ComboFeedbackConfig is assigned).</summary>
+        // null if there is no ComboFeedbackConfig
         public ComboFeedback Combo;
-        /// <summary>Drop targets, left to right.</summary>
         public readonly List<SortTarget> Targets = new List<SortTarget>();
     }
 
-    /// <summary>
-    /// Builds the whole minigame UI in code on a 1920×1080 reference canvas (§7.2). The look is a HOAS-style
-    /// waste room (§10): wooden slat wall, concrete floor, a rubber belt, bins standing under their sorting signs,
-    /// and paper notices for the menus. Art can be swapped through the data assets without touching this class.
-    /// </summary>
+    // Builds the whole UI in code for a 1920x1080 canvas.
     public sealed class RecyclingUiBuilder
     {
         private const float TopBarHeight = 110f;
@@ -64,14 +52,12 @@ namespace WelcomeHub.Minigames.Recycling
         private readonly UiFactory _ui;
         private readonly RoundConfig _config;
 
-        /// <summary>Creates a builder.</summary>
         public RecyclingUiBuilder(UiFactory ui, RoundConfig config)
         {
             _ui = ui;
             _config = config;
         }
 
-        /// <summary>Builds the canvas and all screens under <paramref name="root"/>.</summary>
         public RecyclingView Build(Transform root)
         {
             EnsureEventSystem(root);
@@ -84,8 +70,7 @@ namespace WelcomeHub.Minigames.Recycling
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
-            // Expand: the whole 1920×1080 reference layout always fits; other aspect ratios only add space at
-            // the edges, so wide/short windows no longer overlap or clip (and narrow ones never squeeze the bins).
+            // Expand keeps the whole layout visible in every window size, it only adds space at the edges.
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             var canvasRt = (RectTransform)canvasGo.transform;
@@ -93,8 +78,7 @@ namespace WelcomeHub.Minigames.Recycling
 
             UiFactory.Stretch(CreateBackground("Wall", canvasRt, _config.WallSprite, _ui.WoodSprite).rectTransform);
 
-            // Everything that shakes on combo milestones lives under GameRoot (the wall and floor do not,
-            // so a shake never reveals the camera colour at the edges).
+            // GameRoot is the part that shakes. The wall and floor stay still, so no gaps show at the edges.
             BuildFloor(canvasRt);
             var gameRoot = _ui.CreateRect("GameRoot", canvasRt);
             UiFactory.Stretch(gameRoot);
@@ -128,13 +112,13 @@ namespace WelcomeHub.Minigames.Recycling
             go.transform.SetParent(root, false);
         }
 
-        // Tiled background: the artist's sprite from RoundConfig, or the one drawn in code when the slot is empty.
+        // Uses the sprite from RoundConfig, or the one drawn in code if the slot is empty.
         private Image CreateBackground(string name, Transform parent, Sprite custom, Sprite generated)
         {
             return _ui.CreateTiled(name, parent, custom != null ? custom : generated);
         }
 
-        // Width of one tile on the canvas, after which a tiled image repeats.
+        // Width of one tile in canvas px.
         private static float TileWidth(Image tiled)
         {
             return tiled.sprite.rect.width / tiled.pixelsPerUnit;
@@ -142,11 +126,10 @@ namespace WelcomeHub.Minigames.Recycling
 
         private void BuildFloor(RectTransform parent)
         {
-            // Dark strip behind the top bar so a shake never shows the light background above it.
+            // Dark strip behind the top bar, visible when the bar shakes.
             var topBleed = _ui.CreateImage("TopBarBleed", parent, TopBar, false).rectTransform;
             TopStrip(topBleed, 0f, TopBarHeight);
 
-            // Concrete floor the bins stand on, with a dark skirting line where it meets the wall.
             BottomStrip(CreateBackground("Floor", parent, _config.FloorSprite, _ui.ConcreteSprite).rectTransform,
                 0f, FloorHeight, 0f);
             BottomStrip(_ui.CreateImage("Skirting", parent, new Color(0f, 0f, 0f, 0.45f), false).rectTransform,
@@ -158,7 +141,6 @@ namespace WelcomeHub.Minigames.Recycling
             var bar = _ui.CreateImage("TopBar", parent, TopBar, false).rectTransform;
             TopStrip(bar, 0f, TopBarHeight);
 
-            // Yellow line under the bar, the same paint as the hazard stripes at the end of the belt.
             BottomStrip(_ui.CreateImage("BarLine", bar, Accent, false).rectTransform, 0f, 5f, 0f);
 
             var timerLabel = _ui.CreateText("TimerLabel", bar, "Inspection in", 30f, TextOnBarMuted,
@@ -180,12 +162,12 @@ namespace WelcomeHub.Minigames.Recycling
             UiFactory.Place(combo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -32f), new Vector2(700f, 40f));
 
-            // Pantti money on a paper slip, like the receipt the return machine prints.
+            // Pantti money on a small paper slip
             var slip = _ui.CreateImage("PanttiSlip", bar, Paper).rectTransform;
             UiFactory.Place(slip, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-150f, 0f),
                 new Vector2(330f, 84f));
             slip.localRotation = Quaternion.Euler(0f, 0f, -2f);
-            slip.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2f, -4f);
+            UiFactory.AddShadow(slip, 2f, -4f);
 
             var moneyLabel = _ui.CreateText("MoneyLabel", slip, "Pantti", 30f, TextMuted,
                 TextAlignmentOptions.MidlineLeft);
@@ -211,11 +193,10 @@ namespace WelcomeHub.Minigames.Recycling
             var strip = _ui.CreateRect("MessStrip", parent);
             TopStrip(strip, TopBarHeight, MessStripHeight);
 
-            // A small paper plate on the wall holding the label and the bar.
             var plate = _ui.CreateImage("MessPlate", strip, Paper).rectTransform;
             UiFactory.Place(plate, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(900f, 48f));
-            plate.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2f, -3f);
+            UiFactory.AddShadow(plate, 2f, -3f);
 
             var label = _ui.CreateText("MessLabel", plate, "Mess", 30f, TextDark, TextAlignmentOptions.MidlineLeft,
                 FontStyles.Bold);
@@ -239,11 +220,11 @@ namespace WelcomeHub.Minigames.Recycling
         {
             var belt = _ui.CreateRect("Conveyor", parent);
             TopStrip(belt, ConveyorTop, ConveyorHeight);
-            // The rubber surface is a child, so ItemSpawner can scroll it with the items.
+            // Separate child, because ItemSpawner scrolls it.
             UiFactory.Stretch(CreateBackground(BeltSurfaceName, belt, _config.BeltSprite, _ui.BeltSprite)
                 .rectTransform);
 
-            // Steel side rails, each with a shadow line on the belt side.
+            // Steel rails
             TopStrip(_ui.CreateImage("RailTop", belt, Rail, false).rectTransform, 0f, 14f);
             TopStrip(_ui.CreateImage("RailTopShade", belt, new Color(0f, 0f, 0f, 0.35f), false).rectTransform,
                 14f, 5f);
@@ -251,7 +232,7 @@ namespace WelcomeHub.Minigames.Recycling
             BottomStrip(_ui.CreateImage("RailBottomLight", belt, new Color(1f, 1f, 1f, 0.35f), false).rectTransform,
                 11f, 3f, 0f);
 
-            // Hazard stripes where items fall off the belt.
+            // Stripes at the end of the belt
             var end = CreateBackground("EndZone", belt, _config.BeltEndSprite, _ui.HazardSprite).rectTransform;
             end.anchorMin = new Vector2(1f, 0f);
             end.anchorMax = Vector2.one;
@@ -298,7 +279,7 @@ namespace WelcomeHub.Minigames.Recycling
 
         private SortTarget BuildTarget(RectTransform row, TargetData data)
         {
-            // Invisible drop area: the sorting sign hangs on the wall and the bin stands under it.
+            // The card is invisible, it is the drop area around the sign and the bin.
             var card = _ui.CreateImage("Target_" + data.Category, row, Color.clear);
             card.raycastTarget = true;
             var rt = card.rectTransform;
@@ -312,9 +293,7 @@ namespace WelcomeHub.Minigames.Recycling
             var sign = _ui.CreateImage("Sign", rt, data.Color).rectTransform;
             if (hasPicture) TopStrip(sign, 0f, SignHeight);
             else UiFactory.Stretch(sign);
-            var signShadow = sign.gameObject.AddComponent<Shadow>();
-            signShadow.effectColor = new Color(0f, 0f, 0f, 0.45f);
-            signShadow.effectDistance = new Vector2(0f, -4f);
+            UiFactory.AddShadow(sign, 0f, -4f, 0.45f);
 
             var finnish = _ui.CreateText("FinnishName", sign, data.FinnishName, 36f, textColor,
                 TextAlignmentOptions.Center, FontStyles.Bold);
@@ -333,7 +312,7 @@ namespace WelcomeHub.Minigames.Recycling
                 var picture = _ui.CreateImage("Picture", rt, Color.white, false);
                 picture.sprite = data.Icon;
                 picture.preserveAspect = true;
-                // Pivot at the bottom: the bin squashes onto the floor, not around its middle.
+                // Pivot at the bottom, so the bin stays on the floor when it squashes.
                 var prt = picture.rectTransform;
                 prt.anchorMin = Vector2.zero;
                 prt.anchorMax = Vector2.one;
@@ -341,9 +320,7 @@ namespace WelcomeHub.Minigames.Recycling
                 prt.offsetMin = new Vector2(6f, 0f);
                 prt.offsetMax = new Vector2(-6f, -(SignHeight + 8f));
                 pictureRect = prt;
-                var pictureShadow = picture.gameObject.AddComponent<Shadow>();
-                pictureShadow.effectColor = new Color(0f, 0f, 0f, 0.4f);
-                pictureShadow.effectDistance = new Vector2(3f, -4f);
+                UiFactory.AddShadow(picture, 3f, -4f, 0.4f);
 
                 if (data.Category == WasteCategory.Pantti && _config.PanttiBadge != null)
                 {
@@ -374,7 +351,7 @@ namespace WelcomeHub.Minigames.Recycling
             var rt = card.rectTransform;
             UiFactory.Place(rt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, TargetRowBottom + TargetRowHeight + 24f), new Vector2(1400f, 120f));
-            card.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(3f, -5f);
+            UiFactory.AddShadow(card, 3f, -5f);
 
             var bar = _ui.CreateImage("Bar", rt, FeedbackBar).rectTransform;
             bar.anchorMin = Vector2.zero;
@@ -396,11 +373,11 @@ namespace WelcomeHub.Minigames.Recycling
             var effects = _ui.CreateRect("ComboEffects", gameRoot);
             UiFactory.Stretch(effects);
 
-            // Combo sticker to the right of the feedback card, above the bins: caption on top, "xN" below.
+            // Combo sticker, right of the feedback card
             var tag = _ui.CreateImage("ComboTag", effects, Paper);
             UiFactory.Place(tag.rectTransform, new Vector2(1f, 0f), new Vector2(0.5f, 0.5f),
                 new Vector2(-125f, TargetRowBottom + TargetRowHeight + 96f), new Vector2(170f, 124f));
-            tag.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(3f, -5f);
+            UiFactory.AddShadow(tag, 3f, -5f);
 
             var caption = _ui.CreateText("Caption", tag.rectTransform, "Combo", 28f, TextDark,
                 TextAlignmentOptions.Center);
@@ -413,18 +390,17 @@ namespace WelcomeHub.Minigames.Recycling
             counter.textWrappingMode = TextWrappingModes.NoWrap;
             UiFactory.Stretch(counter.rectTransform, 0f, 0f, 38f, 4f);
 
-            // Milestone stamp: a paper slip slammed onto the wall between the belt and the signs (never over
-            // the items), with a stamped frame and text in ink.
+            // Stamp for x5, x10... It sits between the belt and the signs, so it never covers the items.
             const float slipWidth = 780f, slipHeight = 150f, inset = 14f, line = 6f;
             var slip = _ui.CreateImage("ComboStamp", effects, Paper);
             UiFactory.Place(slip.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, TargetRowBottom + TargetRowHeight + 134f), new Vector2(slipWidth, slipHeight));
-            slip.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(4f, -7f);
+            UiFactory.AddShadow(slip, 4f, -7f);
             slip.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
 
             var ink = new List<Graphic>();
             float farX = slipWidth - inset - line, farY = slipHeight - inset - line;
-            // Frame of the stamp as four lines: top, bottom, left, right (left, right, top, bottom insets).
+            // Four lines as insets (left, right, top, bottom)
             var frame = new[]
             {
                 new Vector4(inset, inset, inset, farY), new Vector4(inset, inset, farY, inset),
@@ -520,7 +496,7 @@ namespace WelcomeHub.Minigames.Recycling
                 FontStyles.Bold);
             var stats = Body(panel, "", 30f, TextAlignmentOptions.Center);
             var money = Body(panel, "", 34f, TextAlignmentOptions.Center);
-            // With online highscores the "You learned" list shares its row with the top list.
+            // "You learned" on the left, top scores on the right
             TextMeshProUGUI learned;
             TextMeshProUGUI board = null;
             if (_config.MinigameId > 0)
@@ -553,7 +529,7 @@ namespace WelcomeHub.Minigames.Recycling
         private TextMeshProUGUI Body(Transform parent, string text, float size, TextAlignmentOptions alignment) =>
             _ui.CreateText("Text", parent, text, size, TextDark, alignment);
 
-        /// <summary>Two strips of masking tape holding a paper notice by its top corners.</summary>
+        // Two pieces of tape on the top corners.
         private void AddTape(RectTransform panel)
         {
             for (int i = 0; i < 2; i++)

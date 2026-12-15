@@ -6,10 +6,7 @@ using UnityEngine.UI;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// Creates uGUI elements in code (panels, texts, buttons) and the generated sprites of the waste-room look
-    /// (§10): wooden slat wall, concrete floor, rubber belt, hazard stripes, star.
-    /// </summary>
+    // Helpers for building UI in code. Also draws the simple sprites (wood, concrete, belt, stripes, star).
     public sealed class UiFactory
     {
         private const int CornerRadius = 10;
@@ -18,16 +15,12 @@ namespace WelcomeHub.Minigames.Recycling
         private readonly TMP_FontAsset _headingFont;
         private readonly TMP_FontAsset _bodyFont;
 
-        /// <summary>Creates the factory and generates its sprites.</summary>
-        /// <param name="headingFont">Bold font for headings, signs and buttons; null = TextMesh Pro default.</param>
-        /// <param name="bodyFont">Font for body text; null = TextMesh Pro default.</param>
         public UiFactory(Font headingFont = null, Font bodyFont = null)
         {
             _headingFont = CreateFontAsset(headingFont);
             _bodyFont = CreateFontAsset(bodyFont);
 
-            RoundedSprite = CreateRoundedSprite(64, CornerRadius, true, "PH_Rounded");
-            CircleSprite = CreateRoundedSprite(64, 32, false, "PH_Circle");
+            RoundedSprite = CreateRoundedSprite(64, CornerRadius, "PH_Rounded");
             StarSprite = CreateStarSprite(128, "PH_Star");
             WoodSprite = CreateTile("PH_Wood", 256, 256, WoodPixel);
             ConcreteSprite = CreateTile("PH_Concrete", 128, 128, ConcretePixel);
@@ -35,28 +28,13 @@ namespace WelcomeHub.Minigames.Recycling
             HazardSprite = CreateTile("PH_Hazard", 32, 32, HazardPixel);
         }
 
-        /// <summary>White 9-sliced rounded rectangle.</summary>
         public Sprite RoundedSprite { get; }
-
-        /// <summary>White circle.</summary>
-        public Sprite CircleSprite { get; }
-
-        /// <summary>White five-pointed star.</summary>
         public Sprite StarSprite { get; }
-
-        /// <summary>Tile: vertical wooden slats of a waste shed wall.</summary>
         public Sprite WoodSprite { get; }
-
-        /// <summary>Tile: concrete floor.</summary>
         public Sprite ConcreteSprite { get; }
-
-        /// <summary>Tile: dark rubber conveyor belt with ribs.</summary>
         public Sprite BeltSprite { get; }
-
-        /// <summary>Tile: yellow and black hazard stripes.</summary>
         public Sprite HazardSprite { get; }
 
-        /// <summary>Creates an empty RectTransform under <paramref name="parent"/>.</summary>
         public RectTransform CreateRect(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -65,7 +43,7 @@ namespace WelcomeHub.Minigames.Recycling
             return rt;
         }
 
-        /// <summary>Creates an image. Raycasts are off unless enabled by the caller.</summary>
+        // Raycasts are off by default.
         public Image CreateImage(string name, Transform parent, Color color, bool rounded = true)
         {
             var img = CreateRect(name, parent).gameObject.AddComponent<Image>();
@@ -79,7 +57,6 @@ namespace WelcomeHub.Minigames.Recycling
             return img;
         }
 
-        /// <summary>Creates an image that repeats <paramref name="tile"/> (one of the tile sprites) over its area.</summary>
         public Image CreateTiled(string name, Transform parent, Sprite tile)
         {
             var img = CreateRect(name, parent).gameObject.AddComponent<Image>();
@@ -90,10 +67,7 @@ namespace WelcomeHub.Minigames.Recycling
             return img;
         }
 
-        /// <summary>
-        /// Creates a TextMeshPro label with word wrapping and no raycasts. Bold text uses the heading font
-        /// (a real bold cut) when one is assigned; other text uses the body font.
-        /// </summary>
+        // Bold text uses the heading font, the rest the body font.
         public TextMeshProUGUI CreateText(string name, Transform parent, string text, float size, Color color,
             TextAlignmentOptions alignment = TextAlignmentOptions.Center, FontStyles style = FontStyles.Normal)
         {
@@ -118,10 +92,6 @@ namespace WelcomeHub.Minigames.Recycling
             return t;
         }
 
-        /// <summary>
-        /// Creates a chunky button with a centred bold label: a darker edge shows under the face, like a real
-        /// push button.
-        /// </summary>
         public Button CreateButton(string name, Transform parent, string label, Color background, Color textColor,
             float fontSize, UnityAction onClick)
         {
@@ -142,7 +112,7 @@ namespace WelcomeHub.Minigames.Recycling
             return button;
         }
 
-        /// <summary>Creates a full-screen dimmed overlay that blocks clicks behind it.</summary>
+        // Blocks the clicks behind it.
         public RectTransform CreateOverlay(string name, Transform parent, Color dim)
         {
             var img = CreateImage(name, parent, dim, false);
@@ -151,7 +121,6 @@ namespace WelcomeHub.Minigames.Recycling
             return img.rectTransform;
         }
 
-        /// <summary>Creates a centred rounded panel with a vertical layout.</summary>
         public RectTransform CreatePanel(string name, Transform parent, Vector2 size, Color color, int padding = 48,
             float spacing = 24f)
         {
@@ -159,9 +128,7 @@ namespace WelcomeHub.Minigames.Recycling
             img.raycastTarget = true;
             var rt = img.rectTransform;
             Place(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
-            var shadow = img.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.4f);
-            shadow.effectDistance = new Vector2(0f, -10f);
+            AddShadow(img, 0f, -10f, 0.4f);
 
             var layout = img.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(padding, padding, padding, padding);
@@ -174,7 +141,6 @@ namespace WelcomeHub.Minigames.Recycling
             return rt;
         }
 
-        /// <summary>Creates a horizontal row (for button groups) of fixed height.</summary>
         public RectTransform CreateRow(string name, Transform parent, float height, float spacing = 30f)
         {
             var rt = CreateRect(name, parent);
@@ -189,7 +155,14 @@ namespace WelcomeHub.Minigames.Recycling
             return rt;
         }
 
-        /// <summary>Adds or updates a LayoutElement. Negative values are left unset.</summary>
+        public static void AddShadow(Component target, float x, float y, float alpha = 0.5f)
+        {
+            var shadow = target.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, alpha);
+            shadow.effectDistance = new Vector2(x, y);
+        }
+
+        // Negative values are not set.
         public static LayoutElement SetLayout(Component target, float preferredWidth, float preferredHeight)
         {
             var element = target.GetComponent<LayoutElement>();
@@ -199,7 +172,6 @@ namespace WelcomeHub.Minigames.Recycling
             return element;
         }
 
-        /// <summary>Stretches <paramref name="rt"/> over its parent with optional insets.</summary>
         public static void Stretch(RectTransform rt, float left = 0f, float right = 0f, float top = 0f,
             float bottom = 0f)
         {
@@ -210,7 +182,6 @@ namespace WelcomeHub.Minigames.Recycling
             rt.offsetMax = new Vector2(-right, -top);
         }
 
-        /// <summary>Places <paramref name="rt"/> at a single anchor point with a fixed size.</summary>
         public static void Place(RectTransform rt, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
         {
             rt.anchorMin = anchor;
@@ -220,7 +191,7 @@ namespace WelcomeHub.Minigames.Recycling
             rt.sizeDelta = size;
         }
 
-        /// <summary>Dark or white text colour, whichever reads better on <paramref name="background"/>.</summary>
+        // Dark or white, whichever is easier to read.
         public static Color ReadableTextOn(Color background)
         {
             float luminance = 0.299f * background.r + 0.587f * background.g + 0.114f * background.b;
@@ -230,7 +201,6 @@ namespace WelcomeHub.Minigames.Recycling
         private static TMP_FontAsset CreateFontAsset(Font font)
         {
             if (font == null) return null;
-            // Dynamic SDF font asset: glyphs are added to the atlas when first used.
             var asset = TMP_FontAsset.CreateFontAsset(font);
             if (asset != null) asset.name = font.name + " (runtime SDF)";
             return asset;
@@ -252,7 +222,7 @@ namespace WelcomeHub.Minigames.Recycling
                 (byte)(Mathf.Clamp01(b * light) * 255f), 255);
         }
 
-        // Vertical slats, 64 px wide, with a dark gap between boards and fine grain along the board.
+        // Boards of 64 px with a dark gap between them
         private static Color32 WoodPixel(int x, int y)
         {
             int board = x / 64;
@@ -310,7 +280,7 @@ namespace WelcomeHub.Minigames.Recycling
 
         private static Sprite CreateStarSprite(int size, string name)
         {
-            // Ten corners of a five-pointed star, first point up.
+            // 10 corners, the first one points up
             var corners = new Vector2[10];
             float centre = size * 0.5f;
             for (int i = 0; i < corners.Length; i++)
@@ -364,7 +334,7 @@ namespace WelcomeHub.Minigames.Recycling
             return inside;
         }
 
-        private static Sprite CreateRoundedSprite(int size, int radius, bool sliced, string name)
+        private static Sprite CreateRoundedSprite(int size, int radius, string name)
         {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
@@ -391,7 +361,7 @@ namespace WelcomeHub.Minigames.Recycling
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
 
-            var border = sliced ? new Vector4(radius, radius, radius, radius) : Vector4.zero;
+            var border = new Vector4(radius, radius, radius, radius);
             var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
                 SpriteMeshType.FullRect, border);
             sprite.name = name;

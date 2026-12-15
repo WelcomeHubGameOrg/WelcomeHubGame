@@ -3,10 +3,7 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// Short explanation shown after a wrong sort or a miss: slaps in, then fades out on its own.
-    /// The game keeps running.
-    /// </summary>
+    // Short explanation after a wrong sort or a miss. The game keeps running.
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class FeedbackCard : MonoBehaviour
     {
@@ -20,7 +17,6 @@ namespace WelcomeHub.Minigames.Recycling
         private float _shown;
         private RecyclingGameManager _manager;
 
-        /// <summary>Assigns the label and how long the card stays visible.</summary>
         public void Setup(TextMeshProUGUI text, float duration)
         {
             _group = GetComponent<CanvasGroup>();
@@ -31,7 +27,6 @@ namespace WelcomeHub.Minigames.Recycling
             Hide();
         }
 
-        /// <summary>Subscribes to <paramref name="manager"/> events.</summary>
         public void Bind(RecyclingGameManager manager)
         {
             _manager = manager;
@@ -40,7 +35,6 @@ namespace WelcomeHub.Minigames.Recycling
             manager.OnRoundEnded += HandleRoundEnded;
         }
 
-        /// <summary>Shows <paramref name="message"/> and restarts the auto-hide timer.</summary>
         public void Show(string message)
         {
             _text.text = message;
@@ -49,7 +43,6 @@ namespace WelcomeHub.Minigames.Recycling
             _group.alpha = 1f;
         }
 
-        /// <summary>Hides the card immediately.</summary>
         public void Hide()
         {
             _timer = 0f;
@@ -64,7 +57,7 @@ namespace WelcomeHub.Minigames.Recycling
             _shown += dt;
             _group.alpha = Mathf.Clamp01(_timer / FadeTime);
 
-            // Slaps onto the wall: pops in a little too big and settles, with a short sideways rattle.
+            // Pop in with a short shake.
             float t = Mathf.Clamp01(_shown / PopTime);
             transform.localScale = Vector3.one * Mathf.LerpUnclamped(0.86f, 1f, Ease.OutBack(t));
             transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(_shown * 40f) * 2.2f * (1f - t));

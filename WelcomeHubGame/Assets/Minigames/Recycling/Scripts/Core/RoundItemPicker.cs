@@ -3,17 +3,11 @@ using System.Collections.Generic;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Builds the random item list for one round, respecting guaranteed items and the minimum pantti and trap counts (§4.1).</summary>
+    // Makes the random item list for a round.
     public static class RoundItemPicker
     {
-        /// <summary>
-        /// Picks <paramref name="count"/> items in this order:
-        /// 1. every item in <paramref name="guaranteed"/>, once each;
-        /// 2. deposit items until <paramref name="minPantti"/> is reached (unique first, then repeats);
-        /// 3. trap items until <paramref name="minTrap"/> is reached;
-        /// 4. random fill with non-pantti items (repeats only if the pool runs out), so the pantti count equals the minimum.
-        /// The result is shuffled.
-        /// </summary>
+        // Order: guaranteed items, pantti up to minPantti, traps up to minTrap, the rest is random without pantti.
+        // Items only repeat when the pool is too small.
         public static List<WasteItemData> Pick(IReadOnlyList<WasteItemData> pool,
             IReadOnlyList<WasteItemData> guaranteed, int count, int minPantti, int minTrap, Random rng)
         {
@@ -41,10 +35,10 @@ namespace WelcomeHub.Minigames.Recycling
             int missingTraps = minTrap - CountWhere(result, i => i.IsTrap);
             TakeWhere(remaining, result, i => i.IsTrap, missingTraps, count);
 
-            // Fill with non-pantti items so the pantti count stays exactly at the minimum (money balance, §4.3).
+            // No extra pantti here, or the player would earn too much money.
             TakeWhere(remaining, result, i => !i.HasDeposit, count - result.Count, count);
             RepeatWhere(all, result, i => !i.HasDeposit, count - result.Count, count, rng);
-            // Only if the pool has no non-pantti items at all.
+            // Only needed if the pool has nothing but pantti.
             TakeWhere(remaining, result, _ => true, count - result.Count, count);
             RepeatWhere(all, result, _ => true, count - result.Count, count, rng);
 
@@ -52,11 +46,8 @@ namespace WelcomeHub.Minigames.Recycling
             return result;
         }
 
-        /// <summary>
-        /// Reorders <paramref name="items"/> so two pantti items are never closer than <paramref name="minGap"/>
-        /// non-pantti items. The leftover non-pantti items are spread randomly before, between and after the
-        /// pantti items, so the rhythm stays unpredictable. The gap shrinks if there are too few non-pantti items.
-        /// </summary>
+        // Shuffles the items but keeps at least minGap other items between two pantti items.
+        // The gap gets smaller if there are not enough other items.
         public static List<WasteItemData> SpreadPantti(List<WasteItemData> items, int minGap, Random rng)
         {
             var pantti = items.FindAll(i => i.HasDeposit);
@@ -104,7 +95,7 @@ namespace WelcomeHub.Minigames.Recycling
             return n;
         }
 
-        /// <summary>Moves up to <paramref name="amount"/> matching items from <paramref name="from"/>; returns how many.</summary>
+        // Moves matching items to the other list and returns how many.
         private static int TakeWhere(List<WasteItemData> from, List<WasteItemData> to,
             Predicate<WasteItemData> match, int amount, int limit)
         {
@@ -119,7 +110,7 @@ namespace WelcomeHub.Minigames.Recycling
             return taken;
         }
 
-        /// <summary>Adds up to <paramref name="amount"/> random matching items from <paramref name="source"/> (repeats allowed).</summary>
+        // Adds random matching items, the same one can come again.
         private static void RepeatWhere(List<WasteItemData> source, List<WasteItemData> to,
             Predicate<WasteItemData> match, int amount, int limit, Random rng)
         {

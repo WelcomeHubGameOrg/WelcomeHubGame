@@ -4,16 +4,13 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Spawns item cards on the belt, moves them at the shared belt speed and forwards drops and misses.</summary>
+    // Spawns the items, moves the belt and reports drops and misses.
     public sealed class ItemSpawner : MonoBehaviour
     {
         private readonly List<WasteItem> _active = new List<WasteItem>();
         private readonly List<WasteItem> _iteration = new List<WasteItem>();
-        // Items playing their leaving animation: no longer in the game, destroyed by ItemVisual when done.
+        // Already sorted or missed, only playing the last animation.
         private readonly List<WasteItem> _leaving = new List<WasteItem>();
-        private RectTransform _beltSurface;
-        private float _beltPeriod;
-        private float _beltOffset;
         private RectTransform _lane;
         private RectTransform _dragLayer;
         private UiFactory _ui;
@@ -22,22 +19,18 @@ namespace WelcomeHub.Minigames.Recycling
         private Sprite _panttiBadge;
         private bool _interactable = true;
 
-        /// <summary>Raised when an item is released over a target.</summary>
+        private RectTransform _beltSurface;
+        private float _beltPeriod;
+        private float _beltOffset;
+
         public event Action<WasteItem, SortTarget> ItemDropped;
 
-        /// <summary>Raised when the player starts dragging an item.</summary>
         public event Action<WasteItem> ItemPickedUp;
 
-        /// <summary>Raised when an item reaches the end of the belt.</summary>
         public event Action<WasteItem> ItemMissed;
 
-        /// <summary>Items currently on screen.</summary>
-        public int ActiveCount => _active.Count;
-
-        /// <summary>Belt speed in px/s, set by the manager every frame.</summary>
         public float BeltSpeed { get; set; }
 
-        /// <summary>Configures the spawner.</summary>
         public void Setup(RectTransform lane, RectTransform dragLayer, UiFactory ui, Vector2 itemSize,
             float edgePadding, Sprite panttiBadge)
         {
@@ -49,10 +42,7 @@ namespace WelcomeHub.Minigames.Recycling
             _edgePadding = edgePadding;
         }
 
-        /// <summary>
-        /// Lets the belt surface scroll with the items. <paramref name="surface"/> must be stretched over the lane
-        /// and <paramref name="period"/> is the width after which its pattern repeats.
-        /// </summary>
+        // period = width of one belt tile
         public void SetBeltSurface(RectTransform surface, float period)
         {
             _beltSurface = surface;
@@ -60,7 +50,6 @@ namespace WelcomeHub.Minigames.Recycling
             ApplyBeltOffset();
         }
 
-        /// <summary>True when every item has moved at least one item width plus <paramref name="gap"/> from the belt start.</summary>
         public bool HasRoomAtStart(float gap)
         {
             float needed = _itemSize.x + gap;
@@ -69,7 +58,6 @@ namespace WelcomeHub.Minigames.Recycling
             return true;
         }
 
-        /// <summary>Creates a card for <paramref name="data"/> at the start of the belt.</summary>
         public WasteItem Spawn(WasteItemData data)
         {
             var item = WasteItem.Create(_ui, _lane, data, _itemSize, _panttiBadge);
@@ -83,7 +71,6 @@ namespace WelcomeHub.Minigames.Recycling
             return item;
         }
 
-        /// <summary>Puts a dragged item back on the belt at its current position.</summary>
         public void ReturnToConveyor(WasteItem item)
         {
             if (item == null || !_active.Contains(item)) return;
@@ -93,9 +80,7 @@ namespace WelcomeHub.Minigames.Recycling
             item.Visual.SetHeld(false);
         }
 
-        /// <summary>Takes an item out of the game and lets it leave the screen with an animation.</summary>
-        /// <param name="exit">How it leaves; <see cref="ItemExit.None"/> destroys it at once.</param>
-        /// <param name="worldTarget">Where it lands (world space), for <see cref="ItemExit.IntoBin"/>.</param>
+        // worldTarget is only used for IntoBin.
         public void Remove(WasteItem item, ItemExit exit = ItemExit.None, Vector3 worldTarget = default)
         {
             if (item == null || !_active.Remove(item)) return;
@@ -112,7 +97,6 @@ namespace WelcomeHub.Minigames.Recycling
             _leaving.Add(item);
         }
 
-        /// <summary>Removes every item.</summary>
         public void Clear()
         {
             foreach (var item in _active)
@@ -123,7 +107,6 @@ namespace WelcomeHub.Minigames.Recycling
             _leaving.Clear();
         }
 
-        /// <summary>Enables or disables dragging for all current and future items.</summary>
         public void SetInteractable(bool interactable)
         {
             _interactable = interactable;
@@ -144,14 +127,14 @@ namespace WelcomeHub.Minigames.Recycling
 
             if (_active.Count == 0) return;
 
-            // Copy: a miss handler removes items from _active.
+            // Loop over a copy, a missed item gets removed from _active.
             _iteration.Clear();
             _iteration.AddRange(_active);
             foreach (var item in _iteration)
                 if (item != null) item.Mover.Advance(step);
         }
 
-        // The surface is one period wider than the lane on the left, so sliding it right never shows a gap.
+        // The surface starts one tile too far left, so there is no gap when it moves right.
         private void ApplyBeltOffset()
         {
             _beltSurface.offsetMin = new Vector2(_beltOffset - _beltPeriod, 0f);
@@ -177,7 +160,7 @@ namespace WelcomeHub.Minigames.Recycling
             }
 
             ReturnToConveyor(item);
-            // Ran off the belt while held: count the miss now.
+            // It may have reached the end while it was held.
             item.Mover.Advance(0f);
         }
 

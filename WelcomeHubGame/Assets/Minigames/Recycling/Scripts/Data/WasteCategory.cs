@@ -1,23 +1,15 @@
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>The seven HOAS recycling bins plus the pantti (deposit) return machine.</summary>
+    // The assets save these as numbers, so don't change the values.
     public enum WasteCategory
     {
-        /// <summary>Biojäte — Biowaste.</summary>
         Bio = 0,
-        /// <summary>Kartonki — Cardboard.</summary>
-        Kartonki = 1,
-        /// <summary>Paperi — Paper.</summary>
+        Kartonki = 1, // cardboard
         Paperi = 2,
-        /// <summary>Lasi — Glass packaging.</summary>
-        Lasi = 3,
-        /// <summary>Metalli — Metal.</summary>
+        Lasi = 3, // glass packaging
         Metalli = 4,
-        /// <summary>Muovipakkaukset — Plastic packaging.</summary>
-        Muovi = 5,
-        /// <summary>Sekajäte — Mixed waste.</summary>
-        Seka = 6,
-        /// <summary>Pantti machine — Deposit return.</summary>
-        Pantti = 7
+        Muovi = 5, // plastic packaging
+        Seka = 6, // mixed waste
+        Pantti = 7 // deposit machine
     }
 }

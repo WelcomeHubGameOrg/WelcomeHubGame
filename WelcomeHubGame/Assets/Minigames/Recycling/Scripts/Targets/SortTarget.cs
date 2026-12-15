@@ -5,17 +5,14 @@ using UnityEngine.UI;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// A bin or the pantti machine. Checks dropped items and reacts physically (§7.2.2): it swells a little while
-    /// an item hovers, squashes and springs back when it swallows a correct item, and shakes its "head" at a wrong one.
-    /// </summary>
+    // A bin or the pantti machine. Checks dropped items and plays the bin animations.
     [RequireComponent(typeof(RectTransform))]
     public sealed class SortTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         private const float FlashDuration = 0.35f;
-        // Bins are ≥ 226 px wide with 10 px spacing: 1.04 grows ≤ 4.6 px per side, so neighbours never overlap.
+        // More than this and the bins next to each other overlap.
         private const float HoverScale = 1.04f;
-        // The bin reacts when the item lands, a moment after the drop (see ItemVisual).
+        // Wait until the item has landed in the bin.
         private const float BounceDelay = 0.2f;
         private const float BounceTime = 0.55f;
         private const float ShakeTime = 0.38f;
@@ -36,16 +33,12 @@ namespace WelcomeHub.Minigames.Recycling
         private float _bounce = -1f;
         private float _shake;
 
-        /// <summary>Raised after an item was dropped here: (target, item, isCorrect).</summary>
         public event Action<SortTarget, WasteItem, bool> ItemSorted;
 
-        /// <summary>The category this target accepts.</summary>
         public WasteCategory Category => _data.Category;
-
-        /// <summary>The target's data.</summary>
         public TargetData Data => _data;
 
-        /// <summary>World position of the bin's opening: where sorted items fly to and confetti comes from.</summary>
+        // Opening of the bin: items fly here and confetti comes out of here.
         public Vector3 DropPoint
         {
             get
@@ -53,14 +46,10 @@ namespace WelcomeHub.Minigames.Recycling
                 var rt = _picture != null ? _picture : (RectTransform)transform;
                 var corners = new Vector3[4];
                 rt.GetWorldCorners(corners);
-                // Three quarters up between the bottom and top edges.
                 return Vector3.Lerp((corners[0] + corners[3]) * 0.5f, (corners[1] + corners[2]) * 0.5f, 0.75f);
             }
         }
 
-        /// <summary>Configures the target with its data and overlay images.</summary>
-        /// <param name="picture">The bin picture (pivot at its bottom) that squashes and shakes; may be null.</param>
-        /// <param name="sign">The sorting sign that pulses with the bin; may be null.</param>
         public void Setup(TargetData data, Image highlight, Image flash, RectTransform picture = null,
             RectTransform sign = null)
         {
@@ -74,8 +63,6 @@ namespace WelcomeHub.Minigames.Recycling
             SetFlashAlpha(0f);
         }
 
-        /// <summary>Checks <paramref name="item"/>, reacts, and raises <see cref="ItemSorted"/>.</summary>
-        /// <returns>True if the item belongs here.</returns>
         public bool Receive(WasteItem item)
         {
             bool isCorrect = item.Data.CorrectTarget == _data.Category;
@@ -89,7 +76,6 @@ namespace WelcomeHub.Minigames.Recycling
             return isCorrect;
         }
 
-        /// <inheritdoc />
         public void OnPointerEnter(PointerEventData eventData)
         {
             if (eventData.dragging && eventData.pointerDrag != null &&
@@ -97,7 +83,6 @@ namespace WelcomeHub.Minigames.Recycling
                 SetHighlight(true);
         }
 
-        /// <inheritdoc />
         public void OnPointerExit(PointerEventData eventData) => SetHighlight(false);
 
         private void Update()
@@ -117,7 +102,7 @@ namespace WelcomeHub.Minigames.Recycling
             UpdateShake(dt);
         }
 
-        // Correct: the bin squashes as the item lands, then springs back; the sign pulses with it.
+        // Correct item: the bin squashes and springs back.
         private void UpdateBounce(float dt)
         {
             if (_bounce < 0f) return;
@@ -125,13 +110,13 @@ namespace WelcomeHub.Minigames.Recycling
             float t = (_bounce - BounceDelay) / BounceTime;
             if (t < 0f) return;
 
-            float k = 1f - Ease.OutElastic(t); // 1 → 0, swinging past 0 on the way
+            float k = 1f - Ease.OutElastic(t);
             if (_picture != null) _picture.localScale = new Vector3(1f + 0.12f * k, 1f - 0.16f * k, 1f);
             if (_sign != null) _sign.localScale = Vector3.one * (1f + 0.07f * k);
             if (t >= 1f) _bounce = -1f;
         }
 
-        // Wrong: the bin shakes sideways, like shaking its head.
+        // Wrong item: the bin shakes its head.
         private void UpdateShake(float dt)
         {
             if (_shake <= 0f || _picture == null) return;

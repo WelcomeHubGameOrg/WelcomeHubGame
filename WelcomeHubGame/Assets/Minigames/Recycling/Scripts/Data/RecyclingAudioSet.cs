@@ -3,21 +3,14 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// Which sounds and music the minigame plays, and its audio tuning (§10). The clips themselves live in the
-    /// team's shared <c>SoundLibrary</c> / <c>MusicLibrary</c>; this asset only names them by ID.
-    /// <c>None</c> means "no sound".
-    /// </summary>
+    // Which sounds the minigame uses. Only IDs, the clips are in the shared SoundLibrary and MusicLibrary.
     [CreateAssetMenu(fileName = "RecyclingAudioSet", menuName = "Recycling/Audio Set")]
     public sealed class RecyclingAudioSet : ScriptableObject
     {
-        /// <summary>Landing sound variants for one material.</summary>
         [Serializable]
         public struct MaterialSound
         {
-            /// <summary>The material.</summary>
             public WasteMaterial material;
-            /// <summary>Variants; one is picked at random.</summary>
             public SoundID[] sounds;
         }
 
@@ -66,50 +59,28 @@ namespace WelcomeHub.Minigames.Recycling
         [Tooltip("Scale of this minigame's sound effects, on top of the shared SFX volume.")]
         [SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
 
-        /// <summary>Correct sort cue.</summary>
         public SoundID Correct => correct;
-        /// <summary>Correct sort cue while in a combo.</summary>
         public SoundID Combo => combo;
-        /// <summary>Wrong sort / miss cue.</summary>
         public SoundID Wrong => wrong;
-        /// <summary>Volume scale of the correct/wrong cue.</summary>
         public float CueVolume => cueVolume;
-        /// <summary>Item picked up (drag starts).</summary>
         public SoundID Pickup => pickup;
-        /// <summary>Coins when the pantti machine accepts an item.</summary>
         public SoundID PanttiCoins => panttiCoins;
-        /// <summary>UI button click.</summary>
         public SoundID Click => click;
-        /// <summary>Rush start knock (played twice).</summary>
         public SoundID Knock => knock;
-        /// <summary>Delay between the two knocks, seconds.</summary>
         public float KnockRepeatDelay => knockRepeatDelay;
-        /// <summary>Combo milestone thump.</summary>
         public SoundID ComboMilestone => comboMilestone;
-        /// <summary>Paper slap layered on the milestone thump.</summary>
         public SoundID ComboMilestonePaper => comboMilestonePaper;
-        /// <summary>Delay of the milestone sound, seconds.</summary>
         public float ComboMilestoneDelay => comboMilestoneDelay;
-        /// <summary>Combo broken.</summary>
         public SoundID ComboLost => comboLost;
-        /// <summary>End screen jingle when won.</summary>
         public SoundID JingleWin => jingleWin;
-        /// <summary>End screen jingle when not won.</summary>
         public SoundID JingleLose => jingleLose;
-        /// <summary>Background music loop.</summary>
         public MusicID MusicLoop => musicLoop;
-        /// <summary>End screen music when not won.</summary>
         public MusicID LoseMusic => loseMusic;
-        /// <summary>Combo from which the combo sound plays.</summary>
         public int ComboSoundFrom => comboSoundFrom;
-        /// <summary>Pitch step per combo above <see cref="ComboSoundFrom"/>.</summary>
         public float ComboPitchStep => comboPitchStep;
-        /// <summary>Maximum combo sound pitch.</summary>
         public float ComboPitchMax => comboPitchMax;
-        /// <summary>Scale of the minigame's sound effects.</summary>
         public float SfxVolume => sfxVolume;
 
-        /// <summary>A random landing sound for <paramref name="material"/>, or <c>None</c> if none is assigned.</summary>
         public SoundID GetMaterialSound(WasteMaterial material)
         {
             foreach (var entry in materialSounds)

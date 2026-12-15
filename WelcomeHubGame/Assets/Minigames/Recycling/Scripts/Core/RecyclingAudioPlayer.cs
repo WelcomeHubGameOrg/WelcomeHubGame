@@ -3,19 +3,13 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// Decides <b>when</b> the minigame makes a sound; the team's central <see cref="AudioManager"/> does the
-    /// playing (shared mixer, shared volume sliders, shared sound and music libraries). Music starts only from a
-    /// user click (browser autoplay rules).
-    /// </summary>
+    // Decides which sound to play and when. AudioManager does the actual playing.
     public sealed class RecyclingAudioPlayer : MonoBehaviour
     {
         private RecyclingAudioSet _set;
-        // The only source of its own: the combo cue needs a pitch, which AudioManager cannot set per sound.
-        // It plays a clip from the shared library into the shared SFX mixer group.
+        // AudioManager can't change the pitch of one sound, so the combo sound needs its own source.
         private AudioSource _pitched;
 
-        /// <summary>The shared master volume, 0–1.</summary>
         public float MasterVolume
         {
             get
@@ -25,7 +19,6 @@ namespace WelcomeHub.Minigames.Recycling
             }
         }
 
-        /// <summary>Assigns the sound IDs. <paramref name="set"/> may be null (silent).</summary>
         public void Setup(RecyclingAudioSet set)
         {
             _set = set;
@@ -37,23 +30,21 @@ namespace WelcomeHub.Minigames.Recycling
             _pitched.outputAudioMixerGroup = manager.sfxGroup;
         }
 
-        /// <summary>Sets the shared master volume (0–1); it is saved and applies to the whole game.</summary>
         public void SetMasterVolume(float volume)
         {
             var manager = AudioManager.Instance;
             if (manager != null) manager.SetVolume01(AudioBus.Master, Mathf.Clamp01(volume));
         }
 
-        /// <summary>Starts the music loop if it is not playing. Call from a click handler.</summary>
+        // Has to be called from a click, browsers block audio before that.
         public void StartMusic()
         {
-            // Cancel a pending "music after jingle" from the previous round (Play again during the lose jingle
-            // would otherwise switch to the sad theme in the middle of the new round).
+            // Otherwise the sad music can start in the new round if you press Play again during the jingle.
             StopAllCoroutines();
             PlayMusic(_set != null ? _set.MusicLoop : MusicID.None);
         }
 
-        /// <summary>Pauses or resumes all game audio (music and effects); button clicks stay audible.</summary>
+        // Button clicks can still be heard while paused.
         public void SetPaused(bool paused)
         {
             if (!AudioManager.HasInstance) return;
@@ -61,20 +52,16 @@ namespace WelcomeHub.Minigames.Recycling
             else AudioManager.Instance.Resume();
         }
 
-        /// <summary>Stops the music.</summary>
         public void StopMusic()
         {
-            StopAllCoroutines(); // e.g. a pending "music after win jingle"
+            StopAllCoroutines();
             if (AudioManager.HasInstance) AudioManager.Instance.StopMusic();
         }
 
-        /// <summary>Plays the landing sound of <paramref name="material"/> (random variant).</summary>
         public void PlayMaterial(WasteMaterial material) => Play(_set != null ? _set.GetMaterialSound(material) : SoundID.None);
 
-        /// <summary>Plays the pick-up sound.</summary>
         public void PlayPickup() => Play(_set != null ? _set.Pickup : SoundID.None);
 
-        /// <summary>Plays the correct cue; from a combo threshold it is the rising combo sound.</summary>
         public void PlayCorrect(int combo)
         {
             if (_set == null) return;
@@ -89,13 +76,11 @@ namespace WelcomeHub.Minigames.Recycling
             _pitched.PlayOneShot(clip, _set.CueVolume * _set.SfxVolume);
         }
 
-        /// <summary>Plays the wrong-sort / miss cue.</summary>
         public void PlayWrong()
         {
             if (_set != null) Play(_set.Wrong, _set.CueVolume);
         }
 
-        /// <summary>Plays the pantti machine: real coins plus the correct cue.</summary>
         public void PlayPantti()
         {
             if (_set == null) return;
@@ -103,16 +88,13 @@ namespace WelcomeHub.Minigames.Recycling
             Play(_set.Correct, _set.CueVolume);
         }
 
-        /// <summary>Plays the combo milestone: the stamp hitting the wall (thump plus paper), timed to the impact.</summary>
         public void PlayComboMilestone()
         {
             if (_set != null && _set.ComboMilestone != SoundID.None) StartCoroutine(StampAfterDelay());
         }
 
-        /// <summary>Plays the "combo lost" sound.</summary>
         public void PlayComboLost() => Play(_set != null ? _set.ComboLost : SoundID.None);
 
-        /// <summary>Plays the UI click sound (on the shared UI channel, audible while paused).</summary>
         public void PlayClick()
         {
             if (_set == null || _set.Click == SoundID.None) return;
@@ -120,17 +102,13 @@ namespace WelcomeHub.Minigames.Recycling
             if (manager != null) manager.PlayUISound(_set.Click);
         }
 
-        /// <summary>Plays the rush "knock-knock" (the knock twice).</summary>
         public void PlayKnock()
         {
             if (_set == null || _set.Knock == SoundID.None) return;
             StartCoroutine(KnockTwice());
         }
 
-        /// <summary>
-        /// End of round: stops the game music and plays the win or lose jingle; after it, the happy party theme
-        /// (won) or the sad theme (lost) loops, so the end screen never falls silent.
-        /// </summary>
+        // Jingle first, then the party music (won) or the sad one (lost).
         public void PlayRoundEnd(bool won)
         {
             StopAllCoroutines();
@@ -145,7 +123,7 @@ namespace WelcomeHub.Minigames.Recycling
 
         private void OnDestroy()
         {
-            // Never leave the shared audio paused behind (e.g. scene closed while the pause menu was open).
+            // Leaving from the pause menu must not keep the audio of the whole game paused.
             if (AudioManager.HasInstance) AudioManager.Instance.Resume();
         }
 

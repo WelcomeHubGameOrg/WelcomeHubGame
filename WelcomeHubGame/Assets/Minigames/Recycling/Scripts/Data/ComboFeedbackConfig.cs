@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Thresholds, colours, sizes and timings of the combo effects (§7.2.1). Visual/audio only; scoring is in <see cref="RoundConfig"/>.</summary>
+    // Colours, sizes and timing of the combo effects. The scoring is in RoundConfig.
     [CreateAssetMenu(fileName = "ComboFeedbackConfig", menuName = "Recycling/Combo Feedback Config")]
     public sealed class ComboFeedbackConfig : ScriptableObject
     {
@@ -51,13 +51,11 @@ namespace WelcomeHub.Minigames.Recycling
         [SerializeField] private string fireText = "Sorting pro";
         [SerializeField] private string lostText = "Combo lost";
 
-        /// <summary>Tier 1, 2 or 3 for <paramref name="combo"/>.</summary>
         public int TierOf(int combo) => combo >= tier3From ? 3 : combo >= tier2From ? 2 : 1;
 
-        /// <summary>True when <paramref name="combo"/> is a milestone (x5, x10, x15… by default).</summary>
+        // x5, x10, x15...
         public bool IsMilestone(int combo) => combo >= tier2From && combo % milestoneEvery == 0;
 
-        /// <summary>Colour of the counter for <paramref name="combo"/>.</summary>
         public Color ColorOf(int combo)
         {
             switch (TierOf(combo))
@@ -70,40 +68,25 @@ namespace WelcomeHub.Minigames.Recycling
             }
         }
 
-        /// <summary>Counter font size for <paramref name="combo"/>.</summary>
         public float SizeOf(int combo) => TierOf(combo) == 3 ? tier3Size : TierOf(combo) == 2 ? tier2Size : tier1Size;
 
-        /// <summary>Sparkle count for <paramref name="combo"/>.</summary>
         public int SparklesOf(int combo) => TierOf(combo) == 3 ? tier3Sparkles : TierOf(combo) == 2 ? tier2Sparkles : tier1Sparkles;
 
-        /// <summary>Shake amplitude (px) at a milestone of <paramref name="combo"/>.</summary>
         public float ShakeOf(int combo) => TierOf(combo) == 3 ? tier3Shake : tier2Shake;
 
-        /// <summary>Ink colour of the stamp at a milestone of <paramref name="combo"/>.</summary>
         public Color StampInkOf(int combo) => TierOf(combo) == 3 ? stampInkTier3 : stampInkTier2;
 
-        /// <summary>Banner text at a milestone of <paramref name="combo"/>.</summary>
         public string BannerOf(int combo) => TierOf(combo) == 3 ? fireText : greatText;
 
-        /// <summary>Combo where tier 3 starts.</summary>
         public int Tier3From => tier3From;
-        /// <summary>Minimum combo for the "Combo lost" effect.</summary>
         public int LostFrom => lostFrom;
-        /// <summary>Colour of the "Combo lost" text.</summary>
         public Color LostColor => lost;
-        /// <summary>Counter pop scale.</summary>
         public float PopScale => popScale;
-        /// <summary>Counter pop duration, seconds.</summary>
         public float PopDuration => popDuration;
-        /// <summary>Floating points rise distance, px.</summary>
         public float PopupRise => popupRise;
-        /// <summary>Floating points lifetime, seconds.</summary>
         public float PopupDuration => popupDuration;
-        /// <summary>Shake duration, seconds.</summary>
         public float ShakeDuration => shakeDuration;
-        /// <summary>Lifetime of the milestone stamp, seconds.</summary>
         public float BannerDuration => bannerDuration;
-        /// <summary>"Combo lost" text.</summary>
         public string LostText => lostText;
     }
 }

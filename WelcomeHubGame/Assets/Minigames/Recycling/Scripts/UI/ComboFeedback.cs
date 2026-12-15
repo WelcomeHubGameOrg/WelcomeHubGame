@@ -5,18 +5,13 @@ using UnityEngine.UI;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// Combo juice (§7.2.1, §7.2.2), made of things that could be in the waste room: the streak is a sticker tag
-    /// that springs and grows, points float up, paper confetti is thrown out of the bin, and at a milestone a
-    /// stamped paper slip is slammed onto the wall (rattle, scraps), then drops off. A broken combo lets the tag
-    /// fall. Listens to manager events only.
-    /// </summary>
+    // Combo effects: counter sticker, +points, confetti and the stamp at x5, x10...
     public sealed class ComboFeedback : MonoBehaviour
     {
         private sealed class Fx
         {
             public RectTransform Rect;
-            // One of the two fades the element out.
+            // Only one of these is set, it is used for the fade out.
             public Graphic Graphic;
             public CanvasGroup Group;
             public Vector2 Velocity;
@@ -25,18 +20,16 @@ namespace WelcomeHub.Minigames.Recycling
             public float Life;
             public float Age;
             public Color Color;
-            // Air resistance (per second); 0 = none.
-            public float Drag;
-            // Seconds of the scale-in pop at the start; 0 = none.
-            public float PopTime;
+            public float Drag; // air resistance
+            public float PopTime; // seconds, 0 = no pop
         }
 
         private const float ConfettiGravity = 1500f;
-        // Confetti waits until the item has dropped into the bin (see ItemVisual).
+        // Wait until the item has landed in the bin.
         private const float ConfettiDelay = 0.2f;
         private const float CounterTilt = -6f;
         private const float StampTilt = -4f;
-        // The slip flies in for this long, then hits the wall.
+        // Time until the stamp hits the wall.
         private const float SlamTime = 0.12f;
         private const float SlamFromScale = 1.9f;
         private const float SquashTime = 0.22f;
@@ -72,13 +65,6 @@ namespace WelcomeHub.Minigames.Recycling
         private float _shakeAmplitude;
         private float _time;
 
-        /// <summary>Assigns the widgets and the layer that shakes.</summary>
-        /// <param name="tagFace">The sticker the combo counter sits on.</param>
-        /// <param name="tagCaption">Small "Combo" caption on the sticker.</param>
-        /// <param name="counter">The "xN" text on the sticker.</param>
-        /// <param name="stamp">The paper slip of the milestone stamp (needs a CanvasGroup).</param>
-        /// <param name="stampText">The stamped text.</param>
-        /// <param name="stampInk">Everything on the slip that takes the ink colour (text and frame).</param>
         public void Setup(ComboFeedbackConfig cfg, UiFactory ui, RectTransform shakeRoot, RectTransform effects,
             Image tagFace, TextMeshProUGUI tagCaption, TextMeshProUGUI counter, RectTransform stamp,
             TextMeshProUGUI stampText, Graphic[] stampInk)
@@ -99,7 +85,6 @@ namespace WelcomeHub.Minigames.Recycling
             ResetAll();
         }
 
-        /// <summary>Subscribes to <paramref name="manager"/> events.</summary>
         public void Bind(RecyclingGameManager manager)
         {
             _manager = manager;
@@ -126,7 +111,6 @@ namespace WelcomeHub.Minigames.Recycling
             var color = _cfg.ColorOf(combo);
             float size = _cfg.SizeOf(combo);
 
-            // The sticker takes the tier colour and grows with the tier; the number stays readable on it.
             var ink = UiFactory.ReadableTextOn(color);
             _tag.gameObject.SetActive(true);
             _tagFace.color = color;
@@ -157,7 +141,7 @@ namespace WelcomeHub.Minigames.Recycling
             _combo = 0;
             if (_tag.gameObject.activeSelf)
             {
-                // The sticker comes off the wall: a copy falls and spins away.
+                // A copy of the sticker falls off the wall.
                 var shard = Instantiate(_tag, _effects);
                 shard.name = "TagShard";
                 shard.position = _tag.position;
@@ -174,8 +158,7 @@ namespace WelcomeHub.Minigames.Recycling
             SpawnPopup(_cfg.LostText, LocalOf(_tag.position), _cfg.LostColor, 40f);
         }
 
-        // Small combos (below LostFrom) break without the falling sticker: just hide it so it never shows a combo
-        // the player no longer has. Larger ones were already handled by HandleLost (raised first).
+        // Small combos don't call HandleLost, so hide the sticker here.
         private void HandleComboChanged(int combo)
         {
             if (combo > 0) return;
@@ -217,12 +200,11 @@ namespace WelcomeHub.Minigames.Recycling
             if (_popTimer > 0f)
             {
                 _popTimer -= dt;
-                // Starts big and springs back to its size instead of shrinking evenly.
                 float t = 1f - Mathf.Clamp01(_popTimer / _cfg.PopDuration);
                 scale = Mathf.LerpUnclamped(_cfg.PopScale, 1f, Ease.OutBack(t));
             }
 
-            // At the top tier the sticker keeps swinging on its corner, like something barely held by its glue.
+            // In the last tier the sticker keeps swinging.
             float tilt = CounterTilt;
             if (_combo >= _cfg.Tier3From) tilt += 4f * Mathf.Sin(_time * 7f);
             _tag.localScale = Vector3.one * scale;
@@ -236,7 +218,6 @@ namespace WelcomeHub.Minigames.Recycling
 
             if (!_stampLanded && _stampAge >= SlamTime)
             {
-                // Impact: the wall rattles and scraps fly out from under the slip.
                 _stampLanded = true;
                 _shakeAmplitude = _stampShake;
                 _shakeTimer = _cfg.ShakeDuration;
@@ -261,7 +242,7 @@ namespace WelcomeHub.Minigames.Recycling
 
             if (age < SlamTime)
             {
-                // Flies at the wall: starts large, speeds up, no bounce before the hit.
+                // flying towards the wall
                 float t = age / SlamTime;
                 scaleX = scaleY = Mathf.Lerp(SlamFromScale, 1f, t * t);
                 alpha = Mathf.Clamp01(t * 2.5f);
@@ -277,7 +258,7 @@ namespace WelcomeHub.Minigames.Recycling
             float left = _cfg.BannerDuration - age;
             if (left < PeelTime)
             {
-                // Comes unstuck and drops off the wall.
+                // falls off at the end
                 float u = 1f - Mathf.Clamp01(left / PeelTime);
                 pos.y -= 260f * u * u;
                 tilt -= 14f * u;
@@ -295,7 +276,7 @@ namespace WelcomeHub.Minigames.Recycling
             if (_shakeTimer <= 0f) return;
             _shakeTimer -= dt;
             float strength = _shakeAmplitude * Mathf.Clamp01(_shakeTimer / _cfg.ShakeDuration);
-            // Two sine waves instead of random jumps: a rattle, not a flicker.
+            // Sine waves look smoother than random jumps.
             _shakeRoot.anchoredPosition = _shakeTimer > 0f
                 ? new Vector2(Mathf.Sin(_time * 61f), Mathf.Cos(_time * 47f)) * strength
                 : Vector2.zero;
@@ -328,7 +309,7 @@ namespace WelcomeHub.Minigames.Recycling
                 fx.Rect.anchoredPosition += fx.Velocity * dt;
                 fx.Rect.localEulerAngles += new Vector3(0f, 0f, fx.Spin * dt);
 
-                // Stays solid for the first half, then fades.
+                // Starts to fade at half of its life.
                 float fade = Mathf.Clamp01((1f - fx.Age / fx.Life) * 2f);
                 if (fx.Group != null)
                 {
@@ -348,7 +329,7 @@ namespace WelcomeHub.Minigames.Recycling
             var label = _ui.CreateText("Popup", _effects, text, size, color, TextAlignmentOptions.Center,
                 FontStyles.Bold);
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            // Dark outline: the points stay readable on the wood whatever the tier colour.
+            // Outline so it can be read on the wood.
             label.outlineWidth = 0.2f;
             label.outlineColor = PopupOutline;
             var rt = label.rectTransform;
@@ -359,7 +340,7 @@ namespace WelcomeHub.Minigames.Recycling
                 .PopTime = 0.2f;
         }
 
-        // Scraps of paper thrown out between two angles (degrees, 90 = up), tumbling as they fall.
+        // Angles in degrees, 90 is straight up.
         private void SpawnConfetti(Vector2 localPos, int count, Color mainColor, Color accent, float minAngle,
             float maxAngle, float delay)
         {

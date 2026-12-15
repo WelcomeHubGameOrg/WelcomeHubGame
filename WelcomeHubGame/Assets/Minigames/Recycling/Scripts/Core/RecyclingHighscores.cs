@@ -6,10 +6,7 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// Connects the minigame to the team's shared highscore backend (<see cref="MinigameApiClient"/>), the same
-    /// way the Hiking, Blueberry and Self Check-out minigames do. Does nothing while the minigame id is 0.
-    /// </summary>
+    // Sends scores to the team backend and loads the top list. Switched off when the id is 0.
     public sealed class RecyclingHighscores
     {
         private const string UnknownPlayerName = "Unknown player";
@@ -17,25 +14,20 @@ namespace WelcomeHub.Minigames.Recycling
 
         private readonly int _minigameId;
 
-        /// <summary>Creates the connection for the backend's id of this minigame (0 or less = switched off).</summary>
         public RecyclingHighscores(int minigameId)
         {
             _minigameId = minigameId;
         }
 
-        /// <summary>False until the backend has given this minigame an id.</summary>
         public bool Enabled => _minigameId > 0;
 
-        /// <summary>Sends the score of a finished round for the player saved on this device.</summary>
-        /// <returns>True if the backend stored it; false when switched off, no player is saved, or the call failed.</returns>
         public async Task<bool> SubmitAsync(int score, DateTime startedAt, DateTime endedAt)
         {
             if (!Enabled) return false;
 
             string guid = CurrentPlayerGuid();
 #if UNITY_EDITOR
-            // In the editor the scene is usually started on its own, without the main menu that creates the
-            // player. Register a test player once (same as the Self Check-out minigame) so scores can be tested.
+            // No main menu when testing the scene alone, so make a test player like Self Check-out does.
             if (string.IsNullOrEmpty(guid)) guid = await RegisterEditorTesterAsync();
 #endif
             if (string.IsNullOrEmpty(guid))
@@ -47,8 +39,7 @@ namespace WelcomeHub.Minigames.Recycling
             return await MinigameApiClient.SubmitScoreAsync(guid, score, _minigameId, startedAt, endedAt);
         }
 
-        /// <summary>Loads the best scores of this minigame, best first.</summary>
-        /// <returns>The entries, or null when switched off or the backend could not be reached.</returns>
+        // Returns null if the backend can't be reached.
         public async Task<IReadOnlyList<HighscoreEntry>> GetTopAsync(int count)
         {
             if (!Enabled) return null;

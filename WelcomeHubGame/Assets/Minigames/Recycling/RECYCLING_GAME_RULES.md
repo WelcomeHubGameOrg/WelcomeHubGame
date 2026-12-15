@@ -43,7 +43,7 @@
 - No hard-coded gameplay data in scripts: items, bins, scores, timings, prices live in **ScriptableObjects** (see §9).
 - No `FindObjectOfType` / `GameObject.Find` in Update loops. Use serialized references or events.
 - No `static` mutable state except a clearly documented singleton if the team pattern requires it.
-- Keep classes small and single-purpose. Public API documented with XML `///` comments.
+- Keep classes small and single-purpose. Comments are short `//` lines in plain English, only where the name does not already say it: explain why, not what. No `///` blocks and no § references in code (changed 2026-12-15, user decision).
 - Must compile with **zero errors and zero new warnings**.
 
 ### 1.4 WebGL constraints (target platform)
@@ -335,7 +335,7 @@ Recycling/
     Music/     party_theme, party_theme_sad + licence file
     Kenney/    material/action sounds, Jingles/ + License_*.txt files
 ```
-**UI is built in code** (`RecyclingUiBuilder` + `UiFactory`, the same approach as the Blueberry minigame's `UiKit`) instead of prefabs. That keeps the scene minimal and avoids hand-editing prefabs. `UiFactory` generates the chrome sprites at runtime (`PH_Rounded`, `PH_Circle`, `PH_Star` and the tiles `PH_Wood`, `PH_Concrete`, `PH_Belt`, `PH_Hazard`) and creates the TextMesh Pro font assets from the two fonts in `RoundConfig` (§10). Real art goes into `WasteItemData.sprite` / `TargetData.icon` and is picked up automatically. Layout constants (sizes and colours of the UI chrome) live in the builder; gameplay data never does.
+**UI is built in code** (`RecyclingUiBuilder` + `UiFactory`, the same approach as the Blueberry minigame's `UiKit`) instead of prefabs. That keeps the scene minimal and avoids hand-editing prefabs. `UiFactory` generates the chrome sprites at runtime (`PH_Rounded`, `PH_Star` and the tiles `PH_Wood`, `PH_Concrete`, `PH_Belt`, `PH_Hazard`) and creates the TextMesh Pro font assets from the two fonts in `RoundConfig` (§10). Real art goes into `WasteItemData.sprite` / `TargetData.icon` and is picked up automatically. Layout constants (sizes and colours of the UI chrome) live in the builder; gameplay data never does.
 Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live in `RoundConfig`.
 
 ### 9.2 Data (ScriptableObjects)
@@ -350,13 +350,13 @@ Texts (intro story, tutorial, hint, end title, pantti and missed feedback) live 
 - `RoundController`: builds the item list for the round (random, respecting min counts), drives timer and spawn rate.
 - `ItemSpawner` + `ConveyorMover`: spawn prefabs from data, move them, report "missed" at the end.
 - `DraggableItem`: drag logic only; on drop asks the `SortTarget` under the pointer.
-- `SortTarget`: compares `WasteItemData.correctTarget` with its own category and raises `OnItemSorted(item, isCorrect)`.
+- `SortTarget`: compares `WasteItemData.correctTarget` with its own category and raises `ItemSorted(target, item, isCorrect)`.
 - `ScoreSystem`: points, combo, stats. `PanttiWallet`: deposit money.
 - UI scripts only listen to events; they never change game state directly.
 
 ### 9.4 Events
 Use C# events or `UnityEvent` on the manager (choose one style and record it here):
-`OnRoundStarted`, `OnItemSpawned`, `OnItemSorted(WasteItemData, bool)`, `OnItemMissed(WasteItemData)`, `OnScoreChanged(int)`, `OnComboChanged(int)`, `OnMoneyChanged(float)`, `OnTimeChanged(float)`, `OnRoundEnded(RoundResult)`.
+`OnRoundStarted`, `OnScoreChanged(int)`, `OnComboChanged(int)`, `OnMoneyChanged(float)`, `OnTimeChanged(float)`, `OnRoundEnded(RoundResult)`.
 **Chosen style: plain C# `event Action<…>` on `RecyclingGameManager`.** Added: `OnStateChanged(GameState)`, `OnFeedback(string)` (the text for the feedback card, which depends on the target too) and `OnHighscoresLoaded(list)` (online top list after a finished round; null = backend not reachable).
 Internal flow: `DraggableItem.Dropped` → `ItemSpawner.ItemDropped` → manager → `SortTarget.Receive` → `SortTarget.ItemSorted` → manager updates the score/wallet and raises the events above. UI scripts raise only button events (`StartClicked`, `PauseClicked`, …); the manager decides what happens.
 `ScoreSystem`, `PanttiWallet`, `RoundController` and `RoundItemPicker` are plain C# classes (no MonoBehaviour). The wallet stores cents to avoid float rounding.
@@ -550,3 +550,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-12-09 | Scene started on its own: "Back to map" now opens the `MainMap` scene directly (same fallback as Bottle Return); the intro screen is only the fallback when the map scene is not in the build. | Claude |
 | 2026-12-09 | **Map registration (shared files, user decision; the two assets were created empty by ramonarv in PR #60):** `SP_RecyclingMinigame` points to `Assets/Scenes/Recycling.unity`; `RecyclingMinigame` has name "Recycling", a description and the Biojäte bin as a temporary icon; the scene is in Build Settings. **Still missing:** Recycling in `AvailableMinigames` of `MainMap` (left to the map owner). Not tested from the map. | Claude |
 | 2026-12-15 | **Background art slots (user request, same idea as Blueberry):** optional wall, floor, belt and belt-end sprites in `RoundConfig`; empty = drawn in code as before. The belt scroll loop now follows the tile width instead of a fixed 32 px (§10). Compiles clean; **not yet play-tested**. | Claude |
+| 2026-12-15 | **Code cleanup (user request), no gameplay change:** `///` blocks replaced by short comments (§1.3); unused code removed (`OnItemSpawned`, `OnItemSorted`, `OnItemMissed`, `ActiveCount`, `PH_Circle`, §9.4); `UiFactory.AddShadow` replaces repeated shadow code; sorting split into `SortedCorrect` / `SortedWrong`; the timer text is only rebuilt when the second changes. Compiles clean; **not yet play-tested**. | Claude |

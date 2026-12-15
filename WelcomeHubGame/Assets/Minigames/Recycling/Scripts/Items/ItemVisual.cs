@@ -2,23 +2,15 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>How an item leaves the screen.</summary>
     public enum ItemExit
     {
-        /// <summary>Removed at once, no animation.</summary>
-        None,
-        /// <summary>Correct sort: drops into the bin.</summary>
-        IntoBin,
-        /// <summary>Wrong sort: the bin throws it back out.</summary>
-        Rejected,
-        /// <summary>Missed: tumbles off the end of the belt.</summary>
-        FellOff
+        None, // no animation
+        IntoBin, // correct
+        Rejected, // wrong, the bin throws it out
+        FellOff // missed
     }
 
-    /// <summary>
-    /// The physical feel of one item (§7.2.2): lands on the belt with a pop, lies slightly crooked, grows and leans
-    /// when carried, squashes when put back, and leaves with a short animation. Looks only; rules are elsewhere.
-    /// </summary>
+    // Animations of one item. Only looks, no game rules here.
     [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
     public sealed class ItemVisual : MonoBehaviour
     {
@@ -59,7 +51,6 @@ namespace WelcomeHub.Minigames.Recycling
             _rect.localRotation = Quaternion.Euler(0f, 0f, _tilt);
         }
 
-        /// <summary>Call when the player picks the item up (true) or it goes back on the belt (false).</summary>
         public void SetHeld(bool held)
         {
             if (_held == held) return;
@@ -68,12 +59,7 @@ namespace WelcomeHub.Minigames.Recycling
             if (!held) _plop = 0f;
         }
 
-        /// <summary>
-        /// Starts the leaving animation; the object destroys itself when it ends. The item must already be
-        /// parented to the layer it animates in.
-        /// </summary>
-        /// <param name="localTarget">Where it lands (parent space); used by <see cref="ItemExit.IntoBin"/>.</param>
-        /// <param name="beltSpeed">Belt speed in px/s; gives a missed item its sideways motion.</param>
+        // Change the parent before calling this. The item destroys itself at the end.
         public void PlayExit(ItemExit exit, Vector3 localTarget, float beltSpeed)
         {
             _exit = exit;
@@ -132,7 +118,7 @@ namespace WelcomeHub.Minigames.Recycling
             float s = pop * _scale;
             _rect.localScale = new Vector3(s * (1f + squash), s * (1f - squash), 1f);
 
-            // Carried items lean against the direction they are moved, like something dangling from the hand.
+            // Lean against the movement while held.
             float targetTilt = _restTilt;
             if (_held)
             {

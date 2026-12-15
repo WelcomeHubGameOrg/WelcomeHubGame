@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Pause overlay: Resume, Restart, Back to map and master volume.</summary>
+    // Pause menu with the volume buttons.
     public sealed class PauseMenu : MonoBehaviour
     {
         private const float VolumeStep = 0.1f;
@@ -14,16 +14,11 @@ namespace WelcomeHub.Minigames.Recycling
         private float _volume = 1f;
         private RecyclingGameManager _manager;
 
-        /// <summary>Raised by the Resume button.</summary>
         public event Action ResumeClicked;
-        /// <summary>Raised by the Restart button.</summary>
         public event Action RestartClicked;
-        /// <summary>Raised by the Back to map button.</summary>
         public event Action BackToMapClicked;
-        /// <summary>Raised with the new volume (0–1).</summary>
         public event Action<float> VolumeChanged;
 
-        /// <summary>Assigns the buttons and volume label.</summary>
         public void Setup(Button resume, Button restart, Button backToMap, Button volumeDown, Button volumeUp,
             TextMeshProUGUI volumeLabel, float initialVolume)
         {
@@ -37,7 +32,6 @@ namespace WelcomeHub.Minigames.Recycling
             RefreshVolumeLabel();
         }
 
-        /// <summary>Subscribes to <paramref name="manager"/> events.</summary>
         public void Bind(RecyclingGameManager manager)
         {
             _manager = manager;
@@ -45,7 +39,7 @@ namespace WelcomeHub.Minigames.Recycling
             HandleState(manager.State);
         }
 
-        /// <summary>Shows <paramref name="volume"/> (0–1) without raising <see cref="VolumeChanged"/>.</summary>
+        // Only changes the label, doesn't raise VolumeChanged.
         public void SetVolume(float volume)
         {
             _volume = Mathf.Clamp01(Mathf.Round(volume * 10f) / 10f);

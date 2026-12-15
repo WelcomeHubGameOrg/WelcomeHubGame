@@ -3,10 +3,7 @@ using UnityEngine;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// Belt position of one item card. <see cref="ItemSpawner"/> advances every item by the same distance each
-    /// frame, so items keep their spacing (also while one is held) and never overlap.
-    /// </summary>
+    // Position of one item on the belt. ItemSpawner moves all items by the same step, so they never overlap.
     [RequireComponent(typeof(RectTransform))]
     public sealed class ConveyorMover : MonoBehaviour
     {
@@ -15,19 +12,14 @@ namespace WelcomeHub.Minigames.Recycling
         private float _edgePadding;
         private bool _reachedEnd;
 
-        /// <summary>Raised once when the item reaches the end of the belt (not while held).</summary>
         public event Action<ConveyorMover> ReachedEnd;
 
-        /// <summary>The item this mover belongs to.</summary>
         public WasteItem Item { get; private set; }
 
-        /// <summary>True while the item is dragged: its belt position keeps advancing, but a miss is not reported until release.</summary>
+        // A held item still moves along the belt, but it isn't missed until the player lets go.
         public bool IsHeld { get; set; }
-
-        /// <summary>Distance travelled from the belt start, px.</summary>
         public float Distance { get; private set; }
 
-        /// <summary>Configures the mover and places the item at the start of the belt.</summary>
         public void Setup(WasteItem item, RectTransform lane, float edgePadding)
         {
             Item = item;
@@ -39,7 +31,6 @@ namespace WelcomeHub.Minigames.Recycling
             ApplyPosition();
         }
 
-        /// <summary>Moves the item <paramref name="pixels"/> along the belt and reports the end if reached.</summary>
         public void Advance(float pixels)
         {
             if (_reachedEnd || _lane == null) return;
@@ -47,13 +38,12 @@ namespace WelcomeHub.Minigames.Recycling
             Distance = Mathf.Min(Distance + pixels, PathLength);
             ApplyPosition();
 
-            // An item that ran off the belt while held only counts as missed once it is released.
             if (Distance < PathLength || IsHeld) return;
             _reachedEnd = true;
             ReachedEnd?.Invoke(this);
         }
 
-        /// <summary>Places the card at its current belt position. Does nothing while the card is not on the lane (being dragged).</summary>
+        // Does nothing while the item is dragged.
         public void ApplyPosition()
         {
             if (_lane == null || _rect.parent != _lane) return;

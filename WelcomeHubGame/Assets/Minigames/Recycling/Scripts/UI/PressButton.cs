@@ -3,14 +3,13 @@ using UnityEngine.EventSystems;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>Makes a chunky button's face sink onto its edge while it is pressed (§7.2.2).</summary>
+    // Moves the button face down while it is pressed.
     public sealed class PressButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         private RectTransform _face;
         private float _edge;
         private float _travel;
 
-        /// <summary>Assigns the face and how far (px) it sinks; <paramref name="edge"/> is the visible edge height.</summary>
         public void Setup(RectTransform face, float edge, float travel)
         {
             _face = face;
@@ -19,13 +18,10 @@ namespace WelcomeHub.Minigames.Recycling
             Apply(false);
         }
 
-        /// <inheritdoc />
         public void OnPointerDown(PointerEventData eventData) => Apply(true);
 
-        /// <inheritdoc />
         public void OnPointerUp(PointerEventData eventData) => Apply(false);
 
-        /// <inheritdoc />
         public void OnPointerExit(PointerEventData eventData) => Apply(false);
 
         private void OnDisable() => Apply(false);

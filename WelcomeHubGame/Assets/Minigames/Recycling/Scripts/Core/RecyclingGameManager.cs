@@ -6,23 +6,19 @@ using UnityEngine.SceneManagement;
 
 namespace WelcomeHub.Minigames.Recycling
 {
-    /// <summary>
-    /// Entry and exit point of the Recycling minigame. State machine Intro → Playing ⇄ Paused → Ended,
-    /// owns the round systems and raises the C# events the UI listens to (§9.3, §9.4).
-    /// Returns to the map through the team's <see cref="MinigameController.Finish"/>.
-    /// </summary>
+    // Runs the minigame: Intro -> Playing <-> Paused -> Ended.
+    // The UI only listens to the events, it never changes the game itself.
     [DisallowMultipleComponent]
     public sealed class RecyclingGameManager : MinigameController
     {
         private const string TutorialSeenKey = "recycling.tutorialSeen";
-        // The team's map scene, opened directly when the scene runs without the GameManager.
         private const string MapSceneName = "MainMap";
 
         [SerializeField] private RoundConfig config = null;
         [SerializeField] private RecyclingAudioSet audioSet = null;
 
         private readonly List<string> _learned = new List<string>();
-        // Items that ran off the belt while the game was paused (e.g. released during pause); handled on Resume.
+        // Items that reached the end while the game was paused, counted on Resume.
         private readonly List<WasteItem> _pendingMisses = new List<WasteItem>();
         private RecyclingView _view;
         private RoundController _round;
@@ -35,47 +31,23 @@ namespace WelcomeHub.Minigames.Recycling
         private bool _rushStarted;
         private RecyclingHighscores _highscores;
         private DateTime _roundStartedAt;
-        // Counts rounds, so a late backend answer for an old round is ignored.
+        // To ignore a highscore answer that belongs to an older round.
         private int _roundSerial;
 
-        /// <summary>Raised on every state change.</summary>
         public event Action<GameState> OnStateChanged;
-        /// <summary>Raised when a round starts (also on restart).</summary>
         public event Action OnRoundStarted;
-        /// <summary>Raised when an item appears on the conveyor.</summary>
-        public event Action<WasteItemData> OnItemSpawned;
-        /// <summary>Raised after a drop on a target: (item, isCorrect).</summary>
-        public event Action<WasteItemData, bool> OnItemSorted;
-        /// <summary>Raised when an item reaches the end of the conveyor.</summary>
-        public event Action<WasteItemData> OnItemMissed;
-        /// <summary>Raised with the new score.</summary>
         public event Action<int> OnScoreChanged;
-        /// <summary>Raised with the new combo.</summary>
         public event Action<int> OnComboChanged;
-        /// <summary>Raised with the new pantti total in euros.</summary>
-        public event Action<float> OnMoneyChanged;
-        /// <summary>Raised every frame while playing with the remaining seconds.</summary>
-        public event Action<float> OnTimeChanged;
-        /// <summary>Raised after a correct sort: (target, points gained, new combo). Used by the combo effects.</summary>
-        public event Action<SortTarget, int, int> OnCorrectSorted;
-        /// <summary>Raised when a combo of at least the configured size is broken: (combo before the mistake).</summary>
-        public event Action<int> OnComboLost;
-        /// <summary>Raised with the mess meter fill level (0–1).</summary>
-        public event Action<float> OnMessChanged;
-        /// <summary>Raised with the explanation to show on the feedback card.</summary>
+        public event Action<float> OnMoneyChanged; // euros
+        public event Action<float> OnTimeChanged; // seconds left, every frame
+        public event Action<SortTarget, int, int> OnCorrectSorted; // target, points, combo
+        public event Action<int> OnComboLost; // combo before the mistake
+        public event Action<float> OnMessChanged; // 0-1
         public event Action<string> OnFeedback;
-        /// <summary>Raised once when the round is over.</summary>
         public event Action<RoundResult> OnRoundEnded;
-        /// <summary>
-        /// Raised after a finished round when the online top list arrived (null = backend not reachable).
-        /// Never raised while <see cref="RoundConfig.MinigameId"/> is 0.
-        /// </summary>
-        public event Action<IReadOnlyList<HighscoreEntry>> OnHighscoresLoaded;
+        public event Action<IReadOnlyList<HighscoreEntry>> OnHighscoresLoaded; // null = backend not reachable
 
-        /// <summary>Current state.</summary>
         public GameState State { get; private set; } = GameState.Intro;
-
-        /// <summary>The round configuration (read-only use by UI).</summary>
         public RoundConfig Config => config;
 
         private void Awake()
@@ -129,7 +101,6 @@ namespace WelcomeHub.Minigames.Recycling
             foreach (var target in _view.Targets)
                 target.ItemSorted += HandleItemSorted;
 
-            // Click sound on every UI button (built once, so this runs once).
             foreach (var button in _view.Root.GetComponentsInChildren<UnityEngine.UI.Button>(true))
                 button.onClick.AddListener(_audio.PlayClick);
         }
@@ -158,13 +129,9 @@ namespace WelcomeHub.Minigames.Recycling
 
             _view.Spawner.BeltSpeed = _round.CurrentBeltSpeed;
             if (_round.TryTakeNextItem(_view.Spawner.HasRoomAtStart(config.ItemGap), out var next))
-            {
                 _view.Spawner.Spawn(next);
-                OnItemSpawned?.Invoke(next);
-            }
         }
 
-        /// <summary>Starts (or restarts) a round.</summary>
         public void StartRound()
         {
             Time.timeScale = 1f;
@@ -192,14 +159,12 @@ namespace WelcomeHub.Minigames.Recycling
             OnTimeChanged?.Invoke(_round.TimeRemaining);
         }
 
-        /// <summary>Pauses a running round or resumes a paused one.</summary>
         public void TogglePause()
         {
             if (State == GameState.Playing) Pause();
             else if (State == GameState.Paused) Resume();
         }
 
-        /// <summary>Resumes a paused round.</summary>
         public void Resume()
         {
             if (State != GameState.Paused) return;
@@ -210,21 +175,17 @@ namespace WelcomeHub.Minigames.Recycling
             ProcessPendingMisses();
         }
 
-        /// <summary>Leaves the minigame. Counts as won only after a finished round with enough stars.</summary>
+        // Counts as won only after a finished round with enough stars.
         public void BackToMap()
         {
-            // Time runs again for the map, so freeze the belt first: when the scene is tested on its own (no map
-            // to return to) it stays open, and the belt must not start moving under the pause menu.
+            // Stop the belt first, otherwise it starts moving again behind the pause menu.
             _view.Spawner.BeltSpeed = 0f;
             _view.Spawner.SetInteractable(false);
             Time.timeScale = 1f;
             _audio.StopMusic();
-            bool won = _lastResult != null && _lastResult.Won;
-            Finish(won);
+            Finish(_lastResult != null && _lastResult.Won);
 
-            // Scene started on its own: no GameManager took us back, so open the map scene ourselves (the same
-            // fallback as Bottle Return). If the map is not in the build, return to the intro screen instead of
-            // leaving a dead pause menu behind.
+            // Without a GameManager (scene opened directly) nobody loads the map, so do it here.
             if (GameManager.Instance != null) return;
             if (Application.CanStreamedLevelBeLoaded(MapSceneName))
             {
@@ -232,6 +193,7 @@ namespace WelcomeHub.Minigames.Recycling
                 return;
             }
 
+            // The map is not in the build
             _view.Spawner.Clear();
             SetState(GameState.Intro);
         }
@@ -272,44 +234,46 @@ namespace WelcomeHub.Minigames.Recycling
 
         private void HandleItemSorted(SortTarget target, WasteItem item, bool isCorrect)
         {
-            var data = item.Data;
-            int comboBefore = _score.Combo;
-            if (isCorrect)
+            if (isCorrect) SortedCorrect(target, item.Data);
+            else SortedWrong(target, item.Data);
+
+            _view.Spawner.Remove(item, isCorrect ? ItemExit.IntoBin : ItemExit.Rejected, target.DropPoint);
+            AfterItemHandled();
+        }
+
+        private void SortedCorrect(SortTarget target, WasteItemData data)
+        {
+            int points = _score.RegisterCorrect();
+            _mess.Clean();
+            OnCorrectSorted?.Invoke(target, points, _score.Combo);
+            if (config.ComboFeedback != null && config.ComboFeedback.IsMilestone(_score.Combo))
+                _audio.PlayComboMilestone();
+
+            if (target.Category == WasteCategory.Pantti && data.HasDeposit)
             {
-                int gained = _score.RegisterCorrect();
-                _mess.Clean();
-                OnCorrectSorted?.Invoke(target, gained, _score.Combo);
-                if (config.ComboFeedback != null && config.ComboFeedback.IsMilestone(_score.Combo))
-                    _audio.PlayComboMilestone();
-                if (target.Category == WasteCategory.Pantti && data.HasDeposit)
-                {
-                    _wallet.Add(data.DepositValue);
-                    OnMoneyChanged?.Invoke(_wallet.Total);
-                    _audio.PlayPantti();
-                }
-                else
-                {
-                    _audio.PlayCorrect(_score.Combo);
-                }
+                _wallet.Add(data.DepositValue);
+                OnMoneyChanged?.Invoke(_wallet.Total);
+                _audio.PlayPantti();
             }
             else
             {
-                _score.RegisterWrong();
-                _mess.AddWrong();
-                string message = data.HasDeposit && config.IsPanttiWrongBin(target.Category)
-                    ? config.PanttiInBinFeedback
-                    : data.FeedbackText;
-                RecordLearned(message);
-                OnFeedback?.Invoke(message);
-                _audio.PlayWrong();
-                RaiseComboLost(comboBefore);
+                _audio.PlayCorrect(_score.Combo);
             }
+        }
 
-            _view.Spawner.Remove(item, isCorrect ? ItemExit.IntoBin : ItemExit.Rejected, target.DropPoint);
-            OnItemSorted?.Invoke(data, isCorrect);
-            OnScoreChanged?.Invoke(_score.Score);
-            OnComboChanged?.Invoke(_score.Combo);
-            AfterMessChange();
+        private void SortedWrong(SortTarget target, WasteItemData data)
+        {
+            int comboBefore = _score.Combo;
+            _score.RegisterWrong();
+            _mess.AddWrong();
+
+            string message = data.HasDeposit && config.IsPanttiWrongBin(target.Category)
+                ? config.PanttiInBinFeedback
+                : data.FeedbackText;
+            RecordLearned(message);
+            OnFeedback?.Invoke(message);
+            _audio.PlayWrong();
+            RaiseComboLost(comboBefore);
         }
 
         private void ProcessPendingMisses()
@@ -318,7 +282,7 @@ namespace WelcomeHub.Minigames.Recycling
             _pendingMisses.Clear();
             foreach (var item in pending)
             {
-                if (State != GameState.Playing) break; // a miss can fill the mess meter and end the round
+                if (State != GameState.Playing) break; // the last miss ended the round
                 if (item != null) HandleItemMissed(item);
             }
         }
@@ -341,23 +305,20 @@ namespace WelcomeHub.Minigames.Recycling
             OnFeedback?.Invoke(config.MissedPrefix + data.FeedbackText);
             _audio.PlayWrong();
             _view.Spawner.Remove(item, ItemExit.FellOff);
-
-            OnItemMissed?.Invoke(data);
-            OnScoreChanged?.Invoke(_score.Score);
-            OnComboChanged?.Invoke(_score.Combo);
-            AfterMessChange();
+            AfterItemHandled();
         }
 
         private void RaiseComboLost(int comboBefore)
         {
-            int lostFrom = config.ComboFeedback != null ? config.ComboFeedback.LostFrom : int.MaxValue;
-            if (comboBefore < lostFrom) return;
+            if (config.ComboFeedback == null || comboBefore < config.ComboFeedback.LostFrom) return;
             _audio.PlayComboLost();
             OnComboLost?.Invoke(comboBefore);
         }
 
-        private void AfterMessChange()
+        private void AfterItemHandled()
         {
+            OnScoreChanged?.Invoke(_score.Score);
+            OnComboChanged?.Invoke(_score.Combo);
             OnMessChanged?.Invoke(_mess.Normalized);
             if (_mess.IsFull && State == GameState.Playing) EndRound(inspectionFailed: true);
         }
@@ -382,7 +343,6 @@ namespace WelcomeHub.Minigames.Recycling
             if (_highscores.Enabled) ReportScore(_lastResult.Score, _roundStartedAt, _roundSerial);
         }
 
-        // Sends the score to the team backend, then loads the top list. Never blocks or breaks the game.
         private async void ReportScore(int score, DateTime startedAt, int serial)
         {
             IReadOnlyList<HighscoreEntry> top = null;
@@ -396,7 +356,7 @@ namespace WelcomeHub.Minigames.Recycling
                 Debug.LogWarning($"[Recycling] Highscore backend failed: {e.Message}");
             }
 
-            // The scene may be gone, or a new round may have started, while waiting for the backend.
+            // The player may have left or started a new round while we waited.
             if (this == null || serial != _roundSerial) return;
             OnHighscoresLoaded?.Invoke(top);
         }
