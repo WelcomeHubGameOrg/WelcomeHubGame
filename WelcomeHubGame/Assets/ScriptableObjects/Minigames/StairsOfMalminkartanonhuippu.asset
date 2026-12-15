@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinigameData
   displayName: Stairs of Malminkartanonhuippu
   scene: {fileID: 11400000, guid: d96fd1a75463451d954d147b6841b6f5, type: 2}
-  allowedZones: 15
+  allowedZones: -1
   icon: {fileID: 21300000, guid: 75fc22605f7d9e441a2fb5ae6289f294, type: 3}
   description: Climb all 347 stairs of Malminkartanonhuippu and avoid the cats.
+  introDialogue: {fileID: 11400000, guid: 01f32217731c5a7429bada4819c02b71, type: 2}
+  winDialogue: {fileID: 11400000, guid: f3417a3db7de24c4ebc1d340c97fc2b1, type: 2}
+  loseDialogue: {fileID: 11400000, guid: 2d111d5c7e79e4b4ca813fdeba14cee3, type: 2}

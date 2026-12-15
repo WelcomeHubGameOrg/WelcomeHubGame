@@ -388,16 +388,17 @@ MonoBehaviour:
     container to a return machine, usually in a supermarket.
 
 
-    Some containers, like milk cartons, juice cartons, wine bottles and food tins,
-    do not have a deposit and do not go into the machine.
+    Some containers,
+    like milk cartons, juice cartons, wine bottles and food tins, do not have a deposit
+    and do not go into the machine.
 
 
-    The machine recognises a container
-    by its barcode and shape, so a damaged or crushed one can be rejected.
+    The machine recognises a container by its
+    barcode and shape, so a damaged or crushed one can be rejected.
 
 
-    The
-    deposit depends on the size and type of the container.'
+    The deposit
+    depends on the size and type of the container.'
   winFact: 'Fun fact: in Finland, well over 90% of deposit cans and bottles are returned.'
   musicClip: {fileID: 0}
   pickClip: {fileID: 0}

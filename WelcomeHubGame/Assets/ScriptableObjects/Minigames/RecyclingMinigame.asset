@@ -20,5 +20,12 @@ MonoBehaviour:
   description: Sort the party leftovers into the right bins before the inspection.
 =======
   icon: {fileID: 21300000, guid: 96a641bf542a4b179725d695fd8e056b, type: 3}
+<<<<<<< HEAD
   description: 
 >>>>>>> e9b428619b65be5906a61b76da3db705e2f84cad
+=======
+  description: Recycle your trash
+  introDialogue: {fileID: 11400000, guid: d6ebf951637d53348b9b46575bba351d, type: 2}
+  winDialogue: {fileID: 11400000, guid: 10a154bd283402e40ab30bf46e7fb6a8, type: 2}
+  loseDialogue: {fileID: 11400000, guid: 4b9d65980cfafa146b2b9a50861ecebe, type: 2}
+>>>>>>> main

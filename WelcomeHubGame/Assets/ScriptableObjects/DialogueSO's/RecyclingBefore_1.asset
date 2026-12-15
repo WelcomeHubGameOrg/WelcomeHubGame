@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2151845d25085e84bb6d1e3098a43efc, type: 3}
+  m_Name: RecyclingBefore_1
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEvent
+  playerPresent: 0
+  speakerTwoSprite: {fileID: 1515751800, guid: a0d0b2bb82dd35543afd679eddb11d43, type: 3}
+  dialogueBackground: {fileID: 21300000, guid: 5bb243c7b128d5241a5cd59d39aded65, type: 3}
+  messages:
+  - Let's try some recycling!
+  - We've got a lot of trash from last student party, let's sort it out together.
+  answers: []
+  branches:
+  - {fileID: 11400000, guid: 4b9d65980cfafa146b2b9a50861ecebe, type: 2}
