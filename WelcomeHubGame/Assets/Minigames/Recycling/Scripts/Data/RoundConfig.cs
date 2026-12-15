@@ -72,6 +72,16 @@ namespace WelcomeHub.Minigames.Recycling
         [Tooltip("Font for body text. Empty = TextMesh Pro default.")]
         [SerializeField] private Font bodyFont = null;
 
+        [Header("Background art (optional, §10)")]
+        [Tooltip("Wall behind everything. Repeats in both directions. Empty = wooden slats drawn in code.")]
+        [SerializeField] private Sprite wallSprite = null;
+        [Tooltip("Floor under the bins, 150 px high. Repeats. Empty = concrete drawn in code.")]
+        [SerializeField] private Sprite floorSprite = null;
+        [Tooltip("Belt surface, 320 px high. Repeats and scrolls to the right, so the left and right edges must match. Empty = rubber drawn in code.")]
+        [SerializeField] private Sprite beltSprite = null;
+        [Tooltip("Strip at the end of the belt, 24 x 320 px. Repeats. Empty = hazard stripes drawn in code.")]
+        [SerializeField] private Sprite beltEndSprite = null;
+
         [Header("Pantti (§4.3)")]
         [Tooltip("Self-made pantti mark shown on deposit item cards.")]
         [SerializeField] private Sprite panttiBadge = null;
@@ -160,6 +170,14 @@ namespace WelcomeHub.Minigames.Recycling
         public Font HeadingFont => headingFont;
         /// <summary>Font for body text (may be null: TextMesh Pro default).</summary>
         public Font BodyFont => bodyFont;
+        /// <summary>Wall tile (may be null: drawn in code).</summary>
+        public Sprite WallSprite => wallSprite;
+        /// <summary>Floor tile (may be null: drawn in code).</summary>
+        public Sprite FloorSprite => floorSprite;
+        /// <summary>Scrolling belt tile (may be null: drawn in code).</summary>
+        public Sprite BeltSprite => beltSprite;
+        /// <summary>Tile for the strip at the belt end (may be null: drawn in code).</summary>
+        public Sprite BeltEndSprite => beltEndSprite;
         /// <summary>Pantti mark sprite for deposit item cards (may be null).</summary>
         public Sprite PanttiBadge => panttiBadge;
         /// <summary>Student lunch price in euros.</summary>

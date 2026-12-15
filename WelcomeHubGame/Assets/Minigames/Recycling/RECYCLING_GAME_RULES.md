@@ -389,6 +389,14 @@ _Recorded 2026-11-29 from branch `RecyclingGame` @ 02f6415._
   - Palette: charcoal bar, warm brown wood, concrete grey, paper cream, recycling green for primary buttons, hazard yellow as the accent. Bin colours still come from `TargetData`.
   - Fonts: **Barlow Semi Condensed** Bold (headings, signs, buttons, numbers) and Medium (body), SIL OFL 1.1, in `Art/Fonts/`, referenced from `RoundConfig`. Bold text automatically uses the Bold cut. Font assets are created at runtime (dynamic SDF).
   - **No HOAS logo or brand graphics** are used (same reasoning as the Palpa mark below); the place is only suggested.
+- **Background art slots (user request 2026-12-15):** `RoundConfig_Default` → "Background art (optional)". An empty slot keeps the version drawn in code, so they can be replaced one by one. Sizes are reference-canvas px (1920×1080). All four are **tiled, never stretched**: import as Sprite, Mesh Type **Full Rect**; at Pixels Per Unit 100 one texture pixel is one canvas px, at 50 the tile is drawn twice as big (so a texture can stay within the 1024 px limit of §1.4).
+
+  | Slot | Area it covers | Empty slot draws | Notes |
+  |---|---|---|---|
+  | `wallSprite` | whole screen, 1920×1080 or more | `PH_Wood` 256×256 | edges must match on all four sides |
+  | `floorSprite` | full width × 150 | `PH_Concrete` 128×128 | left and right edges must match; 150 high = no vertical repeat |
+  | `beltSprite` | full width × 320 (rails cover 14 px at the top and bottom) | `PH_Belt` 64×64 | scrolls right at belt speed; left and right edges must match; the scroll loop follows the tile width |
+  | `beltEndSprite` | 24 × 320 at the right end | `PH_Hazard` 32×32 | drawn over the belt |
 - Sprites named `PH_*` are generated at runtime. Item and bin pictures are referenced only through data assets, so they can be replaced without code changes.
 - Style: readable at small size; colour is never the only signal (§8).
 - Bin colours (suggested, adjust to real HOAS/HSY signs if available): Bio = green, Kartonki = brown, Paperi = blue, Lasi = light blue/teal, Metalli = grey, Muovi = yellow, Seka = dark grey/black, Pantti = Palpa-style blue-green.
@@ -541,3 +549,4 @@ When a question is answered, tick it, write the answer, and update the affected 
 | 2026-12-09 | Scene started on its own (no map): "Back to map" now returns to the intro screen. Before, the pause menu stayed open and Resume continued without music. With the map nothing changes: the scene is left. | Claude |
 | 2026-12-09 | Scene started on its own: "Back to map" now opens the `MainMap` scene directly (same fallback as Bottle Return); the intro screen is only the fallback when the map scene is not in the build. | Claude |
 | 2026-12-09 | **Map registration (shared files, user decision; the two assets were created empty by ramonarv in PR #60):** `SP_RecyclingMinigame` points to `Assets/Scenes/Recycling.unity`; `RecyclingMinigame` has name "Recycling", a description and the Biojäte bin as a temporary icon; the scene is in Build Settings. **Still missing:** Recycling in `AvailableMinigames` of `MainMap` (left to the map owner). Not tested from the map. | Claude |
+| 2026-12-15 | **Background art slots (user request, same idea as Blueberry):** optional wall, floor, belt and belt-end sprites in `RoundConfig`; empty = drawn in code as before. The belt scroll loop now follows the tile width instead of a fixed 32 px (§10). Compiles clean; **not yet play-tested**. | Claude |

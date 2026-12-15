@@ -45,8 +45,6 @@ namespace WelcomeHub.Minigames.Recycling
         private const float FloorHeight = 150f;
         private const float SignHeight = 96f;
         private const string BeltSurfaceName = "BeltSurface";
-        // Distance between two ribs of the belt texture (PH_Belt): the surface repeats after this many px.
-        private const float BeltRibSpacing = 32f;
         private static readonly Vector2 ItemSize = new Vector2(230f, 230f);
 
         private static readonly Color TopBar = new Color(0.12f, 0.14f, 0.14f);
@@ -93,7 +91,7 @@ namespace WelcomeHub.Minigames.Recycling
             var canvasRt = (RectTransform)canvasGo.transform;
             var view = new RecyclingView { Root = canvasRt };
 
-            UiFactory.Stretch(_ui.CreateTiled("Wall", canvasRt, _ui.WoodSprite).rectTransform);
+            UiFactory.Stretch(CreateBackground("Wall", canvasRt, _config.WallSprite, _ui.WoodSprite).rectTransform);
 
             // Everything that shakes on combo milestones lives under GameRoot (the wall and floor do not,
             // so a shake never reveals the camera colour at the edges).
@@ -111,7 +109,8 @@ namespace WelcomeHub.Minigames.Recycling
             UiFactory.Stretch(dragLayer);
             view.Spawner = canvasGo.AddComponent<ItemSpawner>();
             view.Spawner.Setup(lane, dragLayer, _ui, ItemSize, 24f, _config.PanttiBadge);
-            view.Spawner.SetBeltSurface((RectTransform)lane.Find(BeltSurfaceName), BeltRibSpacing);
+            var beltSurface = lane.Find(BeltSurfaceName).GetComponent<Image>();
+            view.Spawner.SetBeltSurface(beltSurface.rectTransform, TileWidth(beltSurface));
 
             if (_config.ComboFeedback != null)
                 view.Combo = BuildComboFeedback(gameRoot, _config.ComboFeedback);
@@ -129,6 +128,18 @@ namespace WelcomeHub.Minigames.Recycling
             go.transform.SetParent(root, false);
         }
 
+        // Tiled background: the artist's sprite from RoundConfig, or the one drawn in code when the slot is empty.
+        private Image CreateBackground(string name, Transform parent, Sprite custom, Sprite generated)
+        {
+            return _ui.CreateTiled(name, parent, custom != null ? custom : generated);
+        }
+
+        // Width of one tile on the canvas, after which a tiled image repeats.
+        private static float TileWidth(Image tiled)
+        {
+            return tiled.sprite.rect.width / tiled.pixelsPerUnit;
+        }
+
         private void BuildFloor(RectTransform parent)
         {
             // Dark strip behind the top bar so a shake never shows the light background above it.
@@ -136,7 +147,8 @@ namespace WelcomeHub.Minigames.Recycling
             TopStrip(topBleed, 0f, TopBarHeight);
 
             // Concrete floor the bins stand on, with a dark skirting line where it meets the wall.
-            BottomStrip(_ui.CreateTiled("Floor", parent, _ui.ConcreteSprite).rectTransform, 0f, FloorHeight, 0f);
+            BottomStrip(CreateBackground("Floor", parent, _config.FloorSprite, _ui.ConcreteSprite).rectTransform,
+                0f, FloorHeight, 0f);
             BottomStrip(_ui.CreateImage("Skirting", parent, new Color(0f, 0f, 0f, 0.45f), false).rectTransform,
                 FloorHeight, 10f, 0f);
         }
@@ -228,7 +240,8 @@ namespace WelcomeHub.Minigames.Recycling
             var belt = _ui.CreateRect("Conveyor", parent);
             TopStrip(belt, ConveyorTop, ConveyorHeight);
             // The rubber surface is a child, so ItemSpawner can scroll it with the items.
-            UiFactory.Stretch(_ui.CreateTiled(BeltSurfaceName, belt, _ui.BeltSprite).rectTransform);
+            UiFactory.Stretch(CreateBackground(BeltSurfaceName, belt, _config.BeltSprite, _ui.BeltSprite)
+                .rectTransform);
 
             // Steel side rails, each with a shadow line on the belt side.
             TopStrip(_ui.CreateImage("RailTop", belt, Rail, false).rectTransform, 0f, 14f);
@@ -239,7 +252,7 @@ namespace WelcomeHub.Minigames.Recycling
                 11f, 3f, 0f);
 
             // Hazard stripes where items fall off the belt.
-            var end = _ui.CreateTiled("EndZone", belt, _ui.HazardSprite).rectTransform;
+            var end = CreateBackground("EndZone", belt, _config.BeltEndSprite, _ui.HazardSprite).rectTransform;
             end.anchorMin = new Vector2(1f, 0f);
             end.anchorMax = Vector2.one;
             end.pivot = new Vector2(1f, 0.5f);
